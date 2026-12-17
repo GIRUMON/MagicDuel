@@ -56,3 +56,14 @@ private-media/
 !assets/**/*.wav
 !assets/**/*.mp3
 !assets/**/*.ogg
+
+# Local hardware experiments and private trial metadata
+/.local/
+/perception/joycon/vendor/
+/perception/audio/speech_lib/
+/perception/audio/sherpa-onnx-*/
+/perception/audio/keywords.local.txt
+/perception/audio/trials/
+/perception/audio/*.jsonl
+# Nine synthesized, non-human regression samples only
+!/perception/audio/fixtures/[0-8].wav

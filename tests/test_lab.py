@@ -1,0 +1,143 @@
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from websockets.sync.client import connect
+
+from perception.check_ws import messages
+from perception.controls import Controls, Keys, SpeechSession
+from perception.vision import Distance, Floor, SimulatedPlayer, locate
+from perception.wire import Wire
+
+
+class VisionTests(unittest.TestCase):
+    def test_floor_and_ankles(self):
+        points = [[0.2, 0.2], [0.8, 0.2], [1, 1], [0, 1]]
+        floor = Floor(points, 4, 3)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "floor.json"
+            floor.save(path)
+            floor = Floor.load(path)
+        for point, expected in zip(points, [(0, 0), (4, 0), (4, 3), (0, 3)]):
+            for actual, target in zip(floor.project(point), expected):
+                self.assertAlmostEqual(actual, target, places=5)
+        with self.assertRaises(ValueError):
+            Floor([points[i] for i in [0, 2, 1, 3]], 4, 3)
+        feet = [
+            SimpleNamespace(x=x, y=0.5, visibility=0.9, presence=0.9)
+            for x in (0.4, 0.6)
+        ]
+        self.assertAlmostEqual(locate([None] * 27 + feet, floor)[0], 2, places=5)
+        feet[0].visibility = 0.1
+        self.assertIsNone(locate([None] * 27 + feet, floor))
+        self.assertIsNone(floor.project((0.1, 0.1)))
+        self.assertEqual(SimulatedPlayer(0.5, 0.5).position(floor), (2, 1.5))
+
+    def test_filter(self):
+        distance = Distance(1, 2, smoothing=0)
+
+        def sample(now, x):
+            return distance.update(now, None if x is None else (x, 0), (0, 0), 5)
+
+        self.assertEqual(sample(0, 0.8)["zone"], "CLOSE")
+        for i, x in enumerate([1.05, 0.99, 1.02, 1.07]):
+            self.assertEqual(sample((i + 1) * 0.1, x)["zone"], "CLOSE")
+        self.assertEqual(sample(0.5, 1.2)["zone"], "CLOSE")
+        self.assertEqual(sample(0.71, 1.2)["zone"], "MID")
+        self.assertEqual(sample(0.8, 2.2)["zone"], "MID")
+        self.assertEqual(sample(1.01, 2.2)["zone"], "FAR")
+        self.assertFalse(sample(1.1, None)["valid"])
+        self.assertEqual(sample(1.2, None)["status"], "held")
+        self.assertEqual(sample(1.5, None)["status"], "lost")
+        self.assertEqual(sample(1.6, 0.5)["ratio"], 0.1)
+
+
+class InputTests(unittest.TestCase):
+    def test_single_mic(self):
+        emit, listen = Mock(), Mock()
+        keys = Keys(emit, listen, Mock())
+        keys.update("P1", {"ZL"})
+        keys.update("P2", {"ZR"})
+        keys.update("P1", {"ZL"})
+        keys.update("P1", set())
+        keys.update("P2", {"ZR"})
+        self.assertEqual(
+            [c.args[0] for c in listen.call_args_list], ["start", "release"]
+        )
+        keys.update("P2", set())
+        keys.update("P2", {"ZR"})
+        keys.update("P2", set(), False)
+        self.assertEqual(listen.call_args.args[0], "cancel")
+
+    def test_once(self):
+        emit = Mock()
+        session = SpeechSession(emit, Mock())
+        session.accept("除你武器", 0)
+        session.begin("P1", "哈利派", 0)
+        for word in ["火焰熊熊", "昏昏倒地", "除你武器", "昏昏倒地"]:
+            session.accept(word, 0.3)
+        emit.assert_not_called()
+        session.end(True)
+        session.end(True)
+        emit.assert_called_once_with("SPELL_CAST", player="P1", spell_id="stupify")
+
+    def test_shortcuts_and_feedback(self):
+        emit = Mock()
+        controls = Controls(emit, Mock())
+        controls.pads = {"P1": Mock(), "P2": Mock()}
+        for player, buttons in [("P1", {"Right", "Down"}), ("P2", {"A", "B"})]:
+            for _ in range(3):
+                controls.keys.update(player, buttons)
+        self.assertEqual(
+            [c.kwargs.get("spell_id") for c in emit.call_args_list],
+            ["protego", None, "dark_mist", None],
+        )
+        for event in messages("p2"):
+            controls.receive(event["type"], event["payload"])
+        controls.pads["P1"].submit.assert_called_once_with("灯光", 7)
+        self.assertEqual(controls.pads["P2"].submit.call_args.args[0], "试震")
+
+    def test_loopback(self):
+        for experimental in (False, True):
+            ready = threading.Event()
+            calls = []
+
+            def receive(kind, payload):
+                calls.append(kind)
+                ready.set()
+
+            wire = Wire(0, experimental, lambda line: None, receive)
+            wire.start()
+            try:
+                port = wire.server.socket.getsockname()[1]
+                with connect(f"ws://127.0.0.1:{port}", proxy=None) as client:
+                    state = next(messages(None))
+                    client.send(json.dumps(state))
+                    client.send(json.dumps(state))
+                    self.assertTrue(ready.wait(2))
+                    wire.send(dict(type="SPELL_CAST", player="P2", spell_id="crucio"))
+                    result = json.loads(client.recv(timeout=2))
+                    self.assertEqual(
+                        result["type"], "SPELL_CAST" if experimental else "cast"
+                    )
+                    if not experimental:
+                        self.assertEqual(result["cast_window_id"], "lab-1")
+                        self.assertIsNone(wire.encode(dict(type="CLEAR_QUEUE")))
+                    else:
+                        for kind in [
+                            "PTT_STATE",
+                            "CLEAR_QUEUE",
+                            "DISTANCE_ZONE",
+                            "DEVICE_STATUS",
+                        ]:
+                            wire.send(dict(type=kind))
+                            self.assertEqual(
+                                json.loads(client.recv(timeout=2))["type"], kind
+                            )
+                self.assertEqual(calls, ["battle_state"])
+            finally:
+                wire.close()

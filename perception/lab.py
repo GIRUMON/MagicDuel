@@ -1,0 +1,414 @@
+"""P0.3 single-player perception bench."""
+
+import argparse
+import json
+import logging
+import queue
+import threading
+import time
+import tkinter as tk
+from pathlib import Path
+from tkinter import ttk
+
+import cv2
+from PIL import Image, ImageTk
+
+from .vision import (
+    DesktopCamera,
+    Distance,
+    Floor,
+    Pose,
+    RecordedCamera,
+    SimulatedPlayer,
+    locate,
+    visible,
+)
+
+
+def capture(source, stop, frames, info):
+    camera = detector = None
+    try:
+        camera = (
+            DesktopCamera(source) if isinstance(source, int) else RecordedCamera(source)
+        )
+        detector = Pose()
+        previous = 0
+        while not stop.is_set():
+            frame = camera.read()
+            now = time.perf_counter()
+            stamp = max(previous + 1, int(now * 1000))
+            previous = stamp
+            people = detector.detect(frame, stamp)
+            points = people[0] if people else []
+            height, width = frame.shape[:2]
+            if points:
+                for a, b in detector.edges:
+                    if visible(points[a]) and visible(points[b]):
+                        coords = [
+                            (int(points[i].x * width), int(points[i].y * height))
+                            for i in (a, b)
+                        ]
+                        cv2.line(frame, *coords, (50, 220, 120), 2)
+                for point in points[27:29]:
+                    if visible(point):
+                        cv2.circle(
+                            frame,
+                            (int(point.x * width), int(point.y * height)),
+                            7,
+                            (0, 180, 255),
+                            -1,
+                        )
+            latency = (time.perf_counter() - now) * 1000
+            if frames.full():
+                try:
+                    frames.get_nowait()
+                except queue.Empty:
+                    pass
+            frames.put_nowait((now, frame, points, latency))
+            if isinstance(source, str):
+                stop.wait(
+                    max(
+                        0,
+                        1 / (camera.capture.get(cv2.CAP_PROP_FPS) or 30)
+                        - latency / 1000,
+                    )
+                )
+    except Exception as error:
+        info.put(str(error))
+    finally:
+        if camera:
+            camera.close()
+        if detector:
+            detector.close()
+
+
+class Lab:
+    def __init__(self, root, args):
+        from .controls import SPELLS, Controls
+        from .wire import Wire
+
+        self.root = root
+        self.spells = SPELLS
+        self.logs = queue.Queue()
+        self.controls = Controls(self.emit, self.logs.put, args.mic)
+        self.wire = Wire(
+            args.port, args.experimental, self.logs.put, self.controls.receive
+        )
+        self.floor = None
+        self.opponent = SimulatedPlayer()
+        self.points = []
+        self.stop = threading.Event()
+        self.distance = Distance()
+        self.last_frame = self.sent = self.count = self.fps = 0
+        self.start = time.perf_counter()
+        self.video = args.video
+        self.source = tk.IntVar(value=args.camera)
+        self.player = tk.StringVar(value="P1")
+        self.faction = tk.StringVar(value="哈利派")
+        self.status = tk.StringVar()
+        self.device = tk.StringVar()
+        self.readout = tk.StringVar()
+        self.skills = tk.StringVar()
+        self.hint = tk.StringVar()
+        root.title("MagicDuel   /   单人感知实验室")
+        left = ttk.Frame(root, padding=8)
+        left.pack(side="left", anchor="n")
+        right = ttk.Frame(root, padding=8)
+        right.pack(side="left", anchor="n")
+        bar = ttk.Frame(left)
+        bar.pack(fill="x")
+        ttk.Label(bar, text="摄像头").pack(side="left")
+        ttk.Spinbox(bar, from_=0, to=20, textvariable=self.source, width=4).pack(
+            side="left"
+        )
+        ttk.Button(bar, text="打开 / 重试", command=self.open).pack(side="left")
+        self.size = []
+        for label, default in [("宽 m", 4), ("深 m", 3)]:
+            ttk.Label(bar, text=label).pack(side="left")
+            field = ttk.Entry(bar, width=6)
+            field.insert(0, default)
+            field.pack(side="left")
+            self.size.append(field)
+        ttk.Button(bar, text="重新标定", command=self.reset).pack(side="right")
+        self.canvas = tk.Canvas(
+            left, width=640, height=420, bg="#141924", highlightthickness=0
+        )
+        self.canvas.pack(pady=5)
+        self.canvas.bind("<Button-1>", self.click)
+        for var in (self.hint, self.status, self.device):
+            ttk.Label(left, textvariable=var, wraplength=640).pack(anchor="w")
+        self.log = tk.Text(left, height=8, width=86, state="disabled", wrap="none")
+        self.log.pack()
+        ttk.Label(
+            right, textvariable=self.readout, font=("Microsoft YaHei", 16, "bold")
+        ).pack()
+        self.map = tk.Canvas(
+            right, width=355, height=200, bg="#132431", highlightthickness=0
+        )
+        self.map.pack()
+        self.map.bind("<Button-1>", self.move)
+        self.map.bind("<B1-Motion>", self.move)
+        ttk.Label(right, text="点击或拖动俯视图设置虚拟对手（橙色）").pack()
+        self.thresholds = []
+        for name, start in [("近 / 中  · 米", 1.2), ("中 / 远  · 米", 2.4)]:
+            slider = tk.Scale(
+                right,
+                from_=0.1,
+                to=8,
+                resolution=0.05,
+                length=340,
+                orient="horizontal",
+                label=name,
+            )
+            slider.set(start)
+            slider.pack()
+            self.thresholds.append(slider)
+        for var, options in [(self.player, ["P1", "P2"]), (self.faction, list(SPELLS))]:
+            box = ttk.Combobox(
+                right, values=options, state="readonly", textvariable=var
+            )
+            box.pack(pady=2)
+            if var is self.player:
+                box.bind(
+                    "<<ComboboxSelected>>",
+                    lambda _: self.faction.set(
+                        self.controls.keys.factions[self.player.get()]
+                    ),
+                )
+            else:
+                box.bind("<<ComboboxSelected>>", self.select)
+        ttk.Label(right, textvariable=self.skills, font=("Microsoft YaHei", 12)).pack(
+            pady=6
+        )
+        ttk.Button(
+            right,
+            text="测试反馈 · 当前手柄短震",
+            command=lambda: self.controls.rumble(self.player.get()),
+        ).pack()
+        ttk.Label(
+            right,
+            text=f"ws://127.0.0.1:{args.port}   "
+            + ("V1.1 实验" if args.experimental else "协议 0.1"),
+        ).pack()
+        self.wire.start()
+        self.controls.start()
+        self.open()
+        self.tick()
+        root.protocol("WM_DELETE_WINDOW", self.close)
+
+    def select(self, event):
+        self.controls.assign(self.player.get(), self.faction.get())
+
+    def emit(self, kind, **data):
+        event = dict(type=kind, ts=time.time_ns() // 1000000, **data)
+        logging.info(json.dumps(event, ensure_ascii=False))
+        self.wire.send(event)
+
+    def open(self):
+        try:
+            source = self.video or self.source.get()
+        except tk.TclError:
+            self.hint.set("请输入摄像头编号")
+            return
+        self.stop.set()
+        if hasattr(self, "worker"):
+            self.worker.join(timeout=1)
+        self.stop = threading.Event()
+        self.frames = queue.Queue(1)
+        self.info = queue.Queue()
+        self.key = None
+        self.last_frame = 0
+        self.sent = 0
+        self.error = ""
+        self.reset()
+        self.canvas.delete("all")
+        self.hint.set("正在打开视频并加载姿态模型…")
+        self.emit("DEVICE_STATUS", device_id="camera", state="disconnected")
+        self.worker = threading.Thread(
+            target=capture,
+            args=(source, self.stop, self.frames, self.info),
+            daemon=True,
+        )
+        self.worker.start()
+        self.source_id = (
+            str(source) if isinstance(source, int) else "video-" + Path(source).stem
+        )
+
+    def reset(self):
+        self.points = []
+        self.floor = None
+        self.distance = Distance()
+        self.hint.set("按顺序点击地面矩形的远左 → 远右 → 近右 → 近左")
+
+    def click(self, event):
+        if not self.key or self.floor or time.perf_counter()-self.last_frame > .4:
+            return
+        x, y, w, h = self.bounds
+        if not (x <= event.x <= x + w and y <= event.y <= y + h):
+            return
+        self.points.append(((event.x - x) / w, (event.y - y) / h))
+        if len(self.points) == 4:
+            try:
+                floor = Floor(self.points, *(float(field.get()) for field in self.size))
+                floor.save(self.key)
+                self.floor = floor
+                self.hint.set("已保存标定，移动摄像头或更换场地后请重新标定")
+            except (ValueError, OSError) as error:
+                self.points = []
+                self.hint.set(str(error) + "，重新点选四角")
+
+    def move(self, event):
+        self.opponent.x = min(1, max(0, event.x / 355))
+        self.opponent.y = min(1, max(0, event.y / 200))
+
+    def draw(self, frame):
+        height, width = frame.shape[:2]
+        key = Path(".local") / f"floor-{self.source_id}-{width}x{height}.json"
+        if key != self.key:
+            self.reset()
+            self.key = key
+            if key.exists():
+                try:
+                    self.floor = Floor.load(key)
+                    self.points = self.floor.points
+                    for field, value in zip(
+                        self.size, (self.floor.width, self.floor.depth)
+                    ):
+                        field.delete(0, "end")
+                        field.insert(0, value)
+                    self.hint.set("已加载标定 · 确认四角仍对应地面参照物")
+                except (ValueError, TypeError, OSError):
+                    self.hint.set("标定文件异常，请重新点选四角")
+        scale = min(640 / width, 420 / height)
+        w, h = int(width * scale), int(height * scale)
+        x, y = (640 - w) // 2, (420 - h) // 2
+        self.bounds = x, y, w, h
+        self.photo = ImageTk.PhotoImage(
+            Image.fromarray(cv2.cvtColor(cv2.resize(frame, (w, h)), cv2.COLOR_BGR2RGB))
+        )
+        self.canvas.delete("all")
+        self.canvas.create_image(x, y, image=self.photo, anchor="nw")
+        corners = [(x + a * w, y + b * h) for a, b in self.points]
+        if self.floor:
+            self.canvas.create_polygon(corners, outline="cyan", fill="", width=2)
+        for i, (a, b) in enumerate(corners):
+            self.canvas.create_text(
+                a, b, text=str(i + 1), fill="yellow", font=("Arial", 17, "bold")
+            )
+
+    def measure(self, now, position):
+        near, far = [s.get() for s in self.thresholds]
+        if (near, far) != (self.distance.near, self.distance.far):
+            try:
+                self.distance = Distance(near, far)
+            except ValueError as error:
+                position = None
+                self.hint.set(str(error))
+        floor = self.floor
+        other = self.opponent.position(floor) if floor else (0, 0)
+        sample = self.distance.update(
+            now, position, other, floor.diagonal if floor else 1
+        )
+        zone = sample["zone"]
+        self.readout.set(
+            f"{zone}   {sample['meters']:.2f} m   {sample['ratio']:.2f}"
+            if zone
+            else "追踪中断 · " + sample["status"]
+        )
+        self.map.delete("all")
+
+        def dot(x, y, color, label):
+            a, b = x * 355, y * 200
+            self.map.create_oval(a - 7, b - 7, a + 7, b + 7, fill=color)
+            self.map.create_text(a, b - 15, text=label, fill="white")
+
+        dot(self.opponent.x, self.opponent.y, "orange", "BOT")
+        if position:
+            dot(
+                position[0] / floor.width,
+                position[1] / floor.depth,
+                "cyan",
+                self.player.get(),
+            )
+        self.skills.set(
+            "\n".join(
+                f"{name}     " + ("可用" if zone in zones else "—")
+                for name, (_, zones) in self.spells[self.faction.get()].items()
+            )
+        )
+        if now >= self.sent or self.previous_valid != sample["valid"]:
+            self.emit("DISTANCE_ZONE", player=self.player.get(), **sample)
+            self.sent = self.sent + 0.1 if 0 <= now - self.sent < 0.1 else now + 0.1
+        self.previous_valid = sample["valid"]
+
+    previous_valid = None
+
+    def tick(self):
+        now = time.perf_counter()
+        if not self.info.empty():
+            self.error = self.info.get()
+            self.emit("DEVICE_STATUS", device_id="camera", state="error")
+            self.hint.set(self.error)
+        if not self.frames.empty():
+            stamp, frame, points, ms = self.frames.get()
+            if not self.last_frame:
+                self.emit("DEVICE_STATUS", device_id="camera", state="connected")
+            self.last_frame = stamp
+            self.draw(frame)
+            self.count += 1
+            if now - self.start >= 1:
+                self.fps = self.count / (now - self.start)
+                self.start, self.count = now, 0
+            position = locate(points, self.floor) if now - stamp < 0.4 else None
+            coords = (
+                f"X {position[0]:.2f} m  Y {position[1]:.2f} m"
+                if position
+                else "脚踝不可用或未标定"
+            )
+            self.status.set(
+                f"{self.fps:.1f} FPS    视觉 {ms:.1f} ms    关键点 {len(points)}    {coords}"
+            )
+            self.measure(stamp, position)
+        elif now - self.last_frame > 0.4 and now >= self.sent:
+            self.measure(now, None)
+            self.status.set("无新帧 · 请检查摄像头")
+        self.device.set(self.controls.summary())
+        for _ in range(20):
+            try:
+                line = self.logs.get_nowait()
+            except queue.Empty:
+                break
+            logging.info(line)
+            self.log.config(state="normal")
+            self.log.insert("end", line + "\n")
+            self.log.delete("1.0", "end-100lines")
+            self.log.see("end")
+            self.log.config(state="disabled")
+        self.root.after(12, self.tick)
+
+    def close(self):
+        self.stop.set()
+        self.worker.join(timeout=2)
+        self.controls.close()
+        self.wire.close()
+        self.root.destroy()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument("--mic", type=int)
+    parser.add_argument("--video")
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--experimental", action="store_true")
+    args = parser.parse_args()
+    Path(".local").mkdir(exist_ok=True)
+    logging.basicConfig(
+        filename=".local/lab.log",
+        encoding="utf8",
+        level=logging.INFO,
+        format="%(asctime)s %(message)s",
+    )
+    root = tk.Tk()
+    Lab(root, args)
+    root.mainloop()

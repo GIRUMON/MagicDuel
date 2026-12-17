@@ -1,0 +1,10 @@
+hidapi==0.16.0
+numpy
+pypinyin
+sherpa-onnx==2.0.4
+sounddevice
+sentencepiece
+mediapipe==0.10.21
+websockets==15.0.1
+pillow
+psutil

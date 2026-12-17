@@ -2,6 +2,35 @@
 
 MagicDuel 是一个 72 小时双人黑客松项目。玩家面对面挥动魔杖、喊出咒语，由感知模块识别施法意图。Joy-Con 提供个人震动反馈，公共大屏展示战况和魔法特效。当前阶段交付项目骨架、协议草案和无硬件模拟入口。
 
+## P0.3 单人感知实验室
+
+本机双击 `lab.cmd`。先关闭单独的手柄和语音面板，避免抢占设备。没有手柄或麦克风也可以练走位。左侧摄像头画面不镜像，右侧拖动橙点设置虚拟对手。面板只根据距离提示技能范围。
+
+1. 固定摄像头，能看到头、双脚和四个地面参照物。用四个瓶底标出矩形。选择摄像头编号并点“打开 / 重试”。
+2. 输入实测宽度和纵深（米）。按画面中的**远左、远右、近右、近左**点瓶底与地面的接触点。标定按来源及分辨率保存。机位、镜头、裁切或尺寸变化时点“重新标定”。
+3. 站在矩形内，观察青色站位点、米数、分档和四个技能提示。双脚都要在画面和场地内。拖动两个阈值，默认 1.2 和 2.4 米。无效数据不参与判罚。
+4. 默认左柄 P1 哈利派，右柄 P2 伏地魔派。选玩家查看技能和测试短震，切阵营时双方对调。按住 ZL / ZR 说出所属咒语，松开提交一次。左柄右键 / 右柄 A 防御，左柄下键 / 右柄 B 清队列。
+
+### 安装与联调
+
+新电脑按下方“Joy-Con 和语音实验”配置 Python 3.12、依赖和语音模型。另下载 [MediaPipe Pose Landmarker Lite](https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task)，在仓库根目录创建 `.local` 文件夹，保存为 `.local/pose.task`。SHA256 为 `59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a`。
+
+在仓库根目录运行。以下为不同的启动选项，同一时间运行一个面板。
+
+```powershell
+.\lab.cmd --camera 0
+.\lab.cmd --video "D:\recordings\test.mp4"
+.\.venv\Scripts\python.exe -X utf8 -c "from perception.audio.speech import microphones; print(microphones())"
+.\lab.cmd --mic 13
+.\lab.cmd --experimental
+```
+
+麦克风编号 13 仅为示例。默认设备不可用时用上面的命令查实际编号，设备需要支持 16 kHz 单声道输入。
+
+面板在 `ws://127.0.0.1:8765` 等待一个本机客户端。另开 PowerShell 运行 `.\.venv\Scripts\python.exe -m perception.check_ws --pulse p1`，模拟引擎发送 P1 75 HP、P2 100 HP、一个 10 分钟窗口和 P1 短震请求。去掉 `--pulse p1` 可跳过震动。Ctrl+C 结束客户端。
+
+默认执行 [协议 0.1](docs/PROTOCOL.md)，窗口外施法及协议未定义的输入仅在本地记录。单独启动 `--experimental` 可观察五类大写实验消息。详细口径、待确认事项、日志及真人验收步骤见 [P0.3 测试报告](docs/P03.md)。
+
 ## 无硬件启动
 
 在仓库根目录使用 Python 3.9 或更新版本，无需安装第三方包。
@@ -9,14 +38,25 @@ MagicDuel 是一个 72 小时双人黑客松项目。玩家面对面挥动魔杖
 ```powershell
 python -m perception.simulator cast --match-id demo-match --window-id demo-window --player p1 --spell demo_spell
 python -m perception.simulator device-status --device-id demo-camera --state disconnected
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_simulator.py -v
 ```
 
-每次模拟命令向标准输出写一行 JSON。游戏端可以逐行解析，或在 Python 中直接导入 `perception.simulator` 的事件构造函数。联调时传入游戏端当前的对局和施法窗口 ID，示例中的 ID 和咒语名只供模拟。本阶段未实现正式游戏入口。
+每次模拟命令向标准输出写一行 JSON。游戏端可以逐行解析，或在 Python 中直接导入 `perception.simulator` 的事件构造函数。联调时传入游戏端当前的对局和施法窗口 ID，示例中的 ID 和咒语名只供模拟。包含视觉和通信的完整测试使用 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。
 
-## Joy-Con 原项目
+## Joy-Con 和语音实验
 
-原项目在家用电脑，当前仓库的 `perception/joycon/` 已预留迁入位置。取得原件后保留子目录布局、原 README、TEST 和启动方式，再按原 README 安装依赖和启动。当前工作区没有可运行的手柄入口。历史实测与待验收项目见 [进度](docs/PROGRESS.md)。
+在 Windows 项目根目录双击 `start.cmd` 打开手柄面板，双击 `voice.cmd` 打开语音面板。两者优先使用项目的 `.venv`。新电脑可用 64 位 Python 3.12 创建环境并安装依赖。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r perception/requirements.txt
+```
+
+语音还需要从原机复制 `perception/audio/sherpa-onnx-kws-zipformer-wenetspeech-3.3M-2024-01-01/`，包含 tokens.txt 和 encoder、decoder、joiner 三个非 int8 ONNX 文件。模型、原机二进制依赖、日志和真人试录保存在本地。
+
+在激活环境后进入 `perception/audio/`，运行 `python -X utf8 speech_check.py` 可复测旧词表的八条合成咒语及一条对照。原报告中的语音脚本以此目录为工作目录，手柄脚本在 `perception/joycon/` 运行。历史验证见 [原始报告](perception/TEST.md)。
+
+[玩法设计 v1.1](docs/玩法设计v1.1.md) 描述了新的八词、按键和三档距离。当前实验仍使用原词表，模拟器遵循 0.1 草案，双方还需对齐 WebSocket 消息。
 
 ## 双人协作
 
