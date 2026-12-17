@@ -90,6 +90,7 @@ class Lab:
         self.root = root
         self.spells = SPELLS
         self.logs = queue.Queue()
+        self.actions = queue.SimpleQueue()
         self.controls = Controls(self.emit, self.logs.put, args.mic)
         self.wire = Wire(
             args.port, args.experimental, self.logs.put, self.controls.receive
@@ -130,6 +131,7 @@ class Lab:
             field.pack(side="left")
             self.size.append(field)
         ttk.Button(bar, text="重新标定", command=self.reset).pack(side="right")
+        ttk.Button(bar, text="大字 F11", command=self.toggle_large).pack(side="right")
         self.canvas = tk.Canvas(
             left, width=640, height=420, bg="#141924", highlightthickness=0
         )
@@ -190,17 +192,54 @@ class Lab:
             text=f"ws://127.0.0.1:{args.port}   "
             + ("V1.1 实验" if args.experimental else "协议 0.1"),
         ).pack()
+        self.large = tk.Frame(root, bg="#0b1422")
+        unit = min(root.winfo_screenwidth() // 32, root.winfo_screenheight() // 20)
+
+        def banner(size, color, height):
+            label = tk.Label(
+                self.large,
+                bg="#0b1422",
+                fg=color,
+                font=("Microsoft YaHei", -int(unit * size), "bold"),
+            )
+            label.place(relx=0.5, rely=height, anchor="center")
+            return label
+
+        self.hardware = banner(1, "#deeaff", 0.08)
+        self.range_label = banner(3.1, "#58ecbc", 0.29)
+        self.action = banner(1.65, "#ffd778", 0.51)
+        self.action.configure(text="按住 ZL / ZR 喊咒，松开提交")
+        self.available = banner(1.15, "#ffffff", 0.74)
+        banner(0.72, "#a7bbd8", 0.94).configure(
+            text="左柄 方向右 / 下 · 右柄 A / B     防御 / 清队列      Esc 返回"
+        )
+        root.bind("<F11>", self.toggle_large)
+        root.bind(
+            "<Escape>",
+            lambda _: self.toggle_large() if self.large.winfo_manager() else None,
+        )
         self.wire.start()
         self.controls.start()
         self.open()
         self.tick()
         root.protocol("WM_DELETE_WINDOW", self.close)
 
+    def toggle_large(self, event=None):
+        showing = bool(self.large.winfo_manager())
+        self.root.attributes("-fullscreen", not showing)
+        if showing:
+            self.large.place_forget()
+        else:
+            self.large.place(x=0, y=0, relwidth=1, relheight=1)
+            self.large.lift()
+
     def select(self, event):
         self.controls.assign(self.player.get(), self.faction.get())
 
     def emit(self, kind, **data):
         event = dict(type=kind, ts=time.time_ns() // 1000000, **data)
+        if kind in ("PTT_STATE", "SPELL_CAST", "CLEAR_QUEUE"):
+            self.actions.put(event)
         logging.info(json.dumps(event, ensure_ascii=False))
         self.wire.send(event)
 
@@ -241,7 +280,7 @@ class Lab:
         self.hint.set("按顺序点击地面矩形的远左 → 远右 → 近右 → 近左")
 
     def click(self, event):
-        if not self.key or self.floor or time.perf_counter()-self.last_frame > .4:
+        if not self.key or self.floor or time.perf_counter() - self.last_frame > 0.4:
             return
         x, y, w, h = self.bounds
         if not (x <= event.x <= x + w and y <= event.y <= y + h):
@@ -310,6 +349,30 @@ class Lab:
             now, position, other, floor.diagonal if floor else 1
         )
         zone = sample["zone"]
+        if self.large.winfo_manager():
+            if zone:
+                name, color = {
+                    "CLOSE": ("近", "#ff927e"),
+                    "MID": ("中", "#ffd778"),
+                    "FAR": ("远", "#58ecbc"),
+                }[zone]
+                self.range_label.configure(
+                    text=f"{name}   {sample['meters']:.2f} 米", fg=color
+                )
+            else:
+                self.range_label.configure(
+                    text="请先标定" if not floor else "追踪丢失", fg="#ff927e"
+                )
+            for_player = self.player.get()
+            usable = [
+                word
+                for word, (_, zones) in self.spells[self.faction.get()].items()
+                if zone in zones
+            ]
+            self.available.configure(
+                text=f"{for_player}  {self.faction.get()}\n"
+                + ("   ".join(usable) or "暂无距离")
+            )
         self.readout.set(
             f"{zone}   {sample['meters']:.2f} m   {sample['ratio']:.2f}"
             if zone
@@ -373,6 +436,34 @@ class Lab:
             self.measure(now, None)
             self.status.set("无新帧 · 请检查摄像头")
         self.device.set(self.controls.summary())
+        while not self.actions.empty():
+            event = self.actions.get()
+            player = event["player"]
+            self.player.set(player)
+            self.faction.set(self.controls.keys.factions[player])
+            if event["type"] == "SPELL_CAST":
+                result = next(
+                    word
+                    for spells in self.spells.values()
+                    for word, (code, _) in spells.items()
+                    if code == event["spell_id"]
+                )
+                message = "施法请求 · " + result
+            elif event["type"] == "CLEAR_QUEUE":
+                message = "清队列请求"
+            elif self.controls.voice.status != "就绪":
+                message = "麦克风未就绪"
+            else:
+                message = "正在听…" if event["active"] else "已松开"
+            self.action.configure(text=f"{player}   {message}")
+        if self.large.winfo_manager():
+            states = [
+                "在线" if pad.state.get("online") else "离线"
+                for pad in self.controls.pads.values()
+            ]
+            self.hardware.configure(
+                text=f"左柄 {states[0]}     右柄 {states[1]}     麦克风 {self.controls.voice.status}"
+            )
         for _ in range(20):
             try:
                 line = self.logs.get_nowait()

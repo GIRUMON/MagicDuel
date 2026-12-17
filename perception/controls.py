@@ -41,8 +41,8 @@ class Keys:
         self.down[player] = keys
         if self.owner == player and (not online or trigger not in keys):
             self.owner = None
-            self.listen("release" if online else "cancel", player, None)
             self.emit("PTT_STATE", player=player, active=False)
+            self.listen("release" if online else "cancel", player, None)
         if not online:
             return
         faction = self.factions[player]
@@ -116,8 +116,21 @@ class Voice(threading.Thread):
     def process(self, speech, models):
         session = SpeechSession(self.emit, self.log)
         model = None
+        rate = speech.RATE
+        device = speech.sd.query_devices(self.mic, "input")
+        try:
+            speech.sd.check_input_settings(
+                device=self.mic, channels=1, samplerate=rate, dtype="float32"
+            )
+        except speech.sd.PortAudioError:
+            rate = int(device["default_samplerate"])
+        last_audio = time.perf_counter()
+        started = threading.Event()
 
         def audio(data, frames, timing, status):
+            nonlocal last_audio
+            last_audio = time.perf_counter()
+            started.set()
             if session.active:
                 self.inputs.put(
                     ("block", data[:, 0].copy(), status, time.perf_counter())
@@ -126,15 +139,22 @@ class Voice(threading.Thread):
         with speech.sd.InputStream(
             device=self.mic,
             channels=1,
-            samplerate=speech.RATE,
-            blocksize=speech.STEP,
+            samplerate=rate,
+            blocksize=round(rate * speech.STEP / speech.RATE),
             dtype="float32",
             callback=audio,
-        ):
+        ) as stream:
+            if not started.wait(2) or not stream.active:
+                raise OSError("麦克风未启动，请检查录音设备")
             self.status = "就绪"
             self.emit("DEVICE_STATUS", device_id="mic", state="connected")
             while True:
-                action, value, detail, stamp = self.inputs.get()
+                if not stream.active or time.perf_counter() - last_audio > 2:
+                    raise OSError("麦克风无数据，请检查设备或使用 --mic 指定编号")
+                try:
+                    action, value, detail, stamp = self.inputs.get(timeout=0.25)
+                except queue.Empty:
+                    continue
                 if action == "quit":
                     return
                 if action == "start":
@@ -149,11 +169,11 @@ class Voice(threading.Thread):
                     if status:
                         self.log("音频缓冲异常 " + str(status))
                     if session.active and not session.hit:
-                        for hit in model.feed(samples):
+                        for hit in model.feed(samples, rate):
                             session.accept(hit["word"], time.perf_counter())
                 elif action == "release" and session.active:
                     if not session.hit:
-                        for hit in model.feed(speech.np.zeros(8000, "f")):
+                        for hit in model.feed(speech.np.zeros(rate // 2, "f"), rate):
                             session.accept(hit["word"], time.perf_counter())
                     session.end(True)
                     self.log(
