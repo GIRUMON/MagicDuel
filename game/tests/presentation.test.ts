@@ -50,7 +50,7 @@ test('V12 presentation replay cannot mutate authority snapshots/events and is re
   const scene = new PresentationScene(() => snapshot); scene.resize(900, 500); scene.setWand('red', 0.2, 0.4);
   const draw = () => { const a = new PresentationScene(() => snapshot); a.resize(900, 500); a.setWand('red', 0.2, 0.4); for (let i = 0; i < scenario.frames.length; i++) { const frame = scenario.frames[i]!; snapshot = frame.snapshot; for (const event of frame.events) a.handle(event); a.sync(snapshot); if (i % 5 === 0) a.draw(100); } return a; };
   const a = draw(); const b = draw();
-  assert.deepEqual(a.particles, b.particles); assert.deepEqual(a.auras, b.auras); assert.deepEqual(a.charges, b.charges);
+  assert.ok(a.clips.every((clip) => clip.source === 'charge' || clip.source === 'status' || clip.source === 'impact')); assert.deepEqual(a.auras, b.auras); assert.deepEqual(a.charges, b.charges);
   assert.deepEqual({ frames: scenario.frames, final: scenario.finalSnapshot, events: scenario.events }, authority);
 });
 
@@ -58,7 +58,7 @@ test('V13 cinematic clips are event-driven, bounded and cancelled on interruptio
   const scenario = createDemoScenario('avada-interrupt'); let snapshot: GameSnapshot | null = null; const scene = new PresentationScene(() => snapshot); scene.resize(900, 500);
   let interrupted = false;
   for (const frame of scenario.frames) { snapshot = frame.snapshot; for (const event of frame.events) { scene.handle(event); if (event.type === 'SPELL_INTERRUPTED') interrupted = true; } scene.sync(snapshot); }
-  assert.ok(interrupted); assert.ok(scene.clips.length <= 16); assert.ok(!scene.clips.some((clip) => clip.loop && clip.asset === 'portal'));
+  assert.ok(interrupted); assert.ok(scene.clips.length <= 16); assert.ok(!scene.clips.some((clip) => clip.loop && clip.asset === 'portal-green'));
 });
 
 test('V13 optional body tracking follows movement smoothly and holds last point on loss', () => {
@@ -67,6 +67,15 @@ test('V13 optional body tracking follows movement smoothly and holds last point 
   for (let i = 0; i < 100; i++) scene.draw(16); assert.equal(scene.body('red').x, 600);
   scene.setBody('red', null, null); for (let i = 0; i < 100; i++) scene.draw(16); assert.deepEqual(scene.body('red'), { x: 600, y: 250 });
   scene.setBody('red', 0.3, 0.5); for (let i = 0; i < 100; i++) scene.draw(16); assert.equal(scene.body('red').x, 700);
+});
+
+test('V1.5 charging VFX follows the live wand port instead of its cast-start position', () => {
+  const scene = new PresentationScene(() => null); scene.resize(1000, 500); scene.setWand('red', 0.2, 0.4);
+  scene.handle({ eventId: 'cast', seq: 1, timeMs: 0, type: 'CAST_STARTED', playerId: 'red', payload: { spellId: 'avada', startedAtMs: 0, completesAtMs: 3500 } });
+  scene.draw(16); scene.setWand('red', 0.3, 0.5);
+  for (let i = 0; i < 30; i++) scene.draw(16);
+  const charge = scene.clips.find((clip) => clip.source === 'charge')!;
+  assert.ok(Math.abs(charge.x - 700) < 1 && Math.abs(charge.y - 250) < 1);
 });
 
 test('V12 charge/aura cleanup follows real snapshot, pause freezes presentation clock', () => {

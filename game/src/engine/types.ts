@@ -113,6 +113,8 @@ export interface CastCommand {
   confidence?: number;
   mode?: MatchMode;
   transcript?: string;
+  /** Optional motion result bound to this single cast. Invalid values are ignored. */
+  motion?: unknown;
 }
 
 export type RejectReason =
@@ -140,6 +142,8 @@ export interface CurrentCastSnapshot {
   completesAtMs: number;
   disturbance: number;
   stability: number;
+  quality?: number;
+  qualityTier?: 'BASE' | 'PERFECT';
 }
 
 export interface StatusSnapshot {
@@ -205,7 +209,7 @@ export type GameEventType =
   | 'STATUS_EXPIRED' | 'STORM_STAGE_CHANGED' | 'LOW_HP_ENTER' | 'LOW_HP_EXIT'
   | 'LOW_MANA_ENTER' | 'LOW_MANA_EXIT'
   | 'INVALID_DIST' | 'DISTANCE_UNKNOWN' | 'DISTANCE_RESTORED' | 'RETREAT_WARNING'
-  | 'RETREAT_CHECK_SUCCEEDED' | 'RETREAT_CHECK_CANCELED';
+  | 'RETREAT_CHECK_SUCCEEDED' | 'RETREAT_CHECK_CANCELED' | 'PERFECT_RELEASE';
 
 export interface GameEvent {
   eventId: string;

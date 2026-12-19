@@ -8,6 +8,8 @@ import { EffectsRenderer } from './presentation/effects.js';
 import { createDemoScenario, DemoPlayer, type DemoFrame, type DemoScenario } from './presentation/demo.js';
 import { PerceptionBridge } from './input/bridge.js';
 import './style.css';
+import './perfect.css';
+import './arena.css';
 
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const audio = new AudioBus();
@@ -25,8 +27,7 @@ const ZONE_RATIO = { CLOSE: 0.2, MID: 0.45, FAR: 0.75 };
 let engine: MatchEngine | null = null;
 let bridge: PerceptionBridge | null = null;
 let bot: RuleBot | null = null;
-type EffectsBackend = EffectsRenderer | import('./presentation/pixi-effects.js').PixiEffectsRenderer;
-let renderer: EffectsBackend | null = null;
+let renderer: EffectsRenderer | null = null;
 let rendererReady: Promise<void> = Promise.resolve();
 let demo: DemoPlayer | null = null;
 let demoScenario: DemoScenario | null = null;
@@ -74,8 +75,8 @@ function renderSetup(): void {
       </div></section>
       <section class="setup-section factions"><div class="faction harry"><small>P1</small><h3>哈利派</h3><p>昏昏倒地 · 铁甲护身 · 除你武器 · 愈合如初</p><b>被动：决斗直觉</b></div><div class="faction voldemort"><small>P2</small><h3>伏地魔派</h3><p>火焰熊熊 · 钻心剜骨 · 黑雾笼罩 · 阿瓦达索命</p><b>被动：血之契约</b></div></section>
       <div class="start-bar"><span>100 HP / 100 MP · 固定 4 主动 + 1 被动 · 默认 SKIP · 数值待试玩</span><button class="primary" id="start">开始决斗 <kbd>Enter</kbd></button></div>
-      ${params.get('demo') === '1' ? `<section class="setup-section demo-lab"><div class="section-title"><span>V1.2</span><h2>演出预演 · 开发回放</h2></div><p>真实引擎轨迹，仅开发入口；不会改变正式对局。当前渲染：${params.get('renderer') === 'pixi' ? 'PixiJS 实验' : 'Canvas 2D'}。</p><div class="demo-buttons">${[['protego', '铁甲护身 · 反射/破盾'], ['incendio', '火焰熊熊'], ['avada-success', '阿瓦达 · 成功穿盾'], ['avada-interrupt', '阿瓦达 · 中途打断'], ['all', '八招综合'], ['storm', '90/120 秒风暴']].map(([id, label]) => `<button data-demo="${id}">${label}</button>`).join('')}</div></section>` : ''}
-    </main><footer><a href="/showcase.html" target="_blank" rel="noopener" style="color:#8ff0ba">✦ V1.3 VFX Showcase</a> · <a href="/rules.html" target="_blank" rel="noopener" style="color:#aeb8e8">📖 打开规则说明书</a> · 模拟与真实硬件严格分离 · 无摄像头时保留完整演示路径 · 本地授权粒子与音效 · 原创 BGM · Canvas / Pixi 预演</footer></div>`;
+      ${params.get('demo') === '1' ? `<section class="setup-section demo-lab"><div class="section-title"><span>V1.3</span><h2>演出预演 · 开发回放</h2></div><p>真实引擎轨迹，仅开发入口；不会改变正式对局。当前渲染：Canvas 2D · 纯本地影视素材（V1.3 已移除粒子/光波后端）。</p><div class="demo-buttons">${[['protego', '铁甲护身 · 反射/破盾'], ['incendio', '火焰熊熊'], ['avada-success', '阿瓦达 · 成功穿盾'], ['avada-interrupt', '阿瓦达 · 中途打断'], ['all', '八招综合'], ['storm', '90/120 秒风暴']].map(([id, label]) => `<button data-demo="${id}">${label}</button>`).join('')}</div></section>` : ''}
+    </main><footer><a href="/showcase.html" target="_blank" rel="noopener" style="color:#8ff0ba">✦ V1.3 VFX Showcase</a> · <a href="/rules.html" target="_blank" rel="noopener" style="color:#aeb8e8">📖 打开规则说明书</a> · 模拟与真实硬件严格分离 · 无摄像头时保留完整演示路径 · 本地 CC0 影视素材与音效 · 原创 BGM · Canvas 影视素材预演</footer></div>`;
   document.querySelector('#start')!.addEventListener('click', startSelected);
   app.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((button) => button.addEventListener('click', () => { mode = button.dataset.mode as MatchMode; renderSetup(); }));
   app.querySelectorAll<HTMLButtonElement>('[data-demo]').forEach((button) => button.addEventListener('click', () => { void startDemo(button.dataset.demo!); }));
@@ -90,12 +91,16 @@ async function startDemo(name: string): Promise<void> {
 function showArena(): void {
   screen = 'arena'; resultShown = false; audio.clearSession(); renderer?.dispose(); renderer = null;
   app.innerHTML = `<div class="arena-page">
-    <header class="arena-topbar"><div class="brand">Magic<span>Duel</span><small>${mode === 'hardware' ? 'HARDWARE · 候选联调' : mode === 'bot' ? 'BOT PRACTICE' : 'KEYBOARD DUEL'}</small></div><div class="match-clock"><span id="clock">00:00</span><small id="match-id">战斗时间</small></div><div id="storm" class="storm-badge">平静</div><div class="top-actions"><button id="pause">暂停</button><button id="restart">重开 F2</button><button id="mute">静音</button><button id="setup">返回</button></div></header>
+    <header class="arena-hud">
+      ${(['red', 'blue'] as const).map((id) => `<section class="hud-player ${id}" id="panel-${id}"><header><span class="faction-tag">${id === 'red' ? 'P1' : 'P2'}</span><h2>${NAMES[id]}</h2><strong class="perfect-badge" id="perfect-${id}">PERFECT</strong><small id="state-${id}">空闲</small></header>${(['hp', 'mp'] as const).map((resource) => `<div class="hud-resource"><label>${resource.toUpperCase()}</label><div class="bar ${resource}"><i id="${resource}bar-${id}"></i></div><b id="${resource}-${id}">100 / 100</b></div>`).join('')}</section>`).join('')}
+      <div class="hud-center"><div class="match-clock"><span id="clock">00:00</span><small id="match-id">战斗时间</small></div><div id="storm" class="storm-badge">平静</div><div class="top-actions"><button id="pause">暂停</button><button id="restart">重开 F2</button><button id="mute">静音</button><button id="setup">返回</button></div></div>
+    </header>
     <div class="distance-bar"><b>全局距离</b>${(['CLOSE', 'MID', 'FAR'] as const).map((zone, index) => `<button data-zone="${zone}" class="zone-button">${index + 1} · ${{ CLOSE: '近', MID: '中', FAR: '远' }[zone]}</button>`).join('')}<span id="distance-note">${mode === 'hardware' ? '等待有效双人距离' : '键盘模拟距离'}</span></div>
     <main class="arena-layout">
-      <section class="battle-stage"><canvas id="effects"></canvas><div class="stage-vignette"></div><div class="versus">VS</div><div class="video-slot red"><span>P1 镜像视频</span><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><span>P2 镜像视频</span><video id="blue-video" autoplay playsinline muted></video></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div></section>
-      ${(['red', 'blue'] as const).map((id) => `<section class="player-panel ${id}" id="panel-${id}"><header><span class="faction-tag">${id === 'red' ? 'P1' : 'P2'}</span><h2>${NAMES[id]}</h2><small id="state-${id}">空闲</small></header><div class="resource"><label>HP <b id="hp-${id}">100 / 100</b></label><div class="bar hp"><i id="hpbar-${id}"></i></div></div><div class="resource"><label>MP <b id="mp-${id}">100 / 100</b></label><div class="bar mp"><i id="mpbar-${id}"></i></div></div><div class="cast-box"><span>当前施法</span><b id="cast-${id}">—</b><div class="cast-progress"><i id="castbar-${id}"></i></div><small id="castdetail-${id}">队列为空</small></div><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div><div id="leds-${id}" class="leds" title="四颗绿色 LED 表示 HP 档位">HP LED <i></i><i></i><i></i><i></i></div></section>`).join('')}
-      ${(['red', 'blue'] as const).map((id) => `<section class="spell-dock ${id}"><div class="dock-title"><b>${NAMES[id]}魔咒</b><small>${id === 'red' ? 'Q W E R' : mode === 'bot' ? 'Bot 自动决策' : 'U I O P'} · MP / CD</small></div><div class="spell-buttons">${SPELLS[id].map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}"><kbd>${id === 'red' ? KEY_LABELS[index] : ['U', 'I', 'O', 'P'][index]}</kbd><span class="glyph">${spell.presentation!.glyph}</span><b>${spell.name}</b><small>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</small><em class="cooldown"></em></button>`; }).join('')}</div></section>`).join('')}
+      <section class="battle-stage"><canvas id="effects"></canvas><div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div><div class="stage-vignette"></div><div class="video-slot red"><span>P1 镜像视频</span><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><span>P2 镜像视频</span><video id="blue-video" autoplay playsinline muted></video></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div>
+        ${(['red', 'blue'] as const).map((id) => `<section class="arena-overlay ${id}"><div class="cast-box"><span>当前施法</span><b id="cast-${id}">—</b><div class="cast-progress"><i id="castbar-${id}"></i></div><small id="castdetail-${id}">队列为空</small></div><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div><div id="leds-${id}" class="leds" title="四颗绿色 LED 表示 HP 档位">HP LED <i></i><i></i><i></i><i></i></div></section>`).join('')}
+        ${(['red', 'blue'] as const).map((id) => `<section class="spell-dock ${id}"><div class="dock-title"><b>${NAMES[id]}魔咒</b><small>${id === 'red' ? 'Q W E R' : mode === 'bot' ? 'Bot 自动决策' : 'U I O P'} · MP / CD</small></div><div class="spell-buttons">${SPELLS[id].map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}"><kbd>${id === 'red' ? KEY_LABELS[index] : ['U', 'I', 'O', 'P'][index]}</kbd><span class="glyph">${spell.presentation!.glyph}</span><b>${spell.name}</b><small>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</small><em class="cooldown"></em></button>`; }).join('')}</div></section>`).join('')}
+      </section>
     </main><div id="toast" class="toast"></div><div id="result" class="result-modal hidden"><div class="result-card"><div class="eyebrow">MATCH COMPLETE</div><h2 id="result-title"></h2><p id="result-subtitle"></p><div id="result-stats"></div><div class="result-actions"><button class="primary" id="again">再来一局</button><button id="result-setup">返回配置</button></div></div></div></div>`;
   rendererReady = createRenderer();
   document.querySelector('#start')?.remove();
@@ -113,9 +118,6 @@ function showArena(): void {
 async function createRenderer(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#effects'); if (!canvas || screen !== 'arena') return;
   const low = params.get('fx') === 'low';
-  if (params.get('renderer') === 'pixi') {
-    try { const { PixiEffectsRenderer } = await import('./presentation/pixi-effects.js'); const pixi = await PixiEffectsRenderer.create(canvas, () => snapshot); if (screen !== 'arena') return; renderer = pixi; if (low) pixi.setLowFx(true); window.dispatchEvent(new CustomEvent('magicduel:renderer', { detail: pixi.diagnostics })); return; } catch (error) { console.warn('PixiJS unavailable; falling back to Canvas 2D', error); }
-  }
   if (screen !== 'arena' || !canvas.isConnected) return;
   const effects = new EffectsRenderer(canvas, () => snapshot); if (low) effects.setLowFx(true); renderer = effects;
   window.dispatchEvent(new CustomEvent('magicduel:renderer', { detail: effects.diagnostics }));
@@ -128,7 +130,18 @@ function submit(player: PlayerId, spellId: string): void {
   if (!ack.accepted) toast(`拒绝：${ack.reason}`); processEvents(); update();
 }
 function togglePause(): void { if (demo) { if (demo.paused) { demo.resume(); renderer?.handle({ eventId: `demo-resume-${performance.now()}`, seq: 0, timeMs: snapshot?.timeMs ?? 0, type: 'MATCH_RESUMED', payload: {} }); audio.setPaused(false); toast('继续演出回放'); } else { demo.pause(); renderer?.handle({ eventId: `demo-pause-${performance.now()}`, seq: 0, timeMs: snapshot?.timeMs ?? 0, type: 'MATCH_PAUSED', payload: {} }); audio.setPaused(true); toast('演出回放已暂停'); } return; } if (bridge) { if (snapshot?.phase === 'PAUSED') bridge.resume(); else bridge.pause(); } else if (engine) { if (engine.snapshot().phase === 'PAUSED') { engine.resume(); targetTime = engine.snapshot().timeMs; } else engine.pause(); processEvents(); } snapshot = (bridge?.getEngine() ?? engine!)?.snapshot() ?? snapshot; update(); }
-function processEvents(): void { if (!engine) return; for (const event of engine.events.slice(eventCursor)) { renderer?.handle(event); audio.handle(event); addFeed(eventLabel(event)); } eventCursor = engine.events.length; }
+function triggerPerfect(player: PlayerId, eventId: string): void {
+  const side = player === 'red' ? 'left' : 'right';
+  const layer = document.querySelector<HTMLElement>(`.md-perfect[data-side="${side}"]`);
+  const badge = document.querySelector<HTMLElement>(`#perfect-${player}`);
+  if (!layer || !badge) return;
+  const paired = [...document.querySelectorAll<HTMLElement>('.md-perfect.is-on')].some((item) => item !== layer);
+  document.querySelectorAll<HTMLElement>('.md-perfect').forEach((item) => item.classList.toggle('is-paired', paired));
+  layer.classList.remove('is-on'); void layer.offsetWidth; layer.classList.add('is-on');
+  badge.classList.remove('is-on'); void badge.offsetWidth; badge.classList.add('is-on');
+  window.setTimeout(() => { layer.classList.remove('is-on', 'is-paired'); badge.classList.remove('is-on'); }, 480);
+}
+function processEvents(): void { if (!engine) return; for (const event of engine.events.slice(eventCursor)) { renderer?.handle(event); audio.handle(event); if (event.type === 'PERFECT_RELEASE' && event.playerId) triggerPerfect(event.playerId, event.eventId); addFeed(eventLabel(event)); } eventCursor = engine.events.length; }
 function addFeed(text: string): void { const feed = document.querySelector('#event-feed'); if (!feed) return; const row = document.createElement('div'); row.textContent = text; feed.prepend(row); while (feed.children.length > 6) feed.lastElementChild!.remove(); }
 function eventLabel(event: GameEvent): string { const name = (id: unknown) => MVP_REGISTRY.spells.get(String(id))?.name ?? String(id); const who = event.playerId === 'red' ? 'P1' : 'P2'; switch (event.type) { case 'CAST_STARTED': return `${who} 开始 ${name(event.payload.spellId)}`; case 'SPELL_RESOLVED': return `${who} ${name(event.payload.spellId)} 完成`; case 'SPELL_INTERRUPTED': return `${who} ${name(event.payload.spellId)} 被打断`; case 'INVALID_DIST': return `${who} ${name(event.payload.spellId)} 距离不符 · 哑火`; case 'DAMAGE_APPLIED': return `${who} 受到 ${Math.round(Number(event.payload.hpDamage))} 伤害`; case 'SHIELD_BROKEN': return `${who} 护盾破裂`; case 'REFLECT_TRIGGERED': return `${who} 反射 ${Number(event.payload.reflected).toFixed(1)}`; case 'RETREAT_WARNING': return `${who} 除你武器命中 · 后退！`; case 'STORM_STAGE_CHANGED': return `魔力风暴阶段 ${event.payload.stage}`; case 'MATCH_ENDED': return '决斗结束'; default: return event.type; } }
 function formatTime(ms: number): string { const total = Math.floor(ms / 1000); return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }
@@ -201,7 +214,7 @@ function connectSocket(): void {
     const tracked = data.player === 'P1' ? 'red' : 'blue';
     if (data.body_x !== undefined || data.body_y !== undefined) renderer?.setBody(tracked, data.body_x ?? null, data.body_y ?? null);
     if (data.type === 'BODY_POS') renderer?.setBody(tracked, data.x, data.y);
-    if (data.type === 'FEEDBACK') { const feedbackEvent = { eventId: data.event_id, seq: 0, timeMs: data.game_time_ms, type: data.event === 'RETREAT_WARNING' ? 'RETREAT_WARNING' : data.event, ...(data.player === 'P1' ? { playerId: 'red' as const } : data.player === 'P2' ? { playerId: 'blue' as const } : {}), payload: data }; renderer?.handle(feedbackEvent); addFeed(`${data.player ?? ''} ${data.event}`); if (data.event === 'RETREAT_WARNING') audio.handle(feedbackEvent); }
+    if (data.type === 'FEEDBACK') { const feedbackEvent = { eventId: data.event_id, seq: 0, timeMs: data.game_time_ms, type: data.event === 'RETREAT_WARNING' ? 'RETREAT_WARNING' : data.event, ...(data.player === 'P1' ? { playerId: 'red' as const } : data.player === 'P2' ? { playerId: 'blue' as const } : {}), payload: data }; renderer?.handle(feedbackEvent); const feedbackPlayer = data.player === 'P1' ? 'red' : data.player === 'P2' ? 'blue' : undefined; if (feedbackEvent.type === 'PERFECT_RELEASE' && feedbackPlayer) triggerPerfect(feedbackPlayer, feedbackEvent.eventId); addFeed(`${data.player ?? ''} ${data.event}`); if (data.event === 'RETREAT_WARNING') audio.handle(feedbackEvent); }
     if (data.type === 'CAST_ACK' && !data.accepted) toast(`感知提交拒绝：${data.reason ?? data.event ?? ''}`);
     update();
   };

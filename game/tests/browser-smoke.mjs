@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const cwd = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const cwd = fileURLToPath(new URL('..', import.meta.url));
 const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4173'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
 const bridge = spawn(process.execPath, ['dist/src/cli/bridge-server.js'], { cwd, env: { ...process.env, PORT: '18765' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let output = '';
@@ -21,7 +22,7 @@ let browser;
 try {
   await Promise.all([waitFor('http://127.0.0.1:4173'), waitFor('http://127.0.0.1:18765')]);
   // Keep Chrome's profile/cache on the project disk: CI laptops may have a full system TEMP volume.
-  const browserTemp = new URL('../test-output/browser-tmp/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  const browserTemp = fileURLToPath(new URL('../test-output/browser-tmp/', import.meta.url));
   await mkdir(browserTemp, { recursive: true });
   process.env.TEMP = browserTemp;
   process.env.TMP = browserTemp;
@@ -34,14 +35,14 @@ try {
   await page.getByRole('heading', { name: /MagicDuel/i }).waitFor();
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Setup horizontal overflow');
   await mkdir(new URL('../test-output/', import.meta.url), { recursive: true });
-  await page.screenshot({ path: new URL('../test-output/setup.png', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), fullPage: true });
+  await page.screenshot({ path: fileURLToPath(new URL('../test-output/setup.png', import.meta.url)), fullPage: true });
   await page.keyboard.press('Enter');
   await page.locator('.arena-page').waitFor();
   await page.keyboard.press('q'); await page.keyboard.press('u');
   await page.waitForFunction(() => document.querySelector('#mp-red')?.textContent !== '100 / 100' && document.querySelector('#mp-blue')?.textContent !== '100 / 100', null, { timeout: 3000 });
   await page.keyboard.press('Digit1');
   if (!(await page.locator('[data-cast="episkey"]').getAttribute('class'))?.includes('invalid-distance')) throw new Error('Distance grey-out failed');
-  await page.screenshot({ path: new URL('../test-output/arena.png', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') });
+  await page.screenshot({ path: fileURLToPath(new URL('../test-output/arena.png', import.meta.url)) });
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Arena horizontal overflow');
   await page.keyboard.press('Space'); await page.locator('#pause-overlay').waitFor({ state: 'visible' });
   const paused = await page.locator('#clock').textContent(); await page.waitForTimeout(350);
@@ -53,7 +54,7 @@ try {
   await page.keyboard.press('q'); await page.waitForTimeout(1000);
   const activity = await page.locator('#panel-blue').textContent();
   if (!activity?.includes('施法中') && !activity?.includes('等冷却')) throw new Error('Bot produced no activity');
-  await page.screenshot({ path: new URL('../test-output/bot.png', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') });
+  await page.screenshot({ path: fileURLToPath(new URL('../test-output/bot.png', import.meta.url)) });
 
   // Real WebSocket transport against the candidate server; no perception hardware involved.
   await page.goto('http://127.0.0.1:4173/?mode=hardware&ws=ws://127.0.0.1:18765', { waitUntil: 'networkidle' });
@@ -74,7 +75,7 @@ try {
   await page.waitForTimeout(900);
   const feed = await page.locator('#event-feed').textContent();
   if (!feed?.includes('RETREAT_WARNING')) throw new Error(`WebSocket feedback missing: ${feed}`);
-  await page.screenshot({ path: new URL('../test-output/hardware-mock.png', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') });
+  await page.screenshot({ path: fileURLToPath(new URL('../test-output/hardware-mock.png', import.meta.url)) });
   if (errors.length) throw new Error(`Browser errors:\n${errors.join('\n')}`);
   console.log(JSON.stringify({ ok: true, checks: ['setup', 'keyboard dual input', 'distance grey-out', 'HUD', 'pause freeze', 'restart', 'Bot', 'real WebSocket transport with fake perception peer', 'retreat feedback', 'no browser errors'] }, null, 2));
 } finally {

@@ -54,7 +54,7 @@ document.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) =
   if (action === 'ptt2') audio.setPtt('blue', true);
   if (action === 'ptt-off') { audio.setPtt('red', false); audio.setPtt('blue', false); }
   if (action === 'mute') audio.setMuted(!audio.isMuted());
-  status(`${action} · PTT=${audio.isDucking()} · 影视层 ${renderer.diagnostics.clipsLoaded}/8`);
+  status(`${action} · PTT=${audio.isDucking()} · 影视层 ${renderer.diagnostics.clipsLoaded}/27`);
 }));
 window.addEventListener('keydown', (e) => {
   const step = e.shiftKey ? 0.05 : 0.015;
@@ -84,5 +84,5 @@ move();
 let last = performance.now(); let frames = 0; let start = last;
 function frame(t: number): void { const delta = t - last; last = t; now = t; renderer.draw(delta); frames++; if (t - start > 500) { document.querySelector('#fps')!.textContent = String(Math.round(frames * 1000 / (t - start))); frames = 0; start = t; } document.querySelector('#clip-count')!.textContent = String(renderer.diagnostics.clips); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-void renderer.assets.ready.then(() => status(`就绪：${renderer.diagnostics.clipsLoaded}/8 影视素材；音效 ${audio.diagnostics.samples}（点击后解码）`));
+void renderer.assets.ready.then(() => status(`就绪：${renderer.diagnostics.clipsLoaded}/27 影视素材；音效 ${audio.diagnostics.samples}（点击后解码）`));
 (Object.assign(window, { __SHOWCASE__: { diagnostics: () => ({ renderer: renderer.diagnostics, audio: audio.diagnostics, lost }), cast, setPtt: (p: 'red' | 'blue', a: boolean) => audio.setPtt(p, a) } }));

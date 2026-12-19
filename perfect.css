@@ -1,0 +1,15 @@
+.md-perfect {
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  --team:90 202 255; --source:0%; --flow:to right;
+  background:
+    radial-gradient(ellipse 23% 85% at var(--source) 50%,rgb(var(--team) / .50),transparent 100%),
+    linear-gradient(to bottom,rgb(var(--team) / .34),transparent 18%,transparent 82%,rgb(var(--team) / .34)),
+    linear-gradient(to right,rgb(var(--team) / .23),transparent 13%,transparent 87%,rgb(var(--team) / .23));
+}
+.md-perfect[data-side="right"] { --source:100%; --flow:to left }
+.md-perfect.is-paired {
+  mask-image:linear-gradient(var(--flow),black 44%,transparent 56%);
+}
+.md-perfect.is-on {animation:md-rim 460ms ease-out both}
+@keyframes md-rim {0%{opacity:0} 16%{opacity:.86} 42%{opacity:.53} 100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.md-perfect.is-on{animation:none}}

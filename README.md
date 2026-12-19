@@ -152,3 +152,7 @@ git push
 - [统一事件协议](docs/PROTOCOL.md)
 - [72 小时路线图](docs/ROADMAP.md)
 - [当前进度和验收记录](docs/PROGRESS.md)
+
+## V1.4 integrated game screen
+
+The current integration branch includes teammate `dev/game@c31e7b7`, with the V1.4 full-screen arena and motion rewards merged into the existing onsite perception bridge. Use the independent game commands above for a hardware-free playtest. Hardware mode remains available through the existing local bridge.

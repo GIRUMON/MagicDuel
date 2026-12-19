@@ -1,6 +1,6 @@
 # MagicDuel 游戏端 · V1.3 影视化试演
 
-**V1.3 尚未完成电影级验收。** 当前默认 Canvas 2D 使用 8 段 CGHEVEN CC0 本地 WebM 作为主体魔法动画，旧粒子仅辅助；音效仍为 V1.2 Kenney CC0 样本与原创合成 BGM。PixiJS 仍是旧粒子实验后端，不播放新增影视层。素材阻碍、测试结果与未完成项见 [`V13_VALIDATION.md`](V13_VALIDATION.md)。
+**V1.3 尚未完成电影级验收。** 当前默认 Canvas 2D 使用 27 段 CGHEVEN CC0 素材转换的透明 PNG 动画图集作为唯一魔法视觉；粒子、程序化光波、冲击环和 PixiJS 实验路径已删除。音效仍为 V1.2 Kenney CC0 样本与原创合成 BGM。素材阻碍、测试结果与未完成项见 [`V13_VALIDATION.md`](V13_VALIDATION.md)。
 
 ## V1.3 快速开始
 
@@ -13,12 +13,12 @@ http://127.0.0.1:5173/showcase.html
 http://127.0.0.1:5173/
 ```
 
-Showcase：方向键/WASD 移动蓝/红人体，IJKL/TFGH 移动杖尖，X 切换坐标丢失；可预览八招、护盾碰撞/反弹/破碎、阿瓦达打断、哑火、多重并存及双人 PTT。加载失败时保留旧粒子降级。
+Showcase：方向键/WASD 移动蓝/红人体，IJKL/TFGH 移动杖尖，X 切换坐标丢失；可预览八招、护盾碰撞/反弹/破碎、阿瓦达打断、哑火、多重并存及双人 PTT。素材缺失时仅保留透明特效层与完整 HUD/规则，不用程序化特效冒充。
 
 ```bash
 npm run typecheck
 npm test              # 55 项
-npm run assets:check  # 33 个本地资产/哈希/许可
+npm run assets:check  # 41 个本地资产/哈希/许可
 npm run test:browser  # 原规则/浏览器/fake WS 回归
 npm run test:v13      # Showcase 八招、事件、PTT、1080p 样本
 npm run test:av       # 原 V1.2 视听截图/A/B/降级
@@ -39,7 +39,7 @@ npm install
 npm run dev
 # 默认 Canvas；低特效：/?fx=low
 # 开发演出预演：/?demo=1
-# PixiJS A/B：/?demo=1&renderer=pixi
+# PixiJS A/B：已删除；?renderer=pixi 不再存在，统一 Canvas 2D
 # 风暴快速预演（仅开发回放加速）：/?demo=1&speed=20
 ```
 
@@ -95,17 +95,28 @@ npm run dev
 
 `src/input/bridge.ts` 实现队友原始四种大写报文：`SPELL_CAST`、`DISTANCE_ZONE`、`WAND_POS`、`PTT_STATE`。出站 `CAST_ACK/FEEDBACK/PLAYER_STATE/MATCH_*` 是 INTERFACE_SPEC 候选提案，**尚未与队友确认**。真实模式必须持续收到有效距离（工程默认 500ms 过期自动暂停）；开局无距离时保持暂停。WAND_POS 仅用于演出，坐标水平映射一次，500ms 后回固定点。视频是独立媒体通道，本仓库只提供镜像视频槽和坐标适配，没有实现 ASR/摄像头采集。
 
+### 大屏坐标接入（候选 additive 字段，待双方确认）
+
+- 大屏战场全屏铺底，顶部为双方 HP/MP，施法与队列在两侧浮层，四招在底部。没有法师占位图或空视频框。
+- 杖尖：`{"type":"WAND_POS","player":"P1"|"P2","x":0..1,"y":0..1}`。
+- 躯干：优先独立消息 `{"type":"BODY_POS","player":"P1"|"P2","x":0..1,"y":0..1}`；也兼容 `WAND_POS` 附 `body_x`/`body_y`。
+- `x/y` 当前按原始采集画面归一化坐标解释，游戏端只做一次水平镜像 `1-x`；`y` 不翻转。请感知端确认坐标系、视频裁切与镜像是否已应用，避免二次镜像。
+- 杖尖用于蓄力/发射起点，蓄力期间持续跟随；躯干用于受击、护盾、状态与治疗落点。坐标不参与伤害或胜负计算。
+- 当前 500ms 未更新后，杖尖回退模拟固定点、躯干保持最后位置；正式演示需持续发送坐标。字段及过期策略尚未写入共享协议，本轮未改 `shared/` 或感知端。
+
 ## 验证命令
 
 ```bash
 npm run typecheck
 npm test
 npm run test:browser
+npm run test:arena
 npm run simulate:v11 -- --matches 100
 ```
 
 - `npm test`：V1.0 回归 + V1.1 规则 + fake WebSocket + PTT 集合 + Bot 多局。
 - `npm run test:browser`：构建后用本机 Chrome 验证键盘、距离、HUD、暂停、重开、Bot，并启动真实 WS 服务与 fake perception peer 验证传输和击退反馈；截图在 `test-output/`。规则页 `rules.html` 纳入 Vite 多页构建，已验证桌面/390px 移动端无横向溢出、无浏览器错误。
+- `npm run test:arena`：验证 1920×1080 / 1366×768 战场全屏、顶部 HUD、无滚动溢出、键盘入队、距离置灰、暂停与重开；截图在 `test-output/arena/`。
 - 100 局 V1.1 模拟：偶数局红方使用明确标注的 `simple` 演示 Bot（只用基础攻击），奇数局使用完整规则 Bot；两种 profile 都走同一输入与规则路径。该混合模拟不是阵营胜率平衡结论。
 
 ## 默认值与未验证项

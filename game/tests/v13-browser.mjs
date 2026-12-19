@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-const cwd = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const out = new URL('../test-output/v13/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const cwd = fileURLToPath(new URL('..', import.meta.url));
+const out = fileURLToPath(new URL('../test-output/v13/', import.meta.url));
 await mkdir(out, { recursive: true });
-process.env.TEMP = new URL('../test-output/browser-tmp/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+process.env.TEMP = fileURLToPath(new URL('../test-output/browser-tmp/', import.meta.url));
 process.env.TMP = process.env.TEMP; await mkdir(process.env.TEMP, { recursive: true });
 const preview = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '4175'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
 let log = ''; preview.stdout.on('data', (b) => log += b); preview.stderr.on('data', (b) => log += b);
@@ -16,7 +17,7 @@ try {
   page.on('pageerror', (e) => report.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') report.errors.push(m.text()); });
   await page.goto('http://127.0.0.1:4175/showcase.html', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.__SHOWCASE__?.diagnostics().renderer.clipsLoaded === 8, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__SHOWCASE__?.diagnostics().renderer.clipsLoaded === 27, null, { timeout: 30000 });
   report.diagnostics = await page.evaluate(() => window.__SHOWCASE__.diagnostics());
   if (report.diagnostics.renderer.videoFailures.length) throw new Error('Video preflight failed');
   for (const [id, wait] of [['protego', 600], ['incendio', 1050], ['avada', 2000], ['avada-release', 1650], ['stupify', 1000], ['expelliarmus', 1200], ['episkey', 1300], ['crucio', 1400], ['dark_mist', 1400]]) {
