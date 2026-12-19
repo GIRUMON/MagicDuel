@@ -237,4 +237,5 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 
 - 将 `origin/dev/game` 的游戏引擎、大屏、规则页、演出预览、音频/视频素材、许可文件和测试脚本合入 `integration/onsite`，基线为 `82e8d59`。保留现场感知与 Joy-Con 改动；根目录 README 冲突合并为现场联调说明 + 无硬件试玩入口。
 - 当前合并已完成本地提交，尚未推送远程；未修改 `perception/`、`shared/` 或协议字段。无硬件试玩入口为 `game/` 下的 Vite 应用，支持键盘双人、人机练习、规则页和独立演出预览。
-- 验证待执行：依次运行 `npm ci`、类型检查、单元测试、素材检查、生产构建和浏览器冒烟；结果需区分模拟验证与真机验收。
+- 验证结果：`npm --prefix game ci` 安装 32 个依赖且无漏洞；类型检查通过；游戏单元/集成测试 55/55 通过；素材检查 33/33、5,505,803 bytes 通过；生产构建通过。修复了自包含 `rules.html` 被 Vite 当多页入口处理导致构建失败的问题，改为构建后复制到 `dist-web/rules.html`。
+- 浏览器验证：页面构建和预览服务可访问，Edge 无头手动检查了首页、`rules.html`、`showcase.html`，以及首页开局、键盘输入、F2 重开；页面功能检查通过。仓库自带 `test:browser` 仍受环境 `spawn ... node.exe ENOENT` 阻塞，原因是脚本通过 `process.execPath` 启动子进程时当前 WorkBuddy Node 路径不可被 Windows 子进程解析；不属于产品代码失败。未进行真机 ASR、Joy-Con、摄像头或投影验收。
