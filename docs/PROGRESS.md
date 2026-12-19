@@ -233,7 +233,6 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 
 浏览器使用模拟输入。下一步在可信 Node 环境验证 npm ci，再进行真机 ASR、Joy-Con、摄像头和现场音响联调。未合并 main。
 
-<<<<<<< HEAD
 ## 2026-12-19 · WB · 合入现场集成分支
 
 - 将 `origin/dev/game` 的游戏引擎、大屏、规则页、演出预览、音频/视频素材、许可文件和测试脚本合入 `integration/onsite`，基线为 `82e8d59`。保留现场感知与 Joy-Con 改动；根目录 README 冲突合并为现场联调说明 + 无硬件试玩入口。
@@ -252,7 +251,6 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 - 用户指出独立 `npm run dev` 页面不是队友分支的现场大屏。审计确认：独立入口服务当前工作树 `game/`；现场入口 `duel.cmd` 固定使用 `.local/teammate` 的 `dev/game@82e8d59` 工作树，并由 `perception/duel.py` 注入 `pads.css` / `pads.js` 现场手柄大字层，再通过 `game_bridge.mjs` 连接队友引擎。
 - 停止独立 Vite 服务，改用 `duel.cmd` 启动。日志确认加载 `/pads.css`、`/pads.js`、队友 `dist-web` 的资源和音频；`http://127.0.0.1:5173/?mode=hardware&ws=ws://127.0.0.1:8765` 返回现场注入页面，当前进程保持运行。
 - 当前未修改游戏规则、协议或感知代码；之后现场试玩应使用 `duel.cmd`，不要把根目录 `game/npm run dev` 当作硬件大屏入口。
-=======
 ## 2026-12-19 · 本机 Codex CLI 维护
 
 Windows 终端切换到 Codex CLI 0.179.0，Orca 原先使用的可执行文件路径指向同一份新版安装。旧独立安装和重复 npm 包移出命令搜索入口，作为回滚副本保留。已备份 148 份会话、38 份归档会话和 Orca 会话数据，SQLite 备份通过完整性检查。终端和 Orca 原路径的版本检查均通过，新版成功列出已有会话和归档会话。
@@ -323,7 +321,6 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - 杖尖与躯干字段是游戏端候选兼容接口，尚未与队友确认坐标系、视频裁切、镜像责任及最终消息格式，未声称完成真机联调。
 - 无坐标时仍使用旧模拟固定点保证开发可运行；正式硬件演示应持续上报，500ms 杖尖过期后的回退策略待联调确认。
 - 未进行投影、真人站位、松果 CAM 或现场大屏测试；背景与特效仍需目标设备实际观看验收。
->>>>>>> local/game-v14
 
 ## 2026-12-19 - Integrated V1.4 game screen
 
@@ -355,3 +352,19 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Reworked the setup page, full-screen arena, and VFX showcase with a light projection theme. Panels use white surfaces, dark text, blue and red accents, stronger borders, and reduced background opacity for readable projected HUD elements.
 - Preserved the red and blue faction distinction, warning colors, distance states, HP/MP bars, queue cards, and camera preview layer.
 - Passed type checking, production build, browser smoke, and arena viewport checks at 1920x1080 and 1366x768. Visual review used the generated 1920x1080 arena screenshot. Real projector brightness and color calibration remain untested.
+
+## 2026-12-19 - Camera transport and projection smoothness fix
+
+- Moved the presentation camera preview from the game event WebSocket to a separate `/camera` binary WebSocket. The sender keeps only the newest JPEG and sends it from a background thread, so camera traffic cannot block distance, PTT, cast, or feedback events.
+- Reduced the preview to 360px wide, JPEG quality 45, and at most 5 FPS. The arena now uses `object-fit: contain`, restores the `sky-temple.png` background visibility, and lowers the camera layer opacity so projected players keep their original proportions.
+- Validation passed with `.venv\Scripts\python.exe -m unittest discover -s tests -v` (17 tests), `npm run typecheck`, `npm run build`, and a protocol test proving binary camera frames do not enter the game event channel. Browser smoke and arena scripts could not start because Chrome is not installed in this environment. The latest recording had 122 saved frames over 59.4 seconds and 106 frames with two detected people. Real camera and projector retest remains required.
+- Removed stale merge conflict markers from this progress log.
+- Follow-up screenshot review found the light override was still covering the background image. The arena pseudo layers now sit above the page background and the full-screen battle stage is transparent. Edge arena screenshots at 1920x1080 and 1366x768 show the temple background again with readable projected HUD.
+
+## 2026-12-19 - SVG arena figures and Pinea edge replay
+
+- Removed the camera image from the arena and stopped forwarding `CAMERA_FRAME`. The red and blue SVG figures now follow the normalized `BODY_POS` coordinates and disappear when tracking is lost. The temple background remains visible.
+- The Pinea board now sends a JPEG once every six pose frames while continuing to send pose metadata on every frame. The lab reuses the latest image for local display and recording. This reduces image traffic while retaining per-frame position updates.
+- Replayed all 30 pose records in `.local/recordings/20261219-205442-144567`. The two people now project inside the calibrated stage in all 30 records. Frames 1751 and 1755 had been rejected because the correction weight calculation stopped when the observed feet projected beyond the stage. Expanded that calculation range while retaining the existing stance acceptance bounds and correction cap.
+- Validation passed with 20 perception tests, 60 game tests, type checking, production build, browser smoke, and arena viewport checks at 1920x1080 and 1366x768. Browser smoke checks both SVG figures appear from mock `BODY_POS` messages and the camera preview element is absent.
+- The old recording still shows about 0.8 captured frames per second. Since it predates sparse JPEG transport and no new board recording was made, the 30 FPS goal remains unverified on real Pinea CAM hardware. Next step is a connected-board recording and projection retest.

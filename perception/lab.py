@@ -151,7 +151,7 @@ class Lab:
         self.stop = threading.Event()
         self.distance = Distance()
         self.last_frame = self.sent = self.count = self.fps = 0
-        self.last_preview = 0.0
+        self.body_positions_valid = False
         self.start = time.perf_counter()
         self.video = args.video
         self.board = args.pinea
@@ -434,6 +434,7 @@ class Lab:
         self.pair = Pair()
         self.reason = "等待双人"
         self.partner = None
+        self.body_positions_valid = False
         self.distance = Distance()
 
     def reset(self):
@@ -661,17 +662,6 @@ class Lab:
                 gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 self.sharpness = cv2.Laplacian(gray, cv2.CV_32F).var()
             self.draw(frame)
-            if self.game and now >= self.last_preview:
-                preview = frame
-                height, width = preview.shape[:2]
-                if width > 480:
-                    preview = cv2.resize(preview, (480, max(1, round(height * 480 / width))))
-                ok, encoded = cv2.imencode(
-                    ".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 55]
-                )
-                if ok and hasattr(self.wire, "send_camera_frame"):
-                    self.wire.send_camera_frame(encoded.tobytes())
-                self.last_preview = now + 0.12
             if badge:
                 self.canvas.create_text(
                     10,
@@ -731,6 +721,20 @@ class Lab:
                             fill=color,
                             font=("Arial", 22, "bold"),
                         )
+                if self.game:
+                    if ids:
+                        for player, point in zip(("P1", "P2"), (position, self.partner)):
+                            self.wire.send({
+                                "type": "BODY_POS",
+                                "player": player,
+                                "x": point[0] / self.floor.width,
+                                "y": point[1] / self.floor.depth,
+                            })
+                        self.body_positions_valid = True
+                    elif self.body_positions_valid:
+                        for player in ("P1", "P2"):
+                            self.wire.send({"type": "BODY_POS", "player": player, "x": None, "y": None})
+                        self.body_positions_valid = False
             coords = (
                 f"X {position[0]:.2f} m  Y {position[1]:.2f} m"
                 if position

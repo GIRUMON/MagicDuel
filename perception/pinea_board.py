@@ -31,13 +31,18 @@ def main():
         for _ in range(10):
             cam.read()
         seq = 0
+        last_jpeg = b""
         while not select.select([0], [], [], 0)[0]:
             image = cam.read()
             start = time.monotonic()
             objects = net.detect(image, conf_th=0.5, keypoint_th=0.5)
             poses = [list(obj.points) for obj in objects]
-            jpeg = image.to_jpeg(65).to_bytes()
             seq += 1
+            # Pose data drives distance and the SVG figures at camera rate.
+            # JPEGs are only needed for the local perception window and F8 clips.
+            if seq == 1 or seq % 6 == 0:
+                last_jpeg = image.to_jpeg(65).to_bytes()
+            jpeg = last_jpeg if seq == 1 or seq % 6 == 0 else b""
             meta = json.dumps(
                 dict(
                     seq=seq, poses=poses, ms=round(1000 * (time.monotonic() - start), 2)

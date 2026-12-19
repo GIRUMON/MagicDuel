@@ -97,7 +97,7 @@ function showArena(): void {
     </header>
     <div class="distance-bar"><b>全局距离</b>${(['CLOSE', 'MID', 'FAR'] as const).map((zone, index) => `<button data-zone="${zone}" class="zone-button">${index + 1} · ${{ CLOSE: '近', MID: '中', FAR: '远' }[zone]}</button>`).join('')}<span id="distance-note">${mode === 'hardware' ? '等待有效双人距离' : '键盘模拟距离'}</span></div>
     <main class="arena-layout">
-      <section class="battle-stage"><img id="camera-feed" class="camera-feed hidden" alt="???????"><canvas id="effects"></canvas><div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div><div class="stage-vignette"></div><div class="video-slot red"><span>P1 镜像视频</span><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><span>P2 镜像视频</span><video id="blue-video" autoplay playsinline muted></video></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div>
+      <section class="battle-stage"><canvas id="effects"></canvas><div class="fighter-layer" aria-label="玩家站位"><div id="fighter-red" class="fighter red" aria-label="P1"><svg viewBox="0 0 80 150" role="img" aria-hidden="true"><ellipse cx="40" cy="143" rx="24" ry="5" fill="currentColor" opacity=".18"/><circle cx="40" cy="18" r="12" fill="currentColor"/><path d="M27 35Q40 29 53 35L59 83H51L48 127H38L36 84L32 127H22L25 82H19Z" fill="currentColor"/><path d="M27 39L13 76M52 39L66 73" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M23 128H35M46 128H57" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg><b>P1</b></div><div id="fighter-blue" class="fighter blue" aria-label="P2"><svg viewBox="0 0 80 150" role="img" aria-hidden="true"><ellipse cx="40" cy="143" rx="24" ry="5" fill="currentColor" opacity=".18"/><circle cx="40" cy="18" r="12" fill="currentColor"/><path d="M27 35Q40 29 53 35L59 83H51L48 127H38L36 84L32 127H22L25 82H19Z" fill="currentColor"/><path d="M27 39L13 76M52 39L66 73" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M23 128H35M46 128H57" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg><b>P2</b></div></div><div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div><div class="stage-vignette"></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div>
         ${(['red', 'blue'] as const).map((id) => `<section class="arena-overlay ${id}"><div class="cast-box"><span>当前施法</span><b id="cast-${id}">—</b><div class="cast-progress"><i id="castbar-${id}"></i></div><small id="castdetail-${id}">队列为空</small></div><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div><div id="leds-${id}" class="leds" title="四颗绿色 LED 表示 HP 档位">HP LED <i></i><i></i><i></i><i></i></div></section>`).join('')}
         ${(['red', 'blue'] as const).map((id) => `<section class="spell-dock ${id}"><div class="dock-title"><b>${NAMES[id]}魔咒</b><small>${id === 'red' ? 'Q W E R' : mode === 'bot' ? 'Bot 自动决策' : 'U I O P'} · MP / CD</small></div><div class="spell-buttons">${SPELLS[id].map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}"><kbd>${id === 'red' ? KEY_LABELS[index] : ['U', 'I', 'O', 'P'][index]}</kbd><span class="glyph">${spell.presentation!.glyph}</span><b>${spell.name}</b><small>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</small><em class="cooldown"></em></button>`; }).join('')}</div></section>`).join('')}
       </section>
@@ -199,6 +199,20 @@ function showResult(): void {
   document.querySelector('#result-stats')!.innerHTML = (['red', 'blue'] as const).map((id) => `<div><b>${NAMES[id]}</b><span>HP ${snapshot!.players[id].hp} · 造成 ${Math.round(snapshot!.players[id].stats.damageDealt)}</span><span>完成 ${snapshot!.players[id].stats.castsCompleted} · 打断 ${snapshot!.players[id].stats.castsInterrupted} · 跳过 ${snapshot!.players[id].stats.castsSkipped}</span></div>`).join('');
   document.querySelector('#result')!.classList.remove('hidden');
 }
+function setFighter(player: 'red' | 'blue', x: number | null, y: number | null): void {
+  renderer?.setBody(player, x, y);
+  const figure = document.querySelector<HTMLElement>(`#fighter-${player}`);
+  if (!figure) return;
+  if (x === null || y === null || !Number.isFinite(x) || !Number.isFinite(y)) {
+    figure.classList.remove('visible');
+    return;
+  }
+  const mirroredX = 1 - Math.max(0, Math.min(1, x));
+  const depth = Math.max(0, Math.min(1, y));
+  figure.style.left = `${12 + mirroredX * 76}%`;
+  figure.style.top = `${52 + depth * 39}%`;
+  figure.classList.add('visible');
+}
 function toast(message: string): void { const el = document.querySelector('#toast')!; el.textContent = message; el.classList.add('visible'); window.clearTimeout(toastTimer); toastTimer = window.setTimeout(() => el.classList.remove('visible'), 2200); }
 function stopSocket(): void { socket?.close(); socket = null; }
 function connectSocket(): void {
@@ -210,17 +224,10 @@ function connectSocket(): void {
     if (data.type === 'SNAPSHOT') { snapshot = data.snapshot; }
     if (data.type === 'PTT_STATE') audio.setPtt(data.player === 'P1' ? 'red' : 'blue', data.active);
     if (data.type === 'WAND_POS') renderer?.setWand(data.player === 'P1' ? 'red' : 'blue', data.x, data.y);
-    if (data.type === 'CAMERA_FRAME' && typeof data.data === 'string') {
-      const feed = document.querySelector<HTMLImageElement>('#camera-feed');
-      if (feed) {
-        feed.src = `data:${data.mime ?? 'image/jpeg'};base64,${data.data}`;
-        feed.classList.remove('hidden');
-      }
-    }
     // Optional additive fields only; existing WAND_POS payloads remain valid. No perception changes.
     const tracked = data.player === 'P1' ? 'red' : 'blue';
-    if (data.body_x !== undefined || data.body_y !== undefined) renderer?.setBody(tracked, data.body_x ?? null, data.body_y ?? null);
-    if (data.type === 'BODY_POS') renderer?.setBody(tracked, data.x, data.y);
+    if (data.body_x !== undefined || data.body_y !== undefined) setFighter(tracked, data.body_x ?? null, data.body_y ?? null);
+    if (data.type === 'BODY_POS' && (data.player === 'P1' || data.player === 'P2')) setFighter(data.player === 'P1' ? 'red' : 'blue', data.x ?? null, data.y ?? null);
     if (data.type === 'FEEDBACK') { const feedbackEvent = { eventId: data.event_id, seq: 0, timeMs: data.game_time_ms, type: data.event === 'RETREAT_WARNING' ? 'RETREAT_WARNING' : data.event, ...(data.player === 'P1' ? { playerId: 'red' as const } : data.player === 'P2' ? { playerId: 'blue' as const } : {}), payload: data }; renderer?.handle(feedbackEvent); const feedbackPlayer = data.player === 'P1' ? 'red' : data.player === 'P2' ? 'blue' : undefined; if (feedbackEvent.type === 'PERFECT_RELEASE' && feedbackPlayer) triggerPerfect(feedbackPlayer, feedbackEvent.eventId); addFeed(`${data.player ?? ''} ${data.event}`); if (data.event === 'RETREAT_WARNING') audio.handle(feedbackEvent); }
     if (data.type === 'CAST_ACK' && !data.accepted) toast(`感知提交拒绝：${data.reason ?? data.event ?? ''}`);
     update();

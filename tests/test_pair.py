@@ -26,6 +26,49 @@ class PairTests(unittest.TestCase):
         self.assertIsNotNone(corrected(front))
         self.assertEqual(corrected(front), locate(front, floor, stance=True))
 
+    def test_far_edge_stance_uses_visible_knee_height(self):
+        floor = Floor(
+            [
+                [0.1125, 0.55],
+                [0.8196428571428571, 0.5595238095238095],
+                [0.9535714285714286, 0.6357142857142857],
+                [0.010714285714285714, 0.6357142857142857],
+            ],
+            3.2,
+            0.8,
+        )
+        raw = [-1] * 34
+        for index, (x, y) in zip(
+            (13, 14, 15, 16),
+            ((288, 209), (293, 203), (288, 254), (299, 243)),
+        ):
+            raw[index * 2 : index * 2 + 2] = (x, y)
+        points = landmarks(raw, 640, 480)
+        self.assertIsNone(locate(points, floor, stance=True))
+        self.assertIsNotNone(locate(points, floor, stance=True, compensate=True))
+
+    def test_recorded_far_edge_people_remain_inside(self):
+        """Regression for Pinea CAM recording frames 1751 and 1755."""
+        floor = Floor(
+            [
+                [0.1125, 0.55],
+                [0.8196428571428571, 0.5595238095238095],
+                [0.9535714285714286, 0.6357142857142857],
+                [0.010714285714285714, 0.6357142857142857],
+            ],
+            3.2,
+            0.8,
+        )
+        raw = [-1] * 34
+        for index, (x, y) in zip(
+            (13, 14, 15, 16),
+            ((278, 209), (273, 203), (278, 254), (273, 243)),
+        ):
+            raw[index * 2 : index * 2 + 2] = (x, y)
+        points = landmarks(raw, 640, 480)
+        self.assertIsNone(locate(points, floor, stance=True))
+        self.assertIsNotNone(locate(points, floor, stance=True, compensate=True))
+
     def test_shallow_stage(self):
         # A visible foot crosses the far boundary while the stance stays inside.
         floor = Floor([[0, 0.4], [1, 0.4], [1, 0.6], [0, 0.6]], 3.2, 0.8)

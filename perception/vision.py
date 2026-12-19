@@ -85,6 +85,8 @@ class PineACamera:
         self.ssh = paramiko.SSHClient()
         self.ssh.load_system_host_keys()
         self.channel = None
+        self.jpeg = b""
+        self.frame = None
         try:
             self.ssh.connect(
                 host,
@@ -122,11 +124,16 @@ class PineACamera:
         if meta > 65536 or size > 2000000:
             raise OSError("松果 CAM 数据帧异常")
         self.meta = json.loads(self._read(meta))
-        self.jpeg = self._read(size)
-        frame = cv2.imdecode(np.frombuffer(self.jpeg, np.uint8), cv2.IMREAD_COLOR)
-        if frame is None:
-            raise OSError("松果 CAM JPEG 解码失败")
-        return frame
+        if size:
+            self.jpeg = self._read(size)
+            self.frame = cv2.imdecode(
+                np.frombuffer(self.jpeg, np.uint8), cv2.IMREAD_COLOR
+            )
+            if self.frame is None:
+                raise OSError("松果 CAM JPEG 解码失败")
+        if self.frame is None:
+            raise OSError("松果 CAM 尚未发送首张画面")
+        return self.frame.copy()
 
     def close(self):
         if self.channel and not self.channel.closed:
@@ -184,14 +191,17 @@ def ground_points(landmarks, floor, *, compensate=False):
     # On the 0.8 m stage, an ankle 12 px above the shoe can miss the
     # far line by 30 cm. Fade the correction towards the near line so
     # we never push players out when they approach the camera.
-    center = floor.project(tuple((a + b) / 2 for a, b in zip(*points)), padding=0.6)
+    # Estimate the far-edge weight even when both observed feet are already
+    # beyond the stage. The stance projection below still applies its tighter
+    # acceptance bounds after this correction.
+    center = floor.project(tuple((a + b) / 2 for a, b in zip(*points)), padding=2.0)
     if center is None:
         return points
     weight = min(1, max(0, 1 - center[1] / floor.depth))
     for i, knee in enumerate(landmarks[25:27]):
         x, y = points[i]
         if visible(knee) and knee.y < y:
-            offset = min(0.04, 0.20 * (y - knee.y)) * weight
+            offset = min(0.04, 0.40 * (y - knee.y)) * weight
             if y + offset <= 1:
                 points[i] = (x, y + offset)
     return points

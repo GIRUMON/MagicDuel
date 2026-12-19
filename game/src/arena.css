@@ -1,7 +1,7 @@
 /* Full-screen venue: the game owns the whole display. All UI is an overlay. */
 .arena-page{position:relative;isolation:isolate;background:#070b14}
-.arena-page::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./sky-temple.png") center/cover no-repeat,#070b14}
-.arena-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#040813d9 0,#04081352 22%,transparent 40%,transparent 62%,#040813b8 100%)}
+.arena-page::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url("./sky-temple.png") center/cover no-repeat,#070b14}
+.arena-page::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,#040813d9 0,#04081352 22%,transparent 40%,transparent 62%,#040813b8 100%)}
 .arena-hud{position:relative;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"red clock blue";align-items:start;gap:clamp(16px,3vw,56px);padding:clamp(14px,2.2vh,28px) clamp(20px,3vw,56px);pointer-events:none}
 .arena-hud button{pointer-events:auto}
 .hud-player{--accent:var(--red);grid-area:red;width:100%;min-width:0;max-width:640px;padding:14px 18px;border:1px solid #ff596d55;border-radius:14px;background:linear-gradient(135deg,#160d1be8,#080e1ce8);box-shadow:0 8px 32px #0006}
@@ -31,10 +31,12 @@
 .battle-stage canvas{z-index:4}
 .stage-vignette{box-shadow:inset 0 0 140px #0007;z-index:2}
 .versus{display:none}
-.camera-feed{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;opacity:.32;filter:saturate(.75) contrast(1.08);transform:scaleX(-1);pointer-events:none}
-.video-slot{inset:0;width:100%;height:100%;border:0;border-radius:0;color:transparent;pointer-events:none;background:transparent}
-.video-slot>span{display:none}
-.video-slot video{transform:none;opacity:.85}
+.fighter-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.fighter{position:absolute;left:50%;top:70%;width:clamp(58px,6vw,94px);transform:translate(-50%,-100%);color:#bd334e;opacity:0;transition:left .12s linear,top .12s linear,opacity .2s}
+.fighter.blue{color:#3f56bd}
+.fighter.visible{opacity:1}
+.fighter svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 5px 5px #18283f55)}
+.fighter b{position:absolute;top:0;left:50%;transform:translate(-50%,-100%);padding:2px 7px;border-radius:10px;background:#ffffffed;color:#243753;font-size:10px;box-shadow:0 2px 5px #1d355522}
 .arena-overlay{position:absolute;z-index:6;top:31%;width:clamp(150px,14vw,230px);padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#060b17b8;backdrop-filter:blur(8px);pointer-events:none}
 .arena-overlay.red{left:clamp(12px,2.2vw,40px);--accent:var(--red)}
 .arena-overlay.blue{right:clamp(12px,2.2vw,40px);--accent:var(--blue)}
@@ -72,9 +74,9 @@
 }
 
 /* Projection light theme for the full-screen arena */
-.arena-page{background:#edf3f9;color:#18283f}
-.arena-page::before{opacity:.22;filter:saturate(.7) brightness(1.25)}
-.arena-page::after{background:linear-gradient(180deg,#ffffffcc 0,#ffffff52 22%,transparent 44%,transparent 62%,#ffffffc9 100%)}
+.arena-page{background:transparent;color:#18283f}
+.arena-page::before{opacity:.62;filter:saturate(.9) brightness(1.06)}
+.arena-page::after{background:linear-gradient(180deg,#ffffff78 0,#ffffff24 22%,transparent 44%,transparent 62%,#ffffff68 100%)}
 .hud-player{border-color:#d56a7e;background:#fffffff2;box-shadow:0 8px 28px #29476d26}
 .hud-player.blue{border-color:#7888d2;background:#fffffff2}
 .hud-player header small,.match-clock small,.hud-resource label{color:#50647d}
@@ -85,9 +87,9 @@
 .top-actions button{background:#fff;color:#243753;border-color:#aebed2}
 .distance-bar{background:#ffffffdf;border-color:#aebed2;box-shadow:0 4px 15px #29476d1f}
 .zone-button{color:#243753}.zone-button.active{background:#dce7ff;border-color:#5674ce;color:#243f91}
-.battle-stage{background:#e8eff7;border-color:#aebed2}
+.battle-stage{background:transparent;border-color:#aebed2}
 .stage-vignette{box-shadow:inset 0 0 100px #52709222}
-.camera-feed{opacity:.18}
+.fighter{width:clamp(48px,5vw,76px)}
 .arena-overlay{border-color:#b6c5d8;background:#ffffffd9;box-shadow:0 4px 16px #29476d18}
 .arena-overlay .cast-box>span,.queue-box>span,.cast-box small{color:#50647d}
 .queue-list>div{border-bottom-color:#cad5e322}.queue-list>div:first-child{color:#18283f}

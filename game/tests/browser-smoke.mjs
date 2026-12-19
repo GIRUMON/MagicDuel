@@ -63,7 +63,11 @@ try {
   await page.evaluate(() => new Promise((resolve, reject) => {
     const ws = new WebSocket('ws://127.0.0.1:18765');
     const keepAlive = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'DISTANCE_ZONE', zone: 'MID', ratio: 0.45 })); }, 150);
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'DISTANCE_ZONE', zone: 'MID', ratio: 0.45 }));
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: 'DISTANCE_ZONE', zone: 'MID', ratio: 0.45 }));
+      ws.send(JSON.stringify({ type: 'BODY_POS', player: 'P1', x: 0.25, y: 0.5 }));
+      ws.send(JSON.stringify({ type: 'BODY_POS', player: 'P2', x: 0.75, y: 0.5 }));
+    };
     ws.onmessage = (event) => {
       const message = JSON.parse(String(event.data));
       if (message.type === 'SNAPSHOT') ws.send(JSON.stringify({ type: 'SPELL_CAST', player: 'P1', spell_id: 'expelliarmus', event_id: 'browser-smoke', seq: 1, match_id: message.snapshot.matchId }));
@@ -72,12 +76,14 @@ try {
     };
     ws.onerror = () => { clearInterval(keepAlive); reject(new Error('WebSocket transport error')); };
   }));
+  await page.waitForFunction(() => document.querySelector('#fighter-red')?.classList.contains('visible') && document.querySelector('#fighter-blue')?.classList.contains('visible'));
+  if (await page.locator('.fighter svg').count() !== 2 || await page.locator('#camera-feed').count()) throw new Error('SVG player figures or camera-free arena check failed');
   await page.waitForTimeout(900);
   const feed = await page.locator('#event-feed').textContent();
   if (!feed?.includes('RETREAT_WARNING')) throw new Error(`WebSocket feedback missing: ${feed}`);
   await page.screenshot({ path: fileURLToPath(new URL('../test-output/hardware-mock.png', import.meta.url)) });
   if (errors.length) throw new Error(`Browser errors:\n${errors.join('\n')}`);
-  console.log(JSON.stringify({ ok: true, checks: ['setup', 'keyboard dual input', 'distance grey-out', 'HUD', 'pause freeze', 'restart', 'Bot', 'real WebSocket transport with fake perception peer', 'retreat feedback', 'no browser errors'] }, null, 2));
+  console.log(JSON.stringify({ ok: true, checks: ['setup', 'keyboard dual input', 'distance grey-out', 'HUD', 'pause freeze', 'restart', 'Bot', 'real WebSocket transport with fake perception peer', 'SVG player figures without camera preview', 'retreat feedback', 'no browser errors'] }, null, 2));
 } finally {
   await browser?.close(); preview.kill('SIGTERM'); bridge.kill('SIGTERM');
 }

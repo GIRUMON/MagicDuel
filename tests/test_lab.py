@@ -1,4 +1,5 @@
 import json
+import struct
 import tempfile
 import threading
 import unittest
@@ -10,11 +11,39 @@ from websockets.sync.client import connect
 
 from perception.check_ws import messages
 from perception.controls import Controls, Keys, SpeechSession
-from perception.vision import Distance, Floor, SimulatedPlayer, locate
+from perception.vision import Distance, Floor, PineACamera, SimulatedPlayer, locate
 from perception.wire import Wire
 
 
 class VisionTests(unittest.TestCase):
+    def test_pinea_pose_packets_reuse_sparse_preview_jpeg(self):
+        import cv2
+        import numpy as np
+
+        image = np.zeros((12, 16, 3), np.uint8)
+        jpeg = cv2.imencode(".jpg", image)[1].tobytes()
+        packets = bytearray()
+        for seq, payload in ((1, jpeg), (2, b""), (3, b"")):
+            metadata = json.dumps({"seq": seq, "poses": [], "ms": 20}).encode()
+            packets.extend(struct.pack("!II", len(metadata), len(payload)))
+            packets.extend(metadata)
+            packets.extend(payload)
+
+        class Channel:
+            def recv(self, size):
+                result = bytes(packets[:size])
+                del packets[:size]
+                return result
+
+        camera = PineACamera.__new__(PineACamera)
+        camera.channel = Channel()
+        camera.jpeg = b""
+        camera.frame = None
+        frames = [camera.read() for _ in range(3)]
+        self.assertEqual([camera.meta["seq"], camera.meta["ms"]], [3, 20])
+        self.assertEqual([frame.shape for frame in frames], [(12, 16, 3)] * 3)
+        self.assertEqual(camera.jpeg, jpeg)
+
     def test_floor_and_ankles(self):
         points = [[0.2, 0.2], [0.8, 0.2], [1, 1], [0, 1]]
         floor = Floor(points, 4, 3)

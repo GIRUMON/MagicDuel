@@ -113,6 +113,14 @@ export class PerceptionBridge {
         this.broadcast({ type: 'WAND_POS', player: message.player, x: this.wand[id]!.x, y: this.wand[id]!.y, match_id: this.engine.matchId, game_time_ms: this.engine.snapshot().timeMs });
         break;
       }
+      case 'BODY_POS': {
+        if (message.player !== 'P1' && message.player !== 'P2') return;
+        const valid = Number.isFinite(message.x) && Number.isFinite(message.y);
+        const x = valid ? Math.max(0, Math.min(1, Number(message.x))) : null;
+        const y = valid ? Math.max(0, Math.min(1, Number(message.y))) : null;
+        this.broadcast({ type: 'BODY_POS', player: message.player, x, y, match_id: this.engine.matchId, game_time_ms: this.engine.snapshot().timeMs });
+        break;
+      }
       case 'MOTION_SAMPLE': {
         const player = message.player === 'P1' ? 'red' : message.player === 'P2' ? 'blue' : null;
         if (!player) return;
