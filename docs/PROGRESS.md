@@ -344,3 +344,8 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Added a presentation-only `CAMERA_FRAME` path from the perception lab to the connected game screen. The lab downsizes frames to 480px wide, JPEG encodes them, and sends at most about 8 FPS. The game displays the latest frame as a low-opacity mirrored stage background.
 - Distance, wand, PTT, spell, HP, and win/loss messages continue through their existing paths. Camera frames never enter the authority engine and are not part of `shared/PROTOCOL.md`.
 - Validation passed with `.venv` Python syntax checks, 17 perception tests, 60 game tests, production build, and browser smoke using Edge headless. Real Pinea CAM to browser preview remains untested until `duel.cmd` is run with the board connected.
+
+## 2026-12-19 - Unified duel launcher
+
+- `duel.cmd` and `perception.duel.GameWire` now use the checked-in `game/` build from the integration branch. The old `.local/teammate` worktree is no longer selected, so the launcher loads the V1.4 arena and camera preview code together.
+- The candidate bridge on port 8765 was stopped before real `duel.cmd` use. Only one of `npm run bridge` or `duel.cmd` should run at a time.

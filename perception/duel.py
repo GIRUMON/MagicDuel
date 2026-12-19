@@ -16,7 +16,7 @@ from websockets.sync.server import serve
 
 from .controls import LABELS, SLOTS, SPELLS
 
-GAME = Path(".local/teammate/game")
+GAME = Path(__file__).resolve().parents[1] / "game"
 
 
 class FieldSite(SimpleHTTPRequestHandler):

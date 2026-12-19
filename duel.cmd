@@ -1,12 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
-if not exist ".local\teammate\game\package.json" (
-    git fetch origin dev/game || goto failed
-    git worktree add --detach .local/teammate 82e8d59f0fbb242227c9f557034aec36c483249e || goto failed
-)
-if exist ".local\teammate\game\dist-web\index.html" if exist ".local\teammate\game\dist\src\input\bridge.js" goto ready
-pushd ".local\teammate\game" || goto failed
+if not exist "game\package.json" goto failed
+if exist "game\dist-web\index.html" if exist "game\dist\src\input\bridge.js" goto ready
+pushd "game" || goto failed
 call npm.cmd ci --no-audit --no-fund || goto failed
 call npm.cmd run build || goto failed
 popd
