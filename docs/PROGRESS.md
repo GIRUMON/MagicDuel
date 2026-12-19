@@ -239,3 +239,9 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 - 当前合并已完成本地提交，尚未推送远程；未修改 `perception/`、`shared/` 或协议字段。无硬件试玩入口为 `game/` 下的 Vite 应用，支持键盘双人、人机练习、规则页和独立演出预览。
 - 验证结果：`npm --prefix game ci` 安装 32 个依赖且无漏洞；类型检查通过；游戏单元/集成测试 55/55 通过；素材检查 33/33、5,505,803 bytes 通过；生产构建通过。修复了自包含 `rules.html` 被 Vite 当多页入口处理导致构建失败的问题，改为构建后复制到 `dist-web/rules.html`。
 - 浏览器验证：页面构建和预览服务可访问，Edge 无头手动检查了首页、`rules.html`、`showcase.html`，以及首页开局、键盘输入、F2 重开；页面功能检查通过。仓库自带 `test:browser` 仍受环境 `spawn ... node.exe ENOENT` 阻塞，原因是脚本通过 `process.execPath` 启动子进程时当前 WorkBuddy Node 路径不可被 Windows 子进程解析；不属于产品代码失败。未进行真机 ASR、Joy-Con、摄像头或投影验收。
+
+## 2026-12-19 · WB · Windows 本地试玩恢复
+
+- 用户在 PowerShell 执行 `npm ci` 时因 `game/node_modules/@esbuild/win32-x64/esbuild.exe` 被占用报 `EPERM unlink`。定位到残留的游戏预览 Node 进程 PID 312、21944 及 esbuild 服务 PID 24760；停止这三个游戏相关进程后重新执行 `npm --prefix game ci` 成功，安装 32 个依赖且无漏洞。
+- 启动 `npm --prefix game run dev -- --host 127.0.0.1 --port 5173` 成功。Edge 无头实测首页进入决斗、P1/P2 键盘输入、F2 重开，`arena-page` 正常出现、时钟重置为 `00:00`、0 个页面错误。当前服务保持运行，地址为 `http://127.0.0.1:5173/`。
+- 本次仍属于键盘模拟试玩；真机 ASR、Joy-Con、摄像头、松果 CAM、投影和现场音响尚未验收。
