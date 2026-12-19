@@ -171,15 +171,37 @@ def visible(point):
     )
 
 
-def locate(landmarks, floor, *, stance=False):
+def ground_points(landmarks, floor, *, compensate=False):
+    """Return observed ankles, with a bounded far-edge correction for MaixCAM."""
     if not floor or len(landmarks) < 29:
         return None
     ankles = landmarks[27:29]
     if not all(map(visible, ankles)):
         return None
-    feet = [
-        floor.project((p.x, p.y), padding=0.6 if stance else 0.0001) for p in ankles
-    ]
+    points = [(p.x, p.y) for p in ankles]
+    if not compensate:
+        return points
+    # On the 0.8 m stage, an ankle 12 px above the shoe can miss the
+    # far line by 30 cm. Fade the correction towards the near line so
+    # we never push players out when they approach the camera.
+    center = floor.project(tuple((a + b) / 2 for a, b in zip(*points)), padding=0.6)
+    if center is None:
+        return points
+    weight = min(1, max(0, 1 - center[1] / floor.depth))
+    for i, knee in enumerate(landmarks[25:27]):
+        x, y = points[i]
+        if visible(knee) and knee.y < y:
+            offset = min(0.04, 0.20 * (y - knee.y)) * weight
+            if y + offset <= 1:
+                points[i] = (x, y + offset)
+    return points
+
+
+def locate(landmarks, floor, *, stance=False, compensate=False):
+    points = ground_points(landmarks, floor, compensate=compensate)
+    if not points:
+        return None
+    feet = [floor.project(p, padding=0.6 if stance else 0.0001) for p in points]
     if None in feet:
         return None
     x, y = ((a + b) / 2 for a, b in zip(*feet))

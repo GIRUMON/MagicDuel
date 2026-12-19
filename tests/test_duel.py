@@ -46,6 +46,28 @@ class ClipTests(unittest.TestCase):
     (GAME / "dist/src/input/bridge.js").exists(), "需要先构建 dev/game"
 )
 class GameTests(unittest.TestCase):
+    def test_pad_observer_is_read_only(self):
+        wire = GameWire(0, Mock(), Mock())
+        wire.start(browser=False)
+        origin, ws = wire.url.split("/?mode=hardware&ws=")
+        try:
+            with connect(ws + "/pads", origin=origin) as observer:
+                observer.send(
+                    '{"type":"SPELL_CAST","player":"P1","spell_id":"protego"}'
+                )
+                with connect(ws, origin=origin) as screen:
+                    hello = json.loads(screen.recv(timeout=3))
+                    self.assertEqual(hello, json.loads(observer.recv(timeout=3)))
+                    wire.send(
+                        {"type": "SPELL_CAST", "player": "P2", "spell_id": "avada"}
+                    )
+                    ack = json.loads(observer.recv(timeout=3))
+                    self.assertEqual((ack["type"], ack["player"]), ("CAST_ACK", "P2"))
+                    self.assertEqual(ack["match_id"], hello["match_id"])
+                    self.assertFalse(ack["accepted"])
+        finally:
+            wire.close()
+
     def test_game_bridge(self):
         controls = Controls(Mock(), Mock())
         controls.pads = {"P1": Mock(), "P2": Mock()}

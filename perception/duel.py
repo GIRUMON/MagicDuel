@@ -7,18 +7,57 @@ import webbrowser
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from websockets.exceptions import ConnectionClosed
 from websockets.sync.server import serve
 
+from .controls import LABELS, SLOTS, SPELLS
+
 GAME = Path(".local/teammate/game")
+
+
+class FieldSite(SimpleHTTPRequestHandler):
+    """Add the local Joy-Con display to the served page without editing dev/game."""
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == "/" and "mode=hardware" in self.path:
+            site = Path(self.directory)
+            index = (site / "index.html").read_text(encoding="utf8")
+            layout = {
+                player: [
+                    [key, word, *SPELLS[faction][word]]
+                    for key, word in zip(LABELS[player], SLOTS[faction])
+                ]
+                for player, faction in (("P1", "哈利派"), ("P2", "伏地魔派"))
+            }
+            overlay = (
+                '<link rel="stylesheet" href="/pads.css">'
+                f'<script type="application/json" id="pad-layout">{json.dumps(layout)}</script>'
+                '<script type="module" src="/pads.js"></script>'
+            )
+            body = index.replace("</head>", overlay + "</head>").encode("utf8")
+            mime = "text/html"
+        elif path in ("/pads.js", "/pads.css"):
+            body = Path(__file__).with_name(path[1:]).read_bytes()
+            mime = "text/javascript" if path.endswith(".js") else "text/css"
+        else:
+            return super().do_GET()
+        self.send_response(200)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
 
 class GameWire:
     def __init__(self, port, log, controls, game=GAME):
         self.game, self.log, self.controls = game, log, controls
         self.lock = threading.Lock()
+        self.observers = set()
         self.process = self.client = None
         site = game / "dist-web"
         if (
@@ -26,7 +65,7 @@ class GameWire:
             or not (game / "dist/src/input/bridge.js").is_file()
         ):
             raise FileNotFoundError("缺少游戏构建，请运行 duel.cmd")
-        handler = partial(SimpleHTTPRequestHandler, directory=str(site))
+        handler = partial(FieldSite, directory=str(site))
         for http_port in range(5173, 5190):
             try:
                 self.http = ThreadingHTTPServer(("127.0.0.1", http_port), handler)
@@ -52,6 +91,20 @@ class GameWire:
             webbrowser.open(self.url)
 
     def handle(self, client):
+        # Read-only copy of the existing game receipts. Opening this connection
+        # must never start a match or displace the authoritative game client.
+        if client.request.path == "/pads":
+            with self.lock:
+                self.observers.add(client)
+            try:
+                for _ in client:
+                    pass
+            except ConnectionClosed:
+                pass
+            finally:
+                with self.lock:
+                    self.observers.discard(client)
+            return
         # F2 reconnects the display, so retire the old session before routing input.
         with subprocess.Popen(
             ["node", str(Path(__file__).with_name("game_bridge.mjs").resolve())],
@@ -99,9 +152,16 @@ class GameWire:
                     if self.process is not process:
                         return
                     self.controls.game_event(event)
+                    observers = ()
                     if event["type"] in ("HELLO_ACK", "CAST_ACK", "FEEDBACK"):
                         self.log("游戏 " + line.strip())
+                        observers = tuple(self.observers)
                 client.send(line)
+                for observer in observers:
+                    try:
+                        observer.send(line)
+                    except ConnectionClosed:
+                        continue
         except ConnectionClosed:
             return
         finally:
@@ -133,5 +193,9 @@ class GameWire:
         client = self.client
         if client:
             client.close()
+        with self.lock:
+            observers = tuple(self.observers)
+        for observer in observers:
+            observer.close()
         self.http.shutdown()
         self.http.server_close()

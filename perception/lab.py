@@ -24,6 +24,7 @@ from .vision import (
     Pose,
     RecordedCamera,
     SimulatedPlayer,
+    ground_points,
     locate,
     visible,
 )
@@ -673,12 +674,25 @@ class Lab:
                 self.fps = self.count / (now - self.start)
                 self.start, self.count = now, 0
             positions = (
-                [locate(points, self.floor, stance=self.dual) for points in people]
+                [
+                    locate(points, self.floor, stance=self.dual, compensate=self.stage)
+                    for points in people
+                ]
                 if now - stamp < 0.4
                 else []
             )
             position = positions[0] if positions else None
             if self.dual:
+                if self.stage and self.floor:
+                    x, y, w, h = self.bounds
+                    for body in people:
+                        for u, v in (
+                            ground_points(body, self.floor, compensate=True) or []
+                        ):
+                            cx, cy = x + u * w, y + v * h
+                            self.canvas.create_line(
+                                cx - 5, cy, cx + 5, cy, width=3, fill="cyan"
+                            )
                 ids = (
                     self.pair.update(stamp, positions, self.floor.width)
                     if self.floor

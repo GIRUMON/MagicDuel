@@ -5,6 +5,27 @@ from perception.vision import Floor, locate
 
 
 class PairTests(unittest.TestCase):
+    def test_ankle_height_on_shallow_stage(self):
+        floor = Floor([[0, 0.7], [1, 0.7], [1, 0.78], [0, 0.78]], 3.2, 0.8)
+
+        def stance(y, knee):
+            raw = [-1] * 26 + [140, knee, 160, knee, 140, y, 160, y]
+            return landmarks(raw, 640, 480)
+
+        def corrected(body):
+            return locate(body, floor, stance=True, compensate=True)
+
+        back = stance(325, 265)
+        self.assertIsNone(locate(back, floor, stance=True))
+        self.assertIsNotNone(corrected(back))
+        self.assertIsNone(corrected(stance(325, -1)))
+        self.assertIsNone(corrected(stance(305, 240)))
+        self.assertIsNone(corrected(stance(400, 330)))
+        self.assertIsNone(corrected(stance(-1, 270)))
+        front = stance(378, 305)
+        self.assertIsNotNone(corrected(front))
+        self.assertEqual(corrected(front), locate(front, floor, stance=True))
+
     def test_shallow_stage(self):
         # A visible foot crosses the far boundary while the stance stays inside.
         floor = Floor([[0, 0.4], [1, 0.4], [1, 0.6], [0, 0.6]], 3.2, 0.8)
