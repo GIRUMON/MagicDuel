@@ -5,6 +5,26 @@ from perception.vision import Floor, locate
 
 
 class PairTests(unittest.TestCase):
+    def test_shallow_stage(self):
+        # A visible foot crosses the far boundary while the stance stays inside.
+        floor = Floor([[0, 0.4], [1, 0.4], [1, 0.6], [0, 0.6]], 3.2, 0.8)
+        raw = [-1] * 30 + [80, 180, 160, 230]
+        points = landmarks(raw, 640, 480)
+        self.assertIsNone(locate(points, floor))
+        self.assertIsNotNone(locate(points, floor, stance=True))
+        raw[-1] = -1
+        self.assertIsNone(locate(landmarks(raw, 640, 480), floor, stance=True))
+
+    def test_rebind_on_opposite_sides(self):
+        pair = Pair()
+        players = [(0.5, 0.4), (2.7, 0.4)]
+        pair.update(0, players, 3.2)
+        self.assertEqual(pair.update(0.5, players, 3.2), (0, 1))
+        self.assertIsNone(pair.update(1.5, [], 3.2))
+        self.assertIsNone(pair.update(2, [(0.5, 0.4), (1.3, 0.4)], 3.2))
+        self.assertIsNone(pair.update(3, players, 3.2))
+        self.assertEqual(pair.update(3.5, players[::-1], 3.2), (1, 0))
+
     def test_ankles(self):
         floor = Floor([[0, 0], [1, 0], [1, 1], [0, 1]], 4, 3)
         raw = [-1] * 30 + [80, 240, 240, 240]

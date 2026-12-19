@@ -9,3 +9,4 @@ websockets==15.0.1
 pillow
 psutil
 paramiko==5.1.0
+pywin32-ctypes==0.2.3; sys_platform == "win32"

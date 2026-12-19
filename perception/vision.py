@@ -29,12 +29,15 @@ class Floor:
         corners = np.float32([[0, 0], [width, 0], [width, depth], [0, depth]])
         self.transform = cv2.getPerspectiveTransform(quad, corners)
 
-    def project(self, point):
+    def project(self, point, padding=0.0001):
         x, y, scale = self.transform @ [*point, 1.0]
         if abs(scale) < 1e-8:
             return None
         x, y = float(x / scale), float(y / scale)
-        if -0.0001 <= x <= self.width + 0.0001 and -0.0001 <= y <= self.depth + 0.0001:
+        if (
+            -padding <= x <= self.width + padding
+            and -padding <= y <= self.depth + padding
+        ):
             return x, y
         return None
 
@@ -169,16 +172,21 @@ def visible(point):
     )
 
 
-def locate(landmarks, floor):
+def locate(landmarks, floor, *, stance=False):
     if not floor or len(landmarks) < 29:
         return None
     ankles = landmarks[27:29]
     if not all(map(visible, ankles)):
         return None
-    feet = [floor.project((p.x, p.y)) for p in ankles]
+    feet = [
+        floor.project((p.x, p.y), padding=0.6 if stance else 0.0001) for p in ankles
+    ]
     if None in feet:
         return None
-    return tuple((a + b) / 2 for a, b in zip(*feet))
+    x, y = ((a + b) / 2 for a, b in zip(*feet))
+    if stance and not (0 <= x <= floor.width and -0.15 <= y <= floor.depth + 0.15):
+        return None
+    return x, y
 
 
 @dataclass

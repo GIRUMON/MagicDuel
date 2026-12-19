@@ -9,6 +9,7 @@ import time
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk, simpledialog
+from .credentials import password_for, remember
 from .pair import Pair, EDGES, landmarks
 
 import cv2
@@ -32,6 +33,7 @@ def capture(source, stop, frames, info, dual=False, board=None, password=None):
     try:
         if board:
             camera = PineACamera(board, password)
+            remember(board, password)
         else:
             camera = (
                 DesktopCamera(source)
@@ -138,6 +140,9 @@ class Lab:
         bar.pack(fill="x")
         if self.board:
             ttk.Label(bar, text="松果 CAM").pack(side="left")
+            ttk.Button(bar, text="更新凭据", width=8, command=self.change_login).pack(
+                side="left"
+            )
         else:
             ttk.Label(bar, text="摄像头").pack(side="left")
             ttk.Spinbox(bar, from_=0, to=20, textvariable=self.source, width=4).pack(
@@ -145,7 +150,11 @@ class Lab:
             )
         ttk.Button(bar, text="打开 / 重试", command=self.open).pack(side="left")
         self.size = []
-        for label, default in [("宽 m", 4), ("深 m", 3)]:
+        self.stage = bool(self.board and self.dual)
+        for label, default in [
+            ("宽 m", 3.2 if self.stage else 4),
+            ("深 m", 0.8 if self.stage else 3),
+        ]:
             ttk.Label(bar, text=label).pack(side="left")
             field = ttk.Entry(bar, width=6)
             field.insert(0, default)
@@ -178,7 +187,10 @@ class Lab:
         else:
             ttk.Label(right, text="点击或拖动俯视图设置虚拟对手（橙色）").pack()
         self.thresholds = []
-        for name, start in [("近 / 中  · 米", 1.2), ("中 / 远  · 米", 2.4)]:
+        for name, start in [
+            ("近 / 中  · 米", 1.4 if self.stage else 1.2),
+            ("中 / 远  · 米", 2.2 if self.stage else 2.4),
+        ]:
             slider = tk.Scale(
                 right,
                 from_=0.1,
@@ -290,6 +302,17 @@ class Lab:
         logging.info(json.dumps(event, ensure_ascii=False))
         self.wire.send(event)
 
+    def change_login(self):
+        password = simpledialog.askstring(
+            "更新本机登录凭据",
+            f"root@{self.board} 的 SSH 密码",
+            show="*",
+            parent=self.root,
+        )
+        if password:
+            self.password = password
+            self.open()
+
     def open(self):
         try:
             source = self.video or self.source.get()
@@ -332,6 +355,7 @@ class Lab:
 
     def rebind(self, event=None):
         self.pair = Pair()
+        self.reason = "等待双人"
         self.partner = None
         self.distance = Distance()
 
@@ -429,6 +453,11 @@ class Lab:
             now, position, other, floor.diagonal if floor else 1
         )
         zone = sample["zone"]
+        reason = self.reason if self.dual else "请露出双脚"
+        if not floor:
+            reason = "请先标定"
+        if now - self.last_frame > 0.4:
+            reason = "等待视频"
         if self.large.winfo_manager():
             if zone:
                 name, color = {
@@ -440,9 +469,7 @@ class Lab:
                     text=f"{name}   {sample['meters']:.2f} 米", fg=color
                 )
             else:
-                self.range_label.configure(
-                    text="请先标定" if not floor else "追踪丢失", fg="#ff927e"
-                )
+                self.range_label.configure(text=reason, fg="#ff927e")
             if self.controls.voice:
                 usable = [
                     word
@@ -465,12 +492,13 @@ class Lab:
         self.readout.set(
             f"{zone}   {sample['meters']:.2f} m   {sample['ratio']:.2f}"
             if zone
-            else "追踪中断 · " + sample["status"]
+            else reason
         )
         self.map.delete("all")
 
         def dot(x, y, color, label):
             a, b = x * 355, y * 200
+            b = min(193, max(7, b))
             self.map.create_oval(a - 7, b - 7, a + 7, b + 7, fill=color)
             self.map.create_text(a, b - 15, text=label, fill="white")
 
@@ -510,6 +538,8 @@ class Lab:
         now = time.perf_counter()
         if not self.info.empty():
             self.error = self.info.get()
+            if self.board and "Authentication failed" in self.error:
+                self.error = "板子在线，SSH 密码认证失败，请点「更新凭据」"
             self.emit("DEVICE_STATUS", device_id="camera", state="error")
             self.hint.set(self.error)
         if not self.frames.empty():
@@ -526,13 +556,25 @@ class Lab:
                 self.fps = self.count / (now - self.start)
                 self.start, self.count = now, 0
             positions = (
-                [locate(points, self.floor) for points in people]
+                [locate(points, self.floor, stance=self.dual) for points in people]
                 if now - stamp < 0.4
                 else []
             )
             position = positions[0] if positions else None
             if self.dual:
-                ids = self.pair.update(stamp, positions) if self.floor else None
+                ids = (
+                    self.pair.update(stamp, positions, self.floor.width)
+                    if self.floor
+                    else None
+                )
+                self.reason = self.pair.status
+                if len(people) < 2:
+                    self.reason = f"仅见{len(people)}人"
+                elif sum(p is not None for p in positions) < 2:
+                    feet_visible = sum(
+                        all(visible(p) for p in body[27:29]) for body in people
+                    )
+                    self.reason = "请露出双脚" if feet_visible < 2 else "请回场内"
                 position = self.partner = None
                 if ids:
                     position, self.partner = [positions[i] for i in ids]
@@ -554,7 +596,11 @@ class Lab:
             self.status.set(
                 (f"清晰度 {self.sharpness:.0f}   " if self.board else "")
                 + f"{self.fps:.1f} FPS    处理 {ms:.1f} ms    检出 {len(people)} 人    "
-                + (self.pair.status if self.dual and self.floor else coords)
+                + (
+                    (self.pair.status if position else self.reason)
+                    if self.dual and self.floor
+                    else coords
+                )
             )
             self.measure(stamp, position)
         elif now - self.last_frame > 0.4 and now >= self.sent:
@@ -647,7 +693,7 @@ if __name__ == "__main__":
         from ipaddress import IPv4Address
 
         args.pinea = str(IPv4Address(args.pinea))
-        args.password = simpledialog.askstring(
+        args.password = password_for(args.pinea) or simpledialog.askstring(
             "松果 CAM", f"root@{args.pinea} 的 SSH 密码", show="*", parent=root
         )
         if args.password is None:

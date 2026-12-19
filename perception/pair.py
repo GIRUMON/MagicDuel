@@ -45,19 +45,23 @@ class Pair:
         self.locked_out = False
         self.status = "两人分开站定，画面左 P1 / 右 P2"
 
-    def update(self, now, positions):
-        if self.last is not None and now - self.last > 0.8:
+    def update(self, now, positions, width=None):
+        if not self.locked_out and self.last is not None and now - self.last > 0.8:
             self.locked_out = True
-        if self.locked_out:
-            self.status = "身份丢失，左 P1 右 P2 站好后按 B 重绑"
-            return None
+            self.since = None
         candidates = [i for i, p in enumerate(positions) if p is not None]
-        if self.previous is None:
+        if self.previous is None or self.locked_out:
             if len(candidates) != 2:
                 self.since = None
-                self.status = "请让标定区内恰好两人露出双脚"
+                self.status = "多人入场" if len(candidates) > 2 else "请露出双脚"
                 return None
             a, b = sorted(candidates, key=lambda i: positions[i][0])
+            if self.locked_out and (
+                width is None or not positions[a][0] < width / 2 < positions[b][0]
+            ):
+                self.since = None
+                self.status = "回左右半场"
+                return None
             if positions[b][0] - positions[a][0] < 0.45:
                 self.since = None
                 self.status = "请左右分开站定"
@@ -65,8 +69,10 @@ class Pair:
             if self.since is None:
                 self.since = now
             if now - self.since < 0.4:
-                self.status = "正在绑定，画面左 P1 / 右 P2"
+                self.status = "正在绑定"
                 return None
+            self.locked_out = False
+            self.since = None
         else:
             gate = min(1.1, 0.24 + 3 * (now - self.last))
             options = []
@@ -81,7 +87,7 @@ class Pair:
             if not options or (
                 len(options) > 1 and options[1][0] - options[0][0] < 0.18
             ):
-                self.status = "双人位置不明确，等待恢复"
+                self.status = "等待恢复"
                 return None
             _, a, b = options[0]
             if (
