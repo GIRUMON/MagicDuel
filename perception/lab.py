@@ -215,8 +215,10 @@ class Lab:
             button = ttk.Button(pad_bar, command=lambda p=player: self.test_pad(p))
             button.pack(side="left", padx=3)
             self.pad_buttons[player] = button
-        self.last_action = tk.StringVar(value="左柄 右键 / 下键    右柄 A / B")
-        ttk.Label(right, textvariable=self.last_action, font=("Microsoft YaHei", 12, "bold")).pack()
+        self.last_action = tk.StringVar(value="等待按键")
+        ttk.Label(
+            right, textvariable=self.last_action, font=("Microsoft YaHei", 12, "bold")
+        ).pack()
         ttk.Label(
             right,
             text=f"ws://127.0.0.1:{args.port}   "
@@ -238,10 +240,16 @@ class Lab:
         self.hardware = banner(1, "#deeaff", 0.08)
         self.range_label = banner(3.1, "#58ecbc", 0.29)
         self.action = banner(1.65, "#ffd778", 0.51)
-        self.action.configure(text="按住 ZL / ZR 喊咒，松开提交")
-        self.available = banner(1.15, "#ffffff", 0.74)
+        self.action.configure(
+            text="按住 ZL / ZR 喊咒，松开提交"
+            if self.controls.voice
+            else "按下任一魔法键施法"
+        )
+        self.available = banner(1.15 if self.controls.voice else 0.9, "#ffffff", 0.74)
         banner(0.72, "#a7bbd8", 0.94).configure(
             text="左柄 方向右 / 下 · 右柄 A / B     防御 / 清队列      Esc 返回"
+            if self.controls.voice
+            else "左柄 L / 右柄 R 清队列     ✓ 距离可用     Esc 返回"
         )
         root.bind("<F11>", self.toggle_large)
         root.bind(
@@ -392,6 +400,17 @@ class Lab:
                 a, b, text=str(i + 1), fill="yellow", font=("Arial", 17, "bold")
             )
 
+    def skill_labels(self, player):
+        from .controls import LABELS, SLOTS
+
+        faction = self.controls.keys.factions[player]
+        if self.controls.voice:
+            return [(word, zones) for word, (_, zones) in self.spells[faction].items()]
+        return [
+            (f"{key} {word}", self.spells[faction][word][1])
+            for key, word in zip(LABELS[player], SLOTS[faction])
+        ]
+
     def measure(self, now, position):
         near, far = [s.get() for s in self.thresholds]
         if (near, far) != (self.distance.near, self.distance.far):
@@ -424,16 +443,25 @@ class Lab:
                 self.range_label.configure(
                     text="请先标定" if not floor else "追踪丢失", fg="#ff927e"
                 )
-            for_player = self.player.get()
-            usable = [
-                word
-                for word, (_, zones) in self.spells[self.faction.get()].items()
-                if zone in zones
-            ]
-            self.available.configure(
-                text=f"{for_player}  {self.faction.get()}\n"
-                + ("   ".join(usable) or "暂无距离")
-            )
+            if self.controls.voice:
+                usable = [
+                    word
+                    for word, zones in self.skill_labels(self.player.get())
+                    if zone in zones
+                ]
+                self.available.configure(
+                    text=f"{self.player.get()}  {self.faction.get()}\n"
+                    + ("   ".join(usable) or "暂无距离")
+                )
+            else:
+                rows = []
+                for player in self.controls.pads:
+                    skills = [
+                        label + ("✓" if zone in zones else "·")
+                        for label, zones in self.skill_labels(player)
+                    ]
+                    rows.append(player + "   " + "  ".join(skills))
+                self.available.configure(text="\n".join(rows))
         self.readout.set(
             f"{zone}   {sample['meters']:.2f} m   {sample['ratio']:.2f}"
             if zone
@@ -460,7 +488,7 @@ class Lab:
         self.skills.set(
             "\n".join(
                 f"{name}     " + ("可用" if zone in zones else "—")
-                for name, (_, zones) in self.spells[self.faction.get()].items()
+                for name, zones in self.skill_labels(self.player.get())
             )
         )
         if now >= self.sent or self.previous_valid != sample["valid"]:
@@ -556,7 +584,7 @@ class Lab:
                 message = "施法请求 · " + result
             elif event["type"] == "CLEAR_QUEUE":
                 message = "清队列请求"
-            elif self.controls.voice.status != "就绪":
+            elif not self.controls.voice or self.controls.voice.status != "就绪":
                 message = "麦克风未就绪"
             else:
                 message = "正在听…" if event["active"] else "已松开"
@@ -568,7 +596,12 @@ class Lab:
                 for pad in self.controls.pads.values()
             ]
             self.hardware.configure(
-                text=f"左柄 {states[0]}     右柄 {states[1]}     麦克风 {self.controls.voice.status}"
+                text=f"左柄 {states[0]}     右柄 {states[1]}     "
+                + (
+                    f"麦克风 {self.controls.voice.status}"
+                    if self.controls.voice
+                    else "四键施法"
+                )
             )
         for _ in range(20):
             try:

@@ -89,17 +89,44 @@ class InputTests(unittest.TestCase):
         emit = Mock()
         controls = Controls(emit, Mock())
         controls.pads = {"P1": Mock(), "P2": Mock()}
-        for player, buttons in [("P1", {"Right", "Down"}), ("P2", {"A", "B"})]:
+        for player, buttons in [("P1", {"Right", "L"}), ("P2", {"A", "R"})]:
             for _ in range(3):
                 controls.keys.update(player, buttons)
         self.assertEqual(
             [c.kwargs.get("spell_id") for c in emit.call_args_list],
-            ["protego", None, "dark_mist", None],
+            [None, "protego", None, "dark_mist"],
         )
         for event in messages("p2"):
             controls.receive(event["type"], event["payload"])
         controls.pads["P1"].submit.assert_called_once_with("灯光", 7)
         self.assertEqual(controls.pads["P2"].submit.call_args.args[0], "试震")
+
+    def test_four_buttons(self):
+        emit = Mock()
+        controls = Controls(emit, Mock())
+        self.assertIsNone(controls.voice)
+        for player, buttons, spells in [
+            (
+                "P1",
+                ["Up", "Right", "Down", "Left"],
+                ["stupify", "protego", "expelliarmus", "episkey"],
+            ),
+            ("P2", ["X", "A", "B", "Y"], ["incendio", "dark_mist", "crucio", "avada"]),
+        ]:
+            for button, spell in zip(buttons, spells):
+                for _ in range(3):
+                    controls.keys.update(player, {button})
+                controls.keys.update(player, set())
+                emit.assert_called_once_with(
+                    "SPELL_CAST", player=player, spell_id=spell
+                )
+                emit.reset_mock()
+        controls.keys.update("P1", {"ZL"})
+        controls.keys.update("P2", {"ZR"})
+        emit.assert_not_called()
+        controls.assign("P1", "伏地魔派")
+        controls.keys.update("P1", {"Left"})
+        emit.assert_called_once_with("SPELL_CAST", player="P1", spell_id="avada")
 
     def test_loopback(self):
         for experimental in (False, True):

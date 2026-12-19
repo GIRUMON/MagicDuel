@@ -1,4 +1,4 @@
-"""Translate Joy-Con edges into inputs; one exclusive microphone session at a time."""
+"""Direct Joy-Con casts by default, with the previous PTT mode available for testing."""
 
 import math
 import queue
@@ -26,19 +26,38 @@ SPELLS = {
     },
 }
 BUTTONS = {"P1": ("ZL", "Right", "Down"), "P2": ("ZR", "A", "B")}
+FACE = {"P1": ("Up", "Right", "Down", "Left"), "P2": ("X", "A", "B", "Y")}
+LABELS = {"P1": ("↑", "→", "↓", "←"), "P2": FACE["P2"]}
+SHOULDER = {"P1": "L", "P2": "R"}
+SLOTS = {
+    "哈利派": ("昏昏倒地", "铁甲护身", "除你武器", "愈合如初"),
+    "伏地魔派": ("火焰熊熊", "黑雾笼罩", "钻心剜骨", "阿瓦达索命"),
+}
 
 
 class Keys:
-    def __init__(self, emit, listen, log):
+    def __init__(self, emit, listen=None, log=None):
         self.emit, self.listen, self.log = emit, listen, log
         self.factions = dict(zip(BUTTONS, SPELLS))
         self.down = {p: set() for p in BUTTONS}
         self.owner = None
 
     def update(self, player, keys, online=True):
-        trigger, guard, clear = BUTTONS[player]
         pressed = keys - self.down[player]
         self.down[player] = keys
+        if self.listen is None:
+            if not online:
+                return
+            if SHOULDER[player] in pressed:
+                self.emit("CLEAR_QUEUE", player=player)
+            faction = self.factions[player]
+            for button, name in zip(FACE[player], SLOTS[faction]):
+                if button in pressed:
+                    self.emit(
+                        "SPELL_CAST", player=player, spell_id=SPELLS[faction][name][0]
+                    )
+            return
+        trigger, guard, clear = BUTTONS[player]
         if self.owner == player and (not online or trigger not in keys):
             self.owner = None
             self.emit("PTT_STATE", player=player, active=False)
@@ -187,8 +206,8 @@ class Controls:
     def __init__(self, emit, log, mic=None):
         self.emit, self.log = emit, log
         self.pads = {p: Controller(side) for p, side in zip(BUTTONS, "LR")}
-        self.voice = Voice(emit, log, mic)
-        self.keys = Keys(emit, self.voice.command, log)
+        self.voice = Voice(emit, log, mic) if mic is not None else None
+        self.keys = Keys(emit, self.voice.command if self.voice else None, log)
         self.stop = threading.Event()
         self.lock = threading.Lock()
         self.leds = {}
@@ -196,7 +215,8 @@ class Controls:
     def start(self):
         for pad in self.pads.values():
             pad.start()
-        self.voice.start()
+        if self.voice:
+            self.voice.start()
         threading.Thread(target=self.poll, daemon=True).start()
 
     def assign(self, player, faction):
@@ -233,15 +253,15 @@ class Controls:
                     self.keys.update(player, set(state.get("keys", "").split()), ready)
 
     def summary(self):
-        return (
-            "  ".join(
-                f"{p}/{pad.side} {self.keys.factions[p]} · "
-                + (f"在线 {pad.state.get('keys') or '待机'}" if pad.state.get('online') else pad.state['status'])
-                for p, pad in self.pads.items()
+        return "  ".join(
+            f"{p}/{pad.side} {self.keys.factions[p]} · "
+            + (
+                f"在线 {pad.state.get('keys') or '待机'}"
+                if pad.state.get("online")
+                else pad.state["status"]
             )
-            + "  麦克风 "
-            + self.voice.status
-        )
+            for p, pad in self.pads.items()
+        ) + ("  麦克风 " + self.voice.status if self.voice else "  L / R 清队列")
 
     def rumble(self, player, effect="施法成功"):
         pattern = EVENTS.get(effect)
@@ -263,9 +283,11 @@ class Controls:
 
     def close(self):
         self.stop.set()
-        self.voice.command("quit", None, None)
+        if self.voice:
+            self.voice.command("quit", None, None)
         for pad in self.pads.values():
             pad.quit.set()
         for pad in self.pads.values():
             pad.join(1.5)
-        self.voice.join(1)
+        if self.voice:
+            self.voice.join(1)
