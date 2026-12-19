@@ -1,0 +1,72 @@
+/* Full-screen venue: the game owns the whole display. All UI is an overlay. */
+.arena-page{position:relative;isolation:isolate;background:#070b14}
+.arena-page::before{content:"";position:absolute;inset:0;z-index:-2;background:url("./sky-temple.png") center/cover no-repeat,#070b14}
+.arena-page::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#040813d9 0,#04081352 22%,transparent 40%,transparent 62%,#040813b8 100%)}
+.arena-hud{position:relative;z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"red clock blue";align-items:start;gap:clamp(16px,3vw,56px);padding:clamp(14px,2.2vh,28px) clamp(20px,3vw,56px);pointer-events:none}
+.arena-hud button{pointer-events:auto}
+.hud-player{--accent:var(--red);grid-area:red;width:100%;min-width:0;max-width:640px;padding:14px 18px;border:1px solid #ff596d55;border-radius:14px;background:linear-gradient(135deg,#160d1be8,#080e1ce8);box-shadow:0 8px 32px #0006}
+.hud-player.blue{--accent:var(--blue);grid-area:blue;justify-self:end;border-color:#8b7cff55;background:linear-gradient(225deg,#0c1226ed,#080e1ce8)}
+.hud-player header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hud-player h2{font-size:clamp(14px,1.15vw,20px);margin:0;white-space:nowrap}
+.hud-player header small{margin-left:auto;color:var(--muted);font-size:11px}
+.hud-resource{display:grid;grid-template-columns:24px minmax(60px,1fr) auto;align-items:center;gap:9px;margin-top:6px;font-size:11px}
+.hud-resource b{min-width:76px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.hud-resource .bar{height:10px;margin:0;background:#02040ac9;box-shadow:inset 0 0 0 1px #ffffff12}
+.hud-resource .bar i{transition:width .12s linear}
+.hud-player.blue .hud-resource{grid-template-columns:auto minmax(60px,1fr) 24px}
+.hud-player.blue .hud-resource b{text-align:left;grid-column:1;grid-row:1}
+.hud-player.blue .hud-resource .bar{grid-column:2;grid-row:1}
+.hud-player.blue .hud-resource label{grid-column:3;grid-row:1}
+.hud-center{grid-area:clock;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:150px}
+.match-clock{order:-1;text-align:center;text-shadow:0 2px 12px #000}
+.match-clock>span{font-size:clamp(30px,3.2vw,52px);line-height:1}
+.match-clock small{display:block;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#c0cbea}
+.storm-badge{white-space:nowrap;font-size:11px;padding:5px 12px;background:#101d20cc}
+.top-actions{margin:0;gap:5px}
+.top-actions button{padding:5px 9px;font-size:11px;background:#080e1cbf}
+.distance-bar{position:absolute;top:clamp(150px,20vh,210px);left:50%;transform:translateX(-50%);z-index:8;height:auto;padding:5px;gap:4px;border:1px solid #ffffff20;border-radius:30px;background:#060b17a8;backdrop-filter:blur(8px)}
+.distance-bar>b,#distance-note{display:none}
+.zone-button{padding:4px 13px;font-size:11px;border:0;background:transparent}
+.battle-stage{position:absolute;inset:0;border:0;border-radius:0;background:transparent;z-index:1}
+.battle-stage canvas{z-index:4}
+.stage-vignette{box-shadow:inset 0 0 140px #0007;z-index:2}
+.versus{display:none}
+/* No synthetic people or empty video frames. A real stream can cover the venue later. */
+.video-slot{inset:0;width:100%;height:100%;border:0;border-radius:0;color:transparent;pointer-events:none;background:transparent}
+.video-slot>span{display:none}
+.video-slot video{transform:none;opacity:.85}
+.arena-overlay{position:absolute;z-index:6;top:31%;width:clamp(150px,14vw,230px);padding:11px 13px;border:1px solid #ffffff20;border-radius:12px;background:#060b17b8;backdrop-filter:blur(8px);pointer-events:none}
+.arena-overlay.red{left:clamp(12px,2.2vw,40px);--accent:var(--red)}
+.arena-overlay.blue{right:clamp(12px,2.2vw,40px);--accent:var(--blue)}
+.arena-overlay .cast-box{margin:0;padding:0;background:none}
+.arena-overlay .cast-box>b{font-size:14px}
+.arena-overlay .queue-box{margin-top:9px}
+.arena-overlay .queue-list{max-height:104px}
+.arena-overlay .leds{margin-top:8px}
+.arena-overlay .status-chips{margin-top:7px}
+.event-feed{top:auto;bottom:clamp(130px,18vh,190px);left:50%;transform:translateX(-50%);max-width:46vw;text-align:center;font-size:11px;opacity:.85}
+.event-feed div{display:inline-block;margin:2px}
+.spell-dock{position:absolute;z-index:7;bottom:clamp(14px,2.6vh,30px);width:min(38vw,570px);padding:9px;border:1px solid #ffffff24;border-radius:14px;background:#060b17b8;backdrop-filter:blur(10px)}
+.spell-dock.red{left:clamp(14px,2.6vw,48px);border-top:2px solid #ff596d88}
+.spell-dock.blue{right:clamp(14px,2.6vw,48px);border-top:2px solid #8b7cff88}
+.dock-title{margin-bottom:6px;padding:0 4px}
+.dock-title b{font-size:12px}.dock-title small{font-size:9px}
+.spell-buttons{height:clamp(68px,9vh,88px);gap:6px}
+.spell-button{background:#111a2dd9;backdrop-filter:blur(6px)}
+.spell-button b{font-size:clamp(11px,.9vw,15px)}
+.spell-button small{font-size:9px}
+.spell-button .glyph{font-size:clamp(18px,1.8vw,28px)}
+.green-warning{bottom:clamp(135px,19vh,195px);z-index:7;font-size:13px}
+.warning{z-index:9}
+.toast{bottom:clamp(135px,19vh,200px)}
+@media(max-width:900px){
+  .arena-hud{grid-template-columns:1fr 1fr;grid-template-areas:"red blue" "clock clock";gap:8px;padding:10px}
+  .hud-center{grid-column:1/-1;grid-row:2;flex-direction:row;justify-content:center}
+  .match-clock>span{font-size:26px}.match-clock small{display:none}
+  .hud-player{padding:9px}.hud-player h2{font-size:12px}.hud-player header small{display:none}
+  .hud-resource{grid-template-columns:18px 1fr auto;gap:4px}.hud-resource b{min-width:60px;font-size:10px}
+  .distance-bar{top:145px}
+  .arena-overlay{top:27%;width:145px;padding:8px}.arena-overlay .queue-list{max-height:64px}
+  .spell-dock{width:calc(50% - 20px);bottom:10px}.spell-buttons{height:70px}.spell-button kbd{display:none}.spell-button small{display:none}
+  .dock-title small{display:none}.event-feed{display:none}.green-warning{bottom:115px}
+}

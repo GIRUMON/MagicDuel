@@ -95,6 +95,7 @@ export class PerceptionBridge {
           matchId: this.engine.matchId, playerId: id, spellId,
           sourceId: `perception-${id}`, sourceSeq: seq, confidence: 1, mode: this.mode,
           ...(typeof message.transcript === 'string' ? { transcript: message.transcript } : {}),
+          ...(message.motion !== undefined ? { motion: message.motion } : {}),
         });
         this.sendCastAck(String(message.event_id ?? message.command_id ?? ''), ack, player, spellId);
         break;
@@ -110,6 +111,12 @@ export class PerceptionBridge {
         const id: PlayerId = message.player === 'P1' ? 'red' : 'blue';
         this.wand[id] = { x: Math.max(0, Math.min(1, message.x)), y: Math.max(0, Math.min(1, message.y)), receivedAtMs: this.engine.snapshot().timeMs };
         this.broadcast({ type: 'WAND_POS', player: message.player, x: this.wand[id]!.x, y: this.wand[id]!.y, match_id: this.engine.matchId, game_time_ms: this.engine.snapshot().timeMs });
+        break;
+      }
+      case 'MOTION_SAMPLE': {
+        const player = message.player === 'P1' ? 'red' : message.player === 'P2' ? 'blue' : null;
+        if (!player) return;
+        this.engine.addMotionSample({ matchId: this.engine.matchId, playerId: player, seq: message.seq, startMs: message.start_ms, endMs: message.end_ms, steadiness: message.steadiness, poseValid: message.pose_valid });
         break;
       }
       case 'PTT_STATE': {
@@ -150,7 +157,7 @@ export class PerceptionBridge {
     const mapping: Partial<Record<GameEvent['type'], string>> = {
       SPELL_RESOLVED: 'SPELL_RESOLVED', SPELL_INTERRUPTED: 'SPELL_INTERRUPTED', INVALID_DIST: 'INVALID_DIST',
       CAST_SKIPPED: 'CAST_SKIPPED_MANA', DAMAGE_APPLIED: 'DAMAGE_APPLIED', SHIELD_BROKEN: 'SHIELD_BROKEN',
-      REFLECT_TRIGGERED: 'REFLECT_TRIGGERED', RETREAT_WARNING: 'RETREAT_WARNING', STORM_STAGE_CHANGED: 'STORM_STAGE_CHANGED',
+      REFLECT_TRIGGERED: 'REFLECT_TRIGGERED', RETREAT_WARNING: 'RETREAT_WARNING', PERFECT_RELEASE: 'PERFECT_RELEASE', STORM_STAGE_CHANGED: 'STORM_STAGE_CHANGED',
     };
     let feedback = mapping[event.type];
     if (event.type === 'MATCH_ENDED') feedback = event.payload.winner === 'draw' ? 'MATCH_DRAW' : 'MATCH_WON';

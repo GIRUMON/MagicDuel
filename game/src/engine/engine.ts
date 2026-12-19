@@ -1,4 +1,5 @@
 import { SeededRandom } from './rng.js';
+import { normalizeShortMotion, rewardSpell, scoreMotionWindow, type MotionSample, type MotionScore } from './motion.js';
 import type { SpellRegistry } from './registry.js';
 import { validateConfig } from './registry.js';
 import { DEV_LOADOUT, DEFAULT_CONFIG } from './spells.js';
@@ -14,6 +15,7 @@ interface QueueEntry {
   spellId: string;
   state: QueueEntrySnapshot['state'];
   order: number;
+  motion?: MotionScore;
 }
 
 interface CurrentCast {
@@ -121,6 +123,7 @@ export class MatchEngine {
   private pending: PendingCommand[] = [];
   private readonly commandResults = new Map<string, CastAck>();
   private readonly lastSourceSeq = new Map<string, number>();
+  private readonly motionSamples: Record<PlayerId, MotionSample[]> = { red: [], blue: [] };
   private eventCounter = 0;
   private entryCounter = 0;
   private statusCounter = 0;
@@ -174,6 +177,20 @@ export class MatchEngine {
       statuses: [], stormCarry: 0, lowHp: false, lowMana: false,
       stats: { damageDealt: 0, damageTaken: 0, healed: 0, castsCompleted: 0, castsInterrupted: 0, castsSkipped: 0 },
     };
+  }
+
+  addMotionSample(sample: unknown): boolean {
+    if (!sample || typeof sample !== 'object') return false;
+    const input = sample as Record<string, unknown>;
+    const playerId = input.playerId === 'red' || input.playerId === 'blue' ? input.playerId : null;
+    if (!playerId || input.matchId !== this.matchId) return false;
+    const parsed: MotionSample = { matchId: this.matchId, playerId, seq: Number(input.seq), startMs: Number(input.startMs), endMs: Number(input.endMs), steadiness: Number(input.steadiness), poseValid: input.poseValid === true, receivedAtMs: this.timeMs };
+    if (!Number.isInteger(parsed.seq) || !Number.isFinite(parsed.startMs) || !Number.isFinite(parsed.endMs) || parsed.endMs <= parsed.startMs || parsed.endMs > this.timeMs + this.config.tickMs || !Number.isFinite(parsed.steadiness) || parsed.steadiness < 0 || parsed.steadiness > 1) return false;
+    const samples = this.motionSamples[playerId];
+    if (samples.some((item) => item.seq === parsed.seq)) return false;
+    samples.push(parsed); samples.sort((a, b) => a.seq - b.seq);
+    while (samples.length > 400) samples.shift();
+    return true;
   }
 
   /** Distance is a game input, never inferred from rendering or coordinates. */
@@ -260,6 +277,8 @@ export class MatchEngine {
       order: ++this.commandOrder,
     };
     this.lastSourceSeq.set(command.sourceId, command.sourceSeq);
+    const motion = normalizeShortMotion(command.motion);
+    if (motion && motion.reliable !== false) entry.motion = { quality: motion.quality, coverage: motion.coverage ?? 1, perfect: motion.quality >= 0.85 && (motion.coverage ?? 0) >= 0.9, reliable: true };
     this.pending.push({ command, entry, receivedAtMs: this.timeMs });
     const ack: CastAck = { commandId: command.commandId, accepted: true, queueEntryId: entry.id, gameTimeMs: this.timeMs };
     this.commandResults.set(command.commandId, ack);
@@ -300,6 +319,11 @@ export class MatchEngine {
     completions.sort((a, b) => a.cast.entry.order - b.cast.entry.order || a.cast.startedAtMs - b.cast.startedAtMs);
 
     for (const { player, cast } of completions) {
+      if (cast.spell.id === 'avada') {
+        const score = scoreMotionWindow(this.motionSamples[player.id], cast.startedAtMs, cast.completesAtMs);
+        if (score.perfect) cast.spell = this.deriveSpellForCast(cast.spell, score);
+        cast.entry.motion = score;
+      }
       player.currentCast = null;
       player.state = 'IDLE';
       player.queueIndex++;
@@ -312,6 +336,12 @@ export class MatchEngine {
     const resolutions = completions.map(({ player, cast }) => ({
       player, cast, order: cast.entry.order,
     }));
+    for (const resolution of resolutions) {
+      const score = resolution.cast.spell.id === 'avada'
+        ? scoreMotionWindow(this.motionSamples[resolution.player.id], resolution.cast.startedAtMs, resolution.cast.completesAtMs)
+        : (resolution.cast.entry.motion ?? { quality: 0, coverage: 0, perfect: false, reliable: false });
+      if (score.perfect) this.emit('PERFECT_RELEASE', resolution.player.id, { spellId: resolution.cast.spell.id, queueEntryId: resolution.cast.entry.id, quality: score.quality, coverage: score.coverage, qualityTier: 'PERFECT' });
+    }
     this.resolveSimultaneous(resolutions);
     this.expireStatuses();
     for (const resolution of resolutions) {
@@ -891,7 +921,8 @@ export class MatchEngine {
         }
       }
       player.mp = round6(player.mp - cost);
-      player.currentCast = { entry, spell, startedAtMs: this.timeMs, completesAtMs: this.timeMs + (spell.castMs ?? this.config.tickMs), disturbance: 0 };
+      const castSpell = this.deriveSpellForCast(spell, entry.motion);
+      player.currentCast = { entry, spell: castSpell, startedAtMs: this.timeMs, completesAtMs: this.timeMs + (spell.castMs ?? this.config.tickMs), disturbance: 0 };
       entry.state = 'CASTING';
       player.state = 'CASTING';
       this.emit('CAST_STARTED', player.id, {
@@ -901,6 +932,25 @@ export class MatchEngine {
       return;
     }
     if (!player.currentCast) player.state = player.hp <= 0 ? 'DEAD' : 'IDLE';
+  }
+
+  private deriveSpellForCast(spell: SpellDef, motion?: MotionScore): SpellDef {
+    const derived = structuredClone(spell);
+    if (!motion?.perfect || !motion.reliable) return derived;
+    derived.effects = derived.effects.map((effect) => {
+      if (effect.type === 'damage' && ['stupify', 'incendio', 'avada'].includes(spell.id)) return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'damage' && spell.id === 'expelliarmus') return { ...effect, interruptPower: rewardSpell(spell.id, true, effect.interruptPower ?? 0) };
+      if (effect.type === 'heal' && spell.id === 'episkey') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'shield' && spell.id === 'protego') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'periodicDamage' && spell.id === 'crucio') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'reduction' && spell.id === 'dark_mist') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      return effect;
+    });
+    if (spell.id === 'crucio') {
+      derived.effects = derived.effects.map((effect) => effect.type === 'applyStatus' && effect.status.kind === 'periodicDamage'
+        ? { ...effect, status: { ...effect.status, amount: rewardSpell(spell.id, true, effect.status.amount) } } : effect);
+    }
+    return derived;
   }
 
   private canEverMeetMana(player: PlayerState, cost: number): boolean {
@@ -970,6 +1020,7 @@ export class MatchEngine {
       completesAtMs: player.currentCast.completesAtMs,
       disturbance: round6(player.currentCast.disturbance),
       stability: this.effectiveStability(player, player.currentCast.spell),
+      ...(player.currentCast.entry.motion ? { quality: player.currentCast.entry.motion.quality, qualityTier: player.currentCast.entry.motion.perfect ? 'PERFECT' as const : 'BASE' as const } : {}),
     } : null;
     return {
       playerId: id, hp: Math.max(0, Math.ceil(player.hp - EPSILON)), maxHp: this.config.maxHp,

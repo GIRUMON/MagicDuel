@@ -16,7 +16,7 @@ try {
   page.on('pageerror', (e) => report.errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') report.errors.push(m.text()); });
   await page.goto('http://127.0.0.1:4175/showcase.html', { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => window.__SHOWCASE__?.diagnostics().renderer.clipsLoaded === 8, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__SHOWCASE__?.diagnostics().renderer.clipsLoaded === 27, null, { timeout: 30000 });
   report.diagnostics = await page.evaluate(() => window.__SHOWCASE__.diagnostics());
   if (report.diagnostics.renderer.videoFailures.length) throw new Error('Video preflight failed');
   for (const [id, wait] of [['protego', 600], ['incendio', 1050], ['avada', 2000], ['avada-release', 1650], ['stupify', 1000], ['expelliarmus', 1200], ['episkey', 1300], ['crucio', 1400], ['dark_mist', 1400]]) {

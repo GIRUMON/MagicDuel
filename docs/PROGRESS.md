@@ -172,3 +172,74 @@ Joy-Con 原项目仅在家用电脑，待取得原件后完整迁入 `perception
 Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33、Vite 构建及 browser-smoke、v13-browser、av-browser 均通过。NVM 因 npm 脚本身份变化阻止执行，使用 Node 直接调用已安装的项目工具，本次未验证全新安装。
 
 浏览器使用模拟输入。下一步在可信 Node 环境验证 npm ci，再进行真机 ASR、Joy-Con、摄像头和现场音响联调。未合并 main。
+
+## 2026-12-19 · 本机 Codex CLI 维护
+
+Windows 终端切换到 Codex CLI 0.179.0，Orca 原先使用的可执行文件路径指向同一份新版安装。旧独立安装和重复 npm 包移出命令搜索入口，作为回滚副本保留。已备份 148 份会话、38 份归档会话和 Orca 会话数据，SQLite 备份通过完整性检查。终端和 Orca 原路径的版本检查均通过，新版成功列出已有会话和归档会话。
+
+NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自动更新流程尚未复验。下次升级用 npm 更新同一安装目录，再核对 Orca 入口版本。本次仅验证开发环境工具。
+
+
+## 2026-12-19 · V1.4 动作奖励与双阵营 PERFECT（dev/game，未合并 main）
+
+完整阅读 V1.4 交接包指定文档，并在保留工作区未提交内容的前提下只修改游戏端。未修改 `perception/`、`shared/`、端口或既有媒体素材，未提交、推送或合并 `main`。
+
+### 实际完成
+
+- 新增 `game/src/engine/motion.ts`：动作输入校验、0.85 PERFECT 阈值、短动作覆盖判断、阿瓦达按 CAST_STARTED 到完成窗口的加权稳度与覆盖计算。无效、低覆盖、迟到或未来异常样本回退基础值；重复 seq 幂等丢弃。
+- `MatchEngine` 将短动作绑定到唯一 FIFO 条目，并在起手时派生本次 SpellDef 副本；阿瓦达在完成点锁定动作分。八招奖励分别作用于对应效果参数，持续效果冻结快照，不修改全局 registry。
+- 桥接继续使用原 `8765` WebSocket 和大写旧消息；`SPELL_CAST.motion` 为可选字段，新增 `MOTION_SAMPLE` 仅作为兼容消费。动作坏包不会丢弃合法施法。
+- 新增 `PERFECT_RELEASE` 权威事件和出站反馈。前端增加两个独立 `md-perfect` 叠层与阵营名牌标记：P1 冰蓝银白、P2 绯红暖白、双方同时保留各自边缘光；中央透明，低闪/减少动画遵循系统设置。没有重绘或生成魔法素材。
+
+### 实际验证（本机模拟/浏览器）
+
+| 类别 | 命令 / 环境 | 结果 |
+|---|---|---|
+| V1.4 纯引擎 | `node game/node_modules/typescript/bin/tsc -p game/tsconfig.json`；`node --test dist/tests/v14.test.js` | 4/4 通过：0.8499、0.85、短动作绑定、阿瓦达 70 段与缺尾回退 |
+| 完整自动回归 | `node --test dist/tests/engine.test.js dist/tests/beta-profile.test.js dist/tests/v11.test.js dist/tests/v14.test.js dist/tests/presentation.test.js` | 59/59 通过 |
+| 生产构建 | `cd game && node node_modules/vite/bin/vite.js build` | 通过，22 modules transformed |
+| 浏览器冒烟 | `node game/tests/browser-smoke.mjs`；无头 Chrome | 通过：键盘双人、HUD、暂停、F2、Bot、fake perception WS、后退反馈、0 浏览器错误 |
+| 影视浏览器回归 | `node game/tests/v13-browser.mjs`；无头 Chrome 1920×1080 | 通过：八招 9 个场景、27 个视频、13 个音频，60.09 FPS，P95 17ms |
+| Orca 内置浏览器 | `http://127.0.0.1:5173/?demo=1` | 页面加载；实查 2 个 `.md-perfect` 和 2 个名牌节点，叠层 z-index=4 |
+
+以上均为模拟、自动化或无头浏览器结果，不是真实动作识别、Joy-Con、摄像头、投影或现场音频验收。真实感知端尚未提供 V1.4 motion-v1 实测样本；动作阈值和覆盖首测值仍需双方联调校准。
+
+### 2026-12-19 追加：删除粒子/光波，改用透明影视图集
+
+- 按用户要求彻底删除旧粒子、程序化光波、冲击环、Canvas 绘制光束及 PixiJS 实验路径；移除 PixiJS 依赖和旧粒子 PNG。魔法视觉只保留 CC0 影视素材与 HUD 文字。
+- 新下载并实际预览 21 段 CGHEVEN CC0 素材（魔法束、循环光环、火焰、地面火焰、护盾、漩涡），逐页核验 CC0；连同已有素材，运行时注册 27 段。
+- 发现 Chrome 对预览 VP9 Alpha 解码不稳定，运行时去底使主游戏降至 34–49 FPS。改用 FFmpeg 离线去底为 256px/12fps/8 列透明 PNG 图集后，主游戏 1080p 两轮 30 秒为 **59.98/60.02 FPS，P95 16.8/16.9ms**；Showcase 60.03 FPS。图集动画本身为 12fps，不冒充 60fps 法术采样。
+- 阿瓦达改为绿色漩涡蓄力+影视爆发；铁甲护身使用银蓝正面护盾；火焰使用 CC0 火焰图集。素材缺失时只保留透明层与 HUD/规则，不再用程序化特效冒充。
+- 资产清单更新为 41 文件、31,161,298 bytes；类型检查、55/55 单测、资产校验、原浏览器回归、Showcase、主游戏视听回归均通过，0 页面错误。证据在 `game/test-output/v13/` 与 `game/test-output/v12/`。
+- 仍未完成：专业音效/BGM、写实电影级火焰、真实摄像头合成、真人观看试听、投影及目标设备长时压测。未提交、未推送、未合并 main。
+
+## 2026-12-19 · V1.5 全屏魔法场地大屏
+
+按用户最新要求收敛展示层，未修改引擎规则、队友 `perception/`、`shared/` 或既有协议；未提交、推送或合并 main。
+
+### 变更
+
+- `game/src/arena.css`：魔法城堡/浮空场地背景全屏铺底；双方 HP/MP 移到顶部两侧，时钟居中；移除侧栏栅格，施法/状态/队列变为两侧浮层，四招置于底部，距离控件置于中央。无法师占位人物、无空视频框、无 VS 装饰。
+- `game/src/main.ts`：重构决斗页 DOM 为全屏 overlay，保留原有 HUD ID 与操作；导入新大屏样式。
+- `game/src/presentation/scene.ts`：蓄力特效持续跟随最新杖尖，不再固定在起手坐标；发射仍读取当时杖尖，躯干仍用于受击/护盾/状态/治疗落点。
+- 删除本轮生成的 `game/src/duelists.png` 法师占位图；背景改用已有 `game/src/sky-temple.png`。
+- `game/README.md` 补充候选 `WAND_POS` / `BODY_POS` 坐标语义、一次镜像、500ms 回退与待确认项；`package.json` 增加 `test:arena`。
+
+### 实际验证（模拟/无头浏览器，非真机）
+
+| 类别 | 命令 / 环境 | 结果 |
+| --- | --- | --- |
+| 类型检查 | `node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit` | 通过 |
+| 自动测试 | 编译后 engine/beta-profile/v11/v14/presentation 五文件 | 60/60 通过，0 失败；新增蓄力跟随实时杖尖测试 |
+| 生产构建 | `node node_modules/vite.js build`（实际为 `node_modules/vite/bin/vite.js build`） | 通过，23 modules transformed |
+| 大屏浏览器回归 | `node tests/arena-browser.mjs`；无头 Chrome 1920×1080 / 1366×768 | 通过：战场与视口完全重合、无横纵溢出、HUD 在顶部、键盘入队、距离置灰、暂停/继续、F2 清空队列、0 页面错误 |
+| 截图审阅 | `game/test-output/arena/arena-1920x1080.png` | 已实际查看：背景铺满、顶部资源条与底部四招可读，无人物占位 |
+| HUD 布局修正 | 同上，修正后复跑 `node tests/arena-browser.mjs` | 通过：显式指定左 P1／中计时／右 P2，两侧等宽、计时水平居中、无重叠；1920×1080 与 1366×768 均通过 |
+
+环境注意：`npm` shim 指向不存在的 `/tmp/magicduel-bin/node`，因此本轮测试使用 `node node_modules/...` 直接执行，未修改用户环境。
+
+### 已知问题 / 下一步
+
+- 杖尖与躯干字段是游戏端候选兼容接口，尚未与队友确认坐标系、视频裁切、镜像责任及最终消息格式，未声称完成真机联调。
+- 无坐标时仍使用旧模拟固定点保证开发可运行；正式硬件演示应持续上报，500ms 杖尖过期后的回退策略待联调确认。
+- 未进行投影、真人站位、松果 CAM 或现场大屏测试；背景与特效仍需目标设备实际观看验收。
