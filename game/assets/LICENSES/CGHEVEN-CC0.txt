@@ -1,0 +1,22 @@
+CGHEVEN CC0 asset provenance (verified 2026-12-18)
+
+Each downloaded file below was obtained from the public CC0 asset detail page, which
+states "Free CC0 Public Domain asset ... Download and use for any purpose, commercial
+or personal, without attribution required" and links to CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Asset pages:
+https://cgheven.com/assets/energy-burst-09
+https://cgheven.com/assets/energy-burst-11
+https://cgheven.com/assets/energy-burst-10
+https://cgheven.com/assets/energy-burst-07
+https://cgheven.com/assets/energy-burst-14
+https://cgheven.com/assets/energy-shockwave-02-top
+https://cgheven.com/assets/teleportation-01-front
+https://cgheven.com/assets/magical-shield-block-01-top
+
+General licensing page: https://cgheven.com/licensing
+Downloaded files are the unmodified public alpha WebM previews (512px, except
+teleportation 1024px). No paid/Pro downloads, watermarked stock, ripped game assets,
+or proprietary film assets are included. Runtime may tint, scale, rotate, mirror,
+loop and composite these CC0 assets. Retain this provenance with redistributions.

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-web/
+test-output/
+
+# Bundled game media. Keep raw captures ignored elsewhere.
+!assets/bgm/duel-original.wav
+!assets/sfx/*.ogg
+!assets/vfx/cinematic/*.webm

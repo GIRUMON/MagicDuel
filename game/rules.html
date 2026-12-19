@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CIN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff8ef">
+  <title>MagicDuel · 魔法对决规则说明书</title>
+  <style>
+    :root {
+      --ink: #3f3655;
+      --muted: #80768f;
+      --cream: #fff8ef;
+      --paper: #fffdf8;
+      --purple: #8264d8;
+      --purple-soft: #eee7ff;
+      --red: #ef6c7d;
+      --red-soft: #ffe8eb;
+      --green: #45b98b;
+      --green-soft: #e2f7ed;
+      --blue: #5b9fe8;
+      --blue-soft: #e6f2ff;
+      --yellow: #f5bd4f;
+      --yellow-soft: #fff2cf;
+      --line: #e9dfd2;
+      --shadow: 0 12px 35px rgba(103, 77, 61, .09);
+      --round: "YouYuan", "幼圆", "Yuanti SC", "华文圆体", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--ink); font-family: var(--round); background: var(--cream);
+      background-image: radial-gradient(circle at 12% 8%, #ffe1e8 0 8%, transparent 8.2%), radial-gradient(circle at 90% 22%, #e5e0ff 0 10%, transparent 10.2%), radial-gradient(circle at 8% 70%, #e2f5ed 0 7%, transparent 7.2%);
+      line-height: 1.75;
+    }
+    button, a { font-family: inherit; }
+    a { color: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; max-width: 1120px; margin: auto; padding: 15px 28px; border-radius: 0 0 22px 22px;
+      background: rgba(255, 253, 248, .93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .logo { font-size: 23px; font-weight: 900; letter-spacing: -.5px; text-decoration: none; }
+    .logo span { color: var(--purple); }
+    .nav { display: flex; flex-wrap: wrap; gap: 7px; }
+    .nav a { text-decoration: none; font-size: 13px; padding: 6px 11px; border-radius: 999px; color: var(--muted); }
+    .nav a:hover { color: var(--purple); background: var(--purple-soft); }
+    main { max-width: 1060px; margin: auto; padding: 28px 24px 70px; }
+    .hero {
+      position: relative; overflow: hidden; text-align: center; padding: 55px 28px 45px;
+      border: 2px solid #eadfce; border-radius: 36px; background: var(--paper); box-shadow: var(--shadow);
+    }
+    .hero::before, .hero::after { content: "✦"; position: absolute; color: #d9c9ff; font-size: 70px; transform: rotate(15deg); }
+    .hero::before { left: 6%; top: 8%; }
+    .hero::after { right: 7%; bottom: 4%; color: #ffd4dc; font-size: 90px; }
+    .eyebrow { display: inline-block; padding: 5px 15px; border-radius: 999px; background: var(--purple-soft); color: var(--purple); font-size: 13px; font-weight: 700; letter-spacing: 2px; }
+    h1 { font-size: clamp(44px, 8vw, 78px); line-height: 1.15; margin: 16px 0 6px; letter-spacing: -2px; }
+    h1 span { color: var(--purple); }
+    .subtitle { font-size: clamp(18px, 3vw, 25px); margin: 8px 0; font-weight: 700; }
+    .hero p { color: var(--muted); margin: 8px auto; max-width: 660px; }
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 24px; }
+    .badge { padding: 7px 13px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+    .toc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0 34px; }
+    .toc a { text-decoration: none; padding: 15px 12px; text-align: center; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 5px 15px rgba(103,77,61,.04); transition: .2s; }
+    .toc a:hover { transform: translateY(-3px); border-color: #cdbbea; }
+    .toc b { display: block; color: var(--purple); font-size: 20px; }
+    .toc small { color: var(--muted); }
+    section { margin: 26px 0; padding: 30px; border-radius: 28px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--shadow); scroll-margin-top: 90px; }
+    h2 { display: flex; align-items: center; gap: 12px; font-size: 27px; margin: 0 0 18px; }
+    .num { display: inline-grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 13px; background: var(--purple); color: white; font-size: 18px; box-shadow: 0 5px 0 #d9cdf6; }
+    h3 { font-size: 19px; margin: 22px 0 8px; }
+    p { margin: 8px 0; }
+    .lead { font-size: 17px; color: #625772; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { padding: 18px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+    .card h3 { margin-top: 0; }
+    .faction { position: relative; overflow: hidden; }
+    .faction.red { background: var(--red-soft); border-color: #f6c5ce; }
+    .faction.green { background: var(--green-soft); border-color: #bfe8d7; }
+    .faction .label { font-size: 12px; font-weight: 700; letter-spacing: 1px; opacity: .7; }
+    .faction h3 { font-size: 25px; margin: 2px 0 10px; }
+    .spell-list { display: grid; gap: 9px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .spell-list li { display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 13px; background: rgba(255,255,255,.72); }
+    .icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #fff; font-size: 22px; }
+    .spell-list b { display: block; }
+    .spell-list small { display: block; color: var(--muted); line-height: 1.45; }
+    .cost { white-space: nowrap; font-size: 12px; color: var(--muted); text-align: right; }
+    .note { padding: 15px 18px; border-radius: 16px; background: var(--yellow-soft); border: 1px dashed #e7be68; }
+    .note strong { color: #946719; }
+    .key { display: inline-block; min-width: 26px; padding: 1px 7px; text-align: center; border-radius: 7px; background: #fff; border: 1px solid #d9cfc2; border-bottom-width: 3px; font-size: 13px; font-family: var(--round); }
+    .steps { counter-reset: step; display: grid; gap: 13px; padding: 0; list-style: none; }
+    .steps li { counter-increment: step; position: relative; padding: 15px 16px 15px 58px; background: #faf6ff; border-radius: 16px; }
+    .steps li::before { content: counter(step); position: absolute; left: 15px; top: 15px; width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: var(--purple); color: #fff; font-weight: 700; }
+    .distance-demo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+    .distance { padding: 16px 10px; text-align: center; border-radius: 18px; background: var(--blue-soft); border: 1px solid #c5ddf7; }
+    .distance b { display: block; font-size: 23px; }
+    .distance span { font-size: 13px; color: #587592; }
+    .people { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0; font-size: 25px; }
+    .people i { display: block; width: 55px; border-top: 3px dotted var(--blue); }
+    .formula { padding: 15px; text-align: center; border-radius: 16px; background: var(--purple-soft); color: #6249a5; font-weight: 700; font-size: 18px; }
+    .example { margin: 16px 0; padding: 20px; border-radius: 20px; background: #fbf8ff; border: 1px solid #e4d9f7; }
+    .example-title { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 17px; color: #6c50b4; }
+    .example p { color: #6c607b; }
+    .timeline { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+    .timeline span { padding: 6px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 13px; }
+    .timeline em { font-style: normal; color: #b2a5c7; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 14px; }
+    th { text-align: left; color: var(--muted); font-size: 12px; padding: 0 12px; }
+    td { padding: 11px 12px; background: #faf7f2; border-top: 1px solid #eee6da; border-bottom: 1px solid #eee6da; }
+    td:first-child { border-left: 1px solid #eee6da; border-radius: 12px 0 0 12px; }
+    td:last-child { border-right: 1px solid #eee6da; border-radius: 0 12px 12px 0; }
+    .footer { text-align: center; color: var(--muted); font-size: 13px; padding: 20px; }
+    @media (max-width: 760px) {
+      .topbar { position: static; border-radius: 0; padding: 12px 16px; flex-direction: column; }
+      main { padding: 18px 13px 45px; }
+      .hero { padding: 38px 18px 32px; border-radius: 26px; }
+      .toc { grid-template-columns: 1fr 1fr; }
+      section { padding: 21px 16px; border-radius: 22px; }
+      .grid2, .distance-demo { grid-template-columns: 1fr; }
+      h2 { font-size: 23px; }
+      table { font-size: 12px; }
+      th, td { padding: 8px 6px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .toc { display: none; }
+      main { max-width: none; padding: 0; }
+      section, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#top">Magic<span>Duel</span> ✦</a>
+    <nav class="nav" aria-label="说明书目录">
+      <a href="#goal">怎么赢</a><a href="#distance">走位与距离</a><a href="#spells">魔咒图鉴</a><a href="#examples">有趣例子</a><a href="#flow">一局流程</a><a href="#keys">操作</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <span class="eyebrow">V1.1 · 真人实时魔法对决</span>
+      <h1>Magic<span>Duel</span></h1>
+      <div class="subtitle">魔法对决 · 规则说明书</div>
+      <p>两位玩家，一边前进，一边后退；念出咒语，读懂对手，用走位和编排赢下这场实时决斗。</p>
+      <div class="badges"><span class="badge">2 位玩家</span><span class="badge">约 2 分钟一局</span><span class="badge">4 招 + 1 被动</span><span class="badge">100 HP / 100 MP</span></div>
+    </div>
+
+    <nav class="toc" aria-label="快速阅读">
+      <a href="#goal"><b>01</b>怎么赢</a><a href="#distance"><b>02</b>走位与距离</a><a href="#spells"><b>03</b>魔咒图鉴</a><a href="#examples"><b>04</b>有趣例子</a>
+    </nav>
+
+    <section id="goal">
+      <h2><span class="num">01</span>这是一场什么游戏？</h2>
+      <p class="lead">你们各自操控一个魔法阵营。看准距离、安排咒语、听对手吟唱，在保护自己的同时击倒对方。</p>
+      <div class="grid2">
+        <div class="card"><h3>✦ 胜利条件</h3><p>把对手的 <b>HP 降到 0</b>。若双方在同一刻归零，则是<b>平局</b>。</p><p>90 秒后风暴开始削弱恢复；120 秒后风暴持续扣血，拖延也会被强制终结。</p></div>
+        <div class="card"><h3>∞ 没有固定回合</h3><p>双方随时都能提交咒语，自己的队列逐个执行，两个人的吟唱<b>同时进行</b>。</p><p>队列只追加，不能撤销、插队或重排。先想清楚再念！</p></div>
+      </div>
+      <div class="note" style="margin-top:16px"><strong>记住三件事：</strong>松开语音不等于马上命中；距离不对会在起手时哑火；已经开始吟唱的咒语不会因为之后走位而取消。</div>
+    </section>
+
+    <section id="distance">
+      <h2><span class="num">02</span>走位：决定你和对手离多远</h2>
+      <p class="lead">游戏判断的是<b>你们两个人之间的距离</b>，不是每个人站在屏幕上的绝对位置。</p>
+      <div class="distance-demo">
+        <div class="distance"><div class="people">🧙 <i></i> 🧙</div><b>近 · CLOSE</b><span>贴近压迫，某些咒语更有威胁</span></div>
+        <div class="distance"><div class="people">🧙 <i style="width:90px"></i> 🧙</div><b>中 · MID</b><span>进退都能出招的拉扯区域</span></div>
+        <div class="distance"><div class="people">🧙 <i style="width:130px"></i> 🧙</div><b>远 · FAR</b><span>适合远攻，也适合拉开疗伤</span></div>
+      </div>
+      <div class="formula">双方距离 = P1 与 P2 之间的距离差</div>
+      <h3>什么时候检查距离？</h3>
+      <p>当队列中的咒语<b>真正准备起手</b>时，使用当前最新距离检查。若不在有效范围，这次咒语直接跳过：</p>
+      <div class="timeline"><span>入队成功</span><em>→</em><span>等待前序 / 冷却 / 魔力</span><em>→</em><span>检查距离</span><em>→</em><span>合法才扣 MP 并开始吟唱</span></div>
+      <div class="note"><strong>哑火不收费：</strong>距离不符时不会扣 MP、不会启动冷却，也不会阻塞后面的咒语。入队时不拒绝，因为你可能随后走到合适距离。</div>
+      <h3>【除你武器】的距离小游戏</h3>
+      <p>命中后，目标有 <b>1.5 秒</b>把双方距离拉远。默认比例至少增加 <b>0.05</b> 即成功，否则额外受到 <b>15 点伤害</b>。</p>
+      <p>这是“双方距离增加”，所以 <b>你后退</b>或<b>对手前进</b>都算。游戏不能判断是谁主动移动，也不会这样声称。</p>
+    </section>
+
+    <section id="spells">
+      <h2><span class="num">03</span>双阵营魔咒图鉴</h2>
+      <p class="lead">每个阵营固定 4 个主动魔咒和 1 个被动。不能使用对方阵营的咒语，键盘、Bot 和真实识别都一样。</p>
+      <div class="grid2">
+        <article class="card faction red">
+          <span class="label">P1 · 中远拉扯 / 防反 / 打断</span><h3>哈利派</h3>
+          <ul class="spell-list">
+            <li><span class="icon">✦</span><span><b>昏昏倒地</b><small>中 / 远 · 18 伤害，中等干扰</small></span><span class="cost">15 MP<br>0.8 秒</span></li>
+            <li><span class="icon">◇</span><span><b>铁甲护身</b><small>30 耐久盾 3 秒；前 1.2 秒反射 50%</small></span><span class="cost">15 MP<br>0.4 秒</span></li>
+            <li><span class="icon">ϟ</span><span><b>除你武器</b><small>近 / 中 · 10 伤害，超高打断；命中触发拉远挑战</small></span><span class="cost">25 MP<br>0.6 秒</span></li>
+            <li><span class="icon">＋</span><span><b>愈合如初</b><small>远 · 净化负面状态并恢复 25 HP</small></span><span class="cost">30 MP<br>2.2 秒</span></li>
+          </ul>
+          <div class="note" style="margin-top:14px"><strong>被动 · 决斗直觉：</strong>稳定性 +20；铁甲护身与除你武器冷却 ×0.85。</div>
+        </article>
+        <article class="card faction green">
+          <span class="label">P2 · 贴近压迫 / 卖血爆发</span><h3>伏地魔派</h3>
+          <ul class="spell-list">
+            <li><span class="icon">✹</span><span><b>火焰熊熊</b><small>近 / 中 · 22 伤害，对耐久盾双倍消耗</small></span><span class="cost">15 MP<br>0.7 秒</span></li>
+            <li><span class="icon">☇</span><span><b>钻心剜骨</b><small>近 · 12 即时伤害，4 秒持续伤害并降低稳定性</small></span><span class="cost">25 MP<br>1.0 秒</span></li>
+            <li><span class="icon">◈</span><span><b>黑雾笼罩</b><small>3 秒减伤 40%，施法稳定性 ×2</small></span><span class="cost">20 MP<br>0.5 秒</span></li>
+            <li><span class="icon">☠</span><span><b>阿瓦达索命</b><small>中 / 远 · 55 伤害，无视护盾但可被反弹</small></span><span class="cost">50 MP<br>3.5 秒</span></li>
+          </ul>
+          <div class="note" style="margin-top:14px"><strong>被动 · 血之契约：</strong>魔力不足时用 HP 补足，1 MP = 1.5 HP，最低留 1 HP。</div>
+        </article>
+      </div>
+      <h3>资源与恢复</h3>
+      <table><thead><tr><th>状态</th><th>自然回蓝</th><th>说明</th></tr></thead><tbody>
+        <tr><td>正在施法</td><td>2 MP / 秒</td><td>吟唱越久，恢复越慢</td></tr>
+        <tr><td>等待冷却 / 魔力</td><td>5 MP / 秒</td><td>等待不等于暂停战斗</td></tr>
+        <tr><td>队列空闲</td><td>8 MP / 秒</td><td>空队列恢复最快</td></tr>
+      </tbody></table>
+      <p style="color:var(--muted);font-size:14px">默认魔力不足时跳过当前咒语；血之契约允许 P2 用 HP 支付，但不会支付到致死，也不会部分扣费。</p>
+    </section>
+
+    <section id="examples">
+      <h2><span class="num">04</span>这些有趣的情况真的会发生</h2>
+      <div class="example"><div class="example-title">🌊 例子一：护盾不是万能的</div><p>P1 在对手读条完成前放出铁甲护身。反射窗口内，P2 的阿瓦达索命造成 55 伤害：</p><div class="timeline"><span>55 伤害</span><em>→</em><span>反射 27.5</span><em>→</em><span>剩余 27.5 穿盾</span></div><p>攻击者也会吃到 27.5 反射伤害。远距离放大招前，最好先看看对手是不是刚开了盾。</p></div>
+      <div class="example"><div class="example-title">🔥 例子二：火焰专拆盾，但不会把溢出伤害翻倍</div><p>30 耐久盾挡住火焰熊熊的 22 伤害。双倍只作用于盾：护盾消耗 30，剩余 <b>7 伤害</b>进入 HP，而不是把 7 再翻倍。</p><p>如果盾很厚，火焰可能完全被挡下；这时等其他魔咒或继续走位，别一味硬拼。</p></div>
+      <div class="example"><div class="example-title">🏃 例子三：不是你后退，也算拉远</div><p>P1 的除你武器命中时，双方比例是 0.45。1.5 秒内 P2 主动向 P1 靠近，双方比例降到 0.40：距离没有增加，P2 吃额外 15 伤害。</p><p>换一种情况：P1 自己后退，比例变成 0.50，挑战成功。游戏只认双方距离，不认“是谁动的”。</p></div>
+      <div class="example"><div class="example-title">🧙 例子四：队列很长，也不能插队</div><p>P1 已经念了：铁甲护身 → 昏昏倒地 → 除你武器。临时发现危险，也不能把除你武器提前。</p><div class="timeline"><span>铁甲护身</span><em>→</em><span>昏昏倒地</span><em>→</em><span>除你武器</span></div><p>如果昏昏倒地被距离跳过，后面的除你武器会继续；如果正在吟唱的咒语被打断，后续队列也会继续。</p></div>
+      <div class="example"><div class="example-title">🩸 例子五：P2 可以把魔力变成 HP 来拼</div><p>P2 只剩 40 MP，却想放 50 MP 的阿瓦达索命。血之契约会补 10 MP，同时扣 15 HP。</p><p>如果 HP 不足，不能“赊到 0 HP 以下”，也不会只扣一部分。此时应按默认策略跳过，或等待恢复。</p></div>
+      <div class="example"><div class="example-title">⚡ 例子六：90 秒以后，疗伤没那么香了</div><p>90 秒时回蓝与治疗减半；120 秒起双方每秒受到无视护盾、反射、减伤的风暴伤害。</p><p>一直开盾、一直回血也救不了拖延局。风暴会越来越痛，最终强制分出胜负。</p></div>
+      <div class="example"><div class="example-title">⚔️ 例子七：同一刻，两个大招同时落下</div><p>双方在同一刻完成致命攻击，系统先锁定双方已完成的咒语，再统一结算。双方 HP 都归零时就是平局，不会因为先处理 P1 或 P2 而偏袒某一方。</p></div>
+    </section>
+
+    <section id="flow">
+      <h2><span class="num">05</span>一局怎么进行？</h2>
+      <ol class="steps">
+        <li><b>选择模式。</b>键盘双人、人机练习，或连接真实感知设备。</li>
+        <li><b>满状态开局。</b>双方 100 HP / 100 MP，队列为空，冷却清零。</li>
+        <li><b>按住说，松开提交。</b>真实模式由感知端识别稳定结果后入队；键盘模式直接按魔咒键。</li>
+        <li><b>自由走位。</b>观察全局距离，让想放的咒语落在有效范围。</li>
+        <li><b>读条与反制。</b>看对手队列、听吟唱、算冷却；长读条既是机会也是风险。</li>
+        <li><b>结算与重开。</b>HP 归零或风暴终结后显示结果，可快速再来一局。</li>
+      </ol>
+      <div class="note" style="margin-top:16px"><strong>现场小提醒：</strong>只做小幅前后走位，不追逐、不接触。投影和场地以现场安全边界为准。</div>
+    </section>
+
+    <section id="keys">
+      <h2><span class="num">06</span>键盘与演示操作</h2>
+      <div class="grid2">
+        <div class="card"><h3>P1 哈利派</h3><p><span class="key">Q</span> 昏昏倒地　<span class="key">W</span> 铁甲护身</p><p><span class="key">E</span> 除你武器　<span class="key">R</span> 愈合如初</p></div>
+        <div class="card"><h3>P2 伏地魔派</h3><p><span class="key">U</span> 火焰熊熊　<span class="key">I</span> 钻心剜骨</p><p><span class="key">O</span> 黑雾笼罩　<span class="key">P</span> 阿瓦达索命</p></div>
+      </div>
+      <div class="timeline" style="margin-top:18px"><span><span class="key">1</span> 近</span><span><span class="key">2</span> 中</span><span><span class="key">3</span> 远</span><span><span class="key">Space</span> 暂停 / 继续</span><span><span class="key">F2</span> 重开</span><span><span class="key">Esc</span> 返回</span></div>
+      <p style="color:var(--muted);font-size:14px">大屏上的“可吟唱”只表示距离合适；仍要同时确认 MP 和冷却。真实模式的距离由感知端提供，键盘 1/2/3 是明确标识的模拟输入。</p>
+    </section>
+
+    <div class="footer">MagicDuel V1.1 · 黑客松 MVP 规则说明书<br>本页为游戏规则介绍；真实感知、Joy-Con 灯震动和现场距离阈值仍需联调验证。</div>
+  </main>
+</body>
+</html>
