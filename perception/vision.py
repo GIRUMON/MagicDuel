@@ -73,11 +73,63 @@ class RecordedCamera(DesktopCamera):
 
 
 class PineACamera:
+    """One SSH session owns the board camera. No public video listener."""
+
+    def __init__(self, host, password):
+        import paramiko
+        import base64
+
+        self.ssh = paramiko.SSHClient()
+        self.ssh.load_system_host_keys()
+        self.channel = None
+        try:
+            self.ssh.connect(
+                host,
+                username="root",
+                password=password,
+                timeout=6,
+                allow_agent=False,
+                look_for_keys=False,
+            )
+            source = Path(__file__).with_name("pinea_board.py").read_bytes()
+            code = base64.b64encode(source).decode("ascii")
+            self.channel = self.ssh.get_transport().open_session(window_size=65536)
+            self.channel.settimeout(6)
+            self.channel.exec_command(
+                f"""python3 -u -c "import base64;exec(base64.b64decode('{code}'))" """
+            )
+        except Exception:
+            self.close()
+            raise
+
+    def _read(self, size):
+        result = bytearray()
+        while len(result) < size:
+            chunk = self.channel.recv(size - len(result))
+            if not chunk:
+                error = self.channel.recv_stderr(65536).decode(errors="replace")
+                raise OSError("松果 CAM 断开 " + error[-220:])
+            result.extend(chunk)
+        return result
+
     def read(self):
-        raise NotImplementedError("松果 CAM 尚未适配")
+        import struct
+
+        meta, size = struct.unpack("!II", self._read(8))
+        if meta > 65536 or size > 2000000:
+            raise OSError("松果 CAM 数据帧异常")
+        self.meta = json.loads(self._read(meta))
+        frame = cv2.imdecode(
+            np.frombuffer(self._read(size), np.uint8), cv2.IMREAD_COLOR
+        )
+        if frame is None:
+            raise OSError("松果 CAM JPEG 解码失败")
+        return frame
 
     def close(self):
-        pass
+        if self.channel and not self.channel.closed:
+            self.channel.shutdown_write()
+        self.ssh.close()
 
 
 class Pose:

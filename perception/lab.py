@@ -8,13 +8,15 @@ import threading
 import time
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk
+from tkinter import ttk, simpledialog
+from .pair import Pair, EDGES, landmarks
 
 import cv2
 from PIL import Image, ImageTk
 
 from .vision import (
     DesktopCamera,
+    PineACamera,
     Distance,
     Floor,
     Pose,
@@ -25,24 +27,31 @@ from .vision import (
 )
 
 
-def capture(source, stop, frames, info):
+def capture(source, stop, frames, info, dual=False, board=None, password=None):
     camera = detector = None
     try:
-        camera = (
-            DesktopCamera(source) if isinstance(source, int) else RecordedCamera(source)
-        )
-        detector = Pose()
+        if board:
+            camera = PineACamera(board, password)
+        else:
+            camera = (
+                DesktopCamera(source)
+                if isinstance(source, int)
+                else RecordedCamera(source)
+            )
+            detector = Pose(people=3 if dual else 1)
         previous = 0
         while not stop.is_set():
             frame = camera.read()
             now = time.perf_counter()
             stamp = max(previous + 1, int(now * 1000))
             previous = stamp
-            people = detector.detect(frame, stamp)
-            points = people[0] if people else []
             height, width = frame.shape[:2]
-            if points:
-                for a, b in detector.edges:
+            if board:
+                people = [landmarks(p, width, height) for p in camera.meta["poses"]]
+            else:
+                people = detector.detect(frame, stamp)
+            for points in people:
+                for a, b in EDGES if board else detector.edges:
                     if visible(points[a]) and visible(points[b]):
                         coords = [
                             (int(points[i].x * width), int(points[i].y * height))
@@ -58,13 +67,13 @@ def capture(source, stop, frames, info):
                             (0, 180, 255),
                             -1,
                         )
-            latency = (time.perf_counter() - now) * 1000
+            latency = camera.meta["ms"] if board else (time.perf_counter() - now) * 1000
             if frames.full():
                 try:
                     frames.get_nowait()
                 except queue.Empty:
                     pass
-            frames.put_nowait((now, frame, points, latency))
+            frames.put_nowait((now, frame, people, latency))
             if isinstance(source, str):
                 stop.wait(
                     max(
@@ -103,6 +112,11 @@ class Lab:
         self.last_frame = self.sent = self.count = self.fps = 0
         self.start = time.perf_counter()
         self.video = args.video
+        self.board = args.pinea
+        self.password = args.password
+        self.dual = args.dual
+        self.partner = None
+        self.sharpness = 0
         self.source = tk.IntVar(value=args.camera)
         self.player = tk.StringVar(value="P1")
         self.faction = tk.StringVar(value="哈利派")
@@ -112,16 +126,23 @@ class Lab:
         self.skills = tk.StringVar()
         self.hint = tk.StringVar()
         root.title("MagicDuel   /   单人感知实验室")
+        if self.dual:
+            root.title("MagicDuel · 双人视觉 · " + (self.board or "本机"))
+            root.bind("<b>", self.rebind)
+            root.bind("<B>", self.rebind)
         left = ttk.Frame(root, padding=8)
         left.pack(side="left", anchor="n")
         right = ttk.Frame(root, padding=8)
         right.pack(side="left", anchor="n")
         bar = ttk.Frame(left)
         bar.pack(fill="x")
-        ttk.Label(bar, text="摄像头").pack(side="left")
-        ttk.Spinbox(bar, from_=0, to=20, textvariable=self.source, width=4).pack(
-            side="left"
-        )
+        if self.board:
+            ttk.Label(bar, text="松果 CAM").pack(side="left")
+        else:
+            ttk.Label(bar, text="摄像头").pack(side="left")
+            ttk.Spinbox(bar, from_=0, to=20, textvariable=self.source, width=4).pack(
+                side="left"
+            )
         ttk.Button(bar, text="打开 / 重试", command=self.open).pack(side="left")
         self.size = []
         for label, default in [("宽 m", 4), ("深 m", 3)]:
@@ -150,7 +171,12 @@ class Lab:
         self.map.pack()
         self.map.bind("<Button-1>", self.move)
         self.map.bind("<B1-Motion>", self.move)
-        ttk.Label(right, text="点击或拖动俯视图设置虚拟对手（橙色）").pack()
+        if self.dual:
+            ttk.Button(
+                right, text="左 P1 · 右 P2   重新绑定 (B)", command=self.rebind
+            ).pack()
+        else:
+            ttk.Label(right, text="点击或拖动俯视图设置虚拟对手（橙色）").pack()
         self.thresholds = []
         for name, start in [("近 / 中  · 米", 1.2), ("中 / 远  · 米", 2.4)]:
             slider = tk.Scale(
@@ -265,15 +291,31 @@ class Lab:
         self.emit("DEVICE_STATUS", device_id="camera", state="disconnected")
         self.worker = threading.Thread(
             target=capture,
-            args=(source, self.stop, self.frames, self.info),
+            args=(
+                source,
+                self.stop,
+                self.frames,
+                self.info,
+                self.dual,
+                self.board,
+                self.password,
+            ),
             daemon=True,
         )
         self.worker.start()
         self.source_id = (
             str(source) if isinstance(source, int) else "video-" + Path(source).stem
         )
+        if self.board:
+            self.source_id = "pinea-" + self.board
+
+    def rebind(self, event=None):
+        self.pair = Pair()
+        self.partner = None
+        self.distance = Distance()
 
     def reset(self):
+        self.rebind()
         self.points = []
         self.floor = None
         self.distance = Distance()
@@ -297,6 +339,8 @@ class Lab:
                 self.hint.set(str(error) + "，重新点选四角")
 
     def move(self, event):
+        if self.dual:
+            return
         self.opponent.x = min(1, max(0, event.x / 355))
         self.opponent.y = min(1, max(0, event.y / 200))
 
@@ -345,6 +389,10 @@ class Lab:
                 self.hint.set(str(error))
         floor = self.floor
         other = self.opponent.position(floor) if floor else (0, 0)
+        if self.dual:
+            other = self.partner
+            if other is None:
+                position = None
         sample = self.distance.update(
             now, position, other, floor.diagonal if floor else 1
         )
@@ -385,13 +433,16 @@ class Lab:
             self.map.create_oval(a - 7, b - 7, a + 7, b + 7, fill=color)
             self.map.create_text(a, b - 15, text=label, fill="white")
 
-        dot(self.opponent.x, self.opponent.y, "orange", "BOT")
+        if not self.dual:
+            dot(self.opponent.x, self.opponent.y, "orange", "BOT")
+        elif position:
+            dot(other[0] / floor.width, other[1] / floor.depth, "orange", "P2")
         if position:
             dot(
                 position[0] / floor.width,
                 position[1] / floor.depth,
                 "cyan",
-                self.player.get(),
+                "P1" if self.dual else self.player.get(),
             )
         self.skills.set(
             "\n".join(
@@ -400,7 +451,15 @@ class Lab:
             )
         )
         if now >= self.sent or self.previous_valid != sample["valid"]:
-            self.emit("DISTANCE_ZONE", player=self.player.get(), **sample)
+            if self.dual:
+                self.emit(
+                    "DISTANCE_ZONE",
+                    player="P1",
+                    partner_position=other if position else None,
+                    **sample,
+                )
+            else:
+                self.emit("DISTANCE_ZONE", player=self.player.get(), **sample)
             self.sent = self.sent + 0.1 if 0 <= now - self.sent < 0.1 else now + 0.1
         self.previous_valid = sample["valid"]
 
@@ -413,23 +472,48 @@ class Lab:
             self.emit("DEVICE_STATUS", device_id="camera", state="error")
             self.hint.set(self.error)
         if not self.frames.empty():
-            stamp, frame, points, ms = self.frames.get()
+            stamp, frame, people, ms = self.frames.get()
             if not self.last_frame:
                 self.emit("DEVICE_STATUS", device_id="camera", state="connected")
             self.last_frame = stamp
+            if self.board and self.count % 6 == 0:
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                self.sharpness = cv2.Laplacian(gray, cv2.CV_32F).var()
             self.draw(frame)
             self.count += 1
             if now - self.start >= 1:
                 self.fps = self.count / (now - self.start)
                 self.start, self.count = now, 0
-            position = locate(points, self.floor) if now - stamp < 0.4 else None
+            positions = (
+                [locate(points, self.floor) for points in people]
+                if now - stamp < 0.4
+                else []
+            )
+            position = positions[0] if positions else None
+            if self.dual:
+                ids = self.pair.update(stamp, positions) if self.floor else None
+                position = self.partner = None
+                if ids:
+                    position, self.partner = [positions[i] for i in ids]
+                    x, y, w, h = self.bounds
+                    for i, name, color in zip(ids, ("P1", "P2"), ("cyan", "orange")):
+                        feet = people[i][27:29]
+                        self.canvas.create_text(
+                            x + w * sum(p.x for p in feet) / 2,
+                            y + h * sum(p.y for p in feet) / 2 - 26,
+                            text=name,
+                            fill=color,
+                            font=("Arial", 22, "bold"),
+                        )
             coords = (
                 f"X {position[0]:.2f} m  Y {position[1]:.2f} m"
                 if position
                 else "脚踝不可用或未标定"
             )
             self.status.set(
-                f"{self.fps:.1f} FPS    视觉 {ms:.1f} ms    关键点 {len(points)}    {coords}"
+                (f"清晰度 {self.sharpness:.0f}   " if self.board else "")
+                + f"{self.fps:.1f} FPS    处理 {ms:.1f} ms    检出 {len(people)} 人    "
+                + (self.pair.status if self.dual and self.floor else coords)
             )
             self.measure(stamp, position)
         elif now - self.last_frame > 0.4 and now >= self.sent:
@@ -490,6 +574,8 @@ if __name__ == "__main__":
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--mic", type=int)
     parser.add_argument("--video")
+    parser.add_argument("--pinea", type=str)
+    parser.add_argument("--dual", action="store_true")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--experimental", action="store_true")
     args = parser.parse_args()
@@ -501,5 +587,15 @@ if __name__ == "__main__":
         format="%(asctime)s %(message)s",
     )
     root = tk.Tk()
+    args.password = None
+    if args.pinea:
+        from ipaddress import IPv4Address
+
+        args.pinea = str(IPv4Address(args.pinea))
+        args.password = simpledialog.askstring(
+            "松果 CAM", f"root@{args.pinea} 的 SSH 密码", show="*", parent=root
+        )
+        if args.password is None:
+            raise SystemExit
     Lab(root, args)
     root.mainloop()
