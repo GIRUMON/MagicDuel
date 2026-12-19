@@ -1,6 +1,6 @@
 export type PlayerId = 'red' | 'blue';
 export type Faction = 'harry' | 'voldemort';
-export type DistanceZone = 'CLOSE' | 'MID' | 'FAR';
+export type DistanceZone = 'CLOSE' | 'FAR';
 export interface DistanceSample { zone: DistanceZone; ratio: number; receivedAtMs: number; source: 'simulation' | 'hardware'; }
 export type ManaPolicy = 'SKIP' | 'WAIT';
 export type MatchPhase = 'SETUP' | 'RUNNING' | 'PAUSED' | 'FINISHED' | 'ABORTED';
@@ -101,6 +101,7 @@ export interface EngineConfig {
   lowHpThreshold: number;
   lowMpThreshold: number;
   distance?: { staleMs: number; autoPause: boolean; retreatRatioThreshold: number; retreatDamage: number; retreatDelayMs: number };
+  wave?: { enabled: boolean; pressWindowMs: number; durationMs: number };
 }
 
 export interface CastCommand {
@@ -113,6 +114,8 @@ export interface CastCommand {
   confidence?: number;
   mode?: MatchMode;
   transcript?: string;
+  /** Optional estimated match-clock input time, used only for simultaneous-wave matching. */
+  inputAtMs?: number;
   /** Optional motion result bound to this single cast. Invalid values are ignored. */
   motion?: unknown;
 }
@@ -133,7 +136,7 @@ export interface CastAck {
 export interface QueueEntrySnapshot {
   id: string;
   spellId: string;
-  state: 'QUEUED' | 'CASTING' | 'WAIT_COOLDOWN' | 'WAIT_MANA';
+  state: 'QUEUED' | 'CASTING' | 'WAIT_COOLDOWN' | 'WAIT_MANA' | 'WAIT_WAVE';
 }
 
 export interface CurrentCastSnapshot {
@@ -171,7 +174,7 @@ export interface PlayerSnapshot {
   manaPolicy: ManaPolicy;
   activeLoadout: string[];
   passiveLoadout: string[];
-  state: 'IDLE' | 'CASTING' | 'WAIT_COOLDOWN' | 'WAIT_MANA' | 'DEAD';
+  state: 'IDLE' | 'CASTING' | 'WAIT_COOLDOWN' | 'WAIT_MANA' | 'WAIT_WAVE' | 'DEAD';
   queue: QueueEntrySnapshot[];
   currentCast: CurrentCastSnapshot | null;
   cooldowns: { spellId: string; remainingMs: number }[];
@@ -203,6 +206,7 @@ export interface GameSnapshot {
 
 export type GameEventType =
   | 'MATCH_STARTED' | 'MATCH_PAUSED' | 'MATCH_RESUMED' | 'MATCH_ENDED' | 'MATCH_ABORTED'
+  | 'WAVE_STARTED' | 'WAVE_RESOLVED' | 'WAVE_UNRESOLVED' | 'SPELL_WAVE_LOSS'
   | 'SPELL_QUEUED' | 'CAST_STARTED' | 'WAIT_COOLDOWN' | 'WAIT_MANA' | 'SPELL_RESOLVED'
   | 'SPELL_INTERRUPTED' | 'CAST_SKIPPED' | 'DAMAGE_APPLIED' | 'SHIELD_BROKEN'
   | 'REFLECT_TRIGGERED' | 'HEAL_APPLIED' | 'MANA_RESTORED' | 'STATUS_APPLIED'

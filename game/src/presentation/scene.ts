@@ -70,6 +70,16 @@ export class PresentationScene {
     if (event.type === 'MATCH_RESUMED') this.frozen = false;
     if (event.type === 'MATCH_ENDED' || event.type === 'MATCH_ABORTED') { this.charges.clear(); this.clips = []; }
     if (event.type === 'STORM_STAGE_CHANGED') this.storm = Number(event.payload.stage);
+    if (event.type === 'WAVE_STARTED') {
+      for (const player of ['red', 'blue'] as const) { this.clip('shockwave', this.origin(player), player === 'red' ? '#ff596d' : '#8b7cff', 220, 3000); this.text(player, '对波 · 稳住', '#b37b0b'); }
+      return;
+    }
+    if (event.type === 'WAVE_RESOLVED') {
+      const winner = event.payload.winner;
+      if (winner === 'red' || winner === 'blue') { this.clip('burst-white', this.origin(winner), '#ffe6a3', 300, 1000); this.text(winner, '稳住了！', '#13865b'); this.text(winner === 'red' ? 'blue' : 'red', '咒语失效', '#bd354d'); }
+      return;
+    }
+    if (event.type === 'WAVE_UNRESOLVED') { for (const player of ['red', 'blue'] as const) this.text(player, event.payload.reason === 'tie' ? '稳度相同' : '动作数据不足', '#8b650e'); return; }
     if (!event.playerId) return;
     const player = event.playerId; const recipe = recipeFor(event.payload.spellId); const origin = this.origin(player); const target = this.body(player === 'red' ? 'blue' : 'red');
     switch (event.type) {

@@ -81,6 +81,7 @@ export function validateConfig(config: EngineConfig): void {
   if (config.maxHp <= 0 || config.maxMp <= 0) throw new Error('max HP/MP must be positive');
   if (!Number.isInteger(config.maxActiveSpells) || config.maxActiveSpells < 1) throw new Error('maxActiveSpells must be positive');
   if (!Number.isInteger(config.maxPassives) || config.maxPassives < 0) throw new Error('maxPassives must be non-negative');
+  if (config.wave && (typeof config.wave.enabled !== 'boolean' || !Number.isInteger(config.wave.pressWindowMs) || config.wave.pressWindowMs < 0 || !Number.isInteger(config.wave.durationMs) || config.wave.durationMs <= 0)) throw new Error('wave timing must use non-negative integer milliseconds');
   for (const rate of Object.values(config.recovery)) {
     assertFinite(rate, 'recovery rate');
     if (rate < 0) throw new Error('recovery rates cannot be negative');

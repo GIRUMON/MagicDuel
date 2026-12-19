@@ -6,9 +6,10 @@ import { MVP_REGISTRY } from '../src/engine/mvp.js';
 import type { GameEvent } from '../src/engine/types.js';
 
 function make(): MatchEngine {
-  const engine = new MatchEngine({ matchId: 'v14', mode: 'duel', seed: 14, registry: MVP_REGISTRY, config: structuredClone(MVP_CONFIG) });
+  const config = structuredClone(MVP_CONFIG); config.wave!.enabled = false;
+  const engine = new MatchEngine({ matchId: 'v14', mode: 'duel', seed: 14, registry: MVP_REGISTRY, config });
   engine.start({ red: MVP_LOADOUT.red, blue: MVP_LOADOUT.blue });
-  engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'simulation' });
+  engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
   engine.advanceTo(0);
   return engine;
 }

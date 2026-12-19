@@ -9,7 +9,8 @@ interface Input { at: number; player: PlayerId; spellId: string }
 
 /** Real-engine deterministic replay. Demo controls are only mounted with ?demo=1. */
 export function createDemoScenario(name: string): DemoScenario {
-  const engine = new MatchEngine({ matchId: `demo-${name}`, mode: 'duel', seed: 20261218, config: MVP_CONFIG, registry: MVP_REGISTRY });
+  const config = structuredClone(MVP_CONFIG); config.wave!.enabled = false;
+  const engine = new MatchEngine({ matchId: `demo-${name}`, mode: 'duel', seed: 20261218, config, registry: MVP_REGISTRY });
   engine.start({ red: MVP_LOADOUT.red, blue: MVP_LOADOUT.blue });
   const inputs: Input[] = name === 'protego' ? [
     { at: 0, player: 'red', spellId: 'protego' }, { at: 450, player: 'blue', spellId: 'incendio' }, { at: 1000, player: 'blue', spellId: 'crucio' },
@@ -22,14 +23,15 @@ export function createDemoScenario(name: string): DemoScenario {
     { at: 2800, player: 'blue', spellId: 'crucio' }, { at: 4300, player: 'blue', spellId: 'dark_mist' }, { at: 5600, player: 'blue', spellId: 'avada' },
     { at: 8800, player: 'red', spellId: 'stupify' }, { at: 9300, player: 'red', spellId: 'expelliarmus' }, { at: 11000, player: 'red', spellId: 'episkey' },
   ];
-  engine.setDistance({ zone: name === 'storm' || name === 'avada-success' ? 'FAR' : name === 'protego' ? 'CLOSE' : 'MID', ratio: name === 'protego' ? 0.2 : name === 'avada-success' || name === 'storm' ? 0.75 : 0.45, source: 'simulation' });
+  engine.setDistance({ zone: name === 'storm' || name === 'avada-success' || name === 'avada-interrupt' ? 'FAR' : 'CLOSE', ratio: name === 'protego' ? 0.25 : 0.7, source: 'simulation' });
   const frames: DemoFrame[] = []; let cursor = 0; let inputIndex = 0; let commandSeq = 0;
   const duration = name === 'storm' ? 121000 : name === 'avada-success' || name === 'avada-interrupt' ? 4600 : name === 'protego' ? 3400 : 13500;
   const submit = (input: Input) => { const command: CastCommand = { commandId: `demo-${++commandSeq}`, matchId: engine.matchId, playerId: input.player, spellId: input.spellId, sourceId: 'demo', sourceSeq: commandSeq, mode: 'duel' }; return engine.submit(command); };
   for (let time = 0; time <= duration; time += 20) {
-    if (name === 'all') { const zone = time < 2800 ? 'MID' : time < 4300 ? 'CLOSE' : time < 8800 ? 'MID' : time < 9300 ? 'FAR' : time < 11000 ? 'MID' : 'FAR'; engine.setDistance({ zone, ratio: { CLOSE: 0.2, MID: 0.45, FAR: 0.75 }[zone], source: 'simulation' }); }
+    if (name === 'all') { const zone = time < 1600 ? 'CLOSE' : time < 2800 ? 'FAR' : time < 5600 ? 'CLOSE' : time < 9300 ? 'FAR' : time < 11000 ? 'CLOSE' : 'FAR'; engine.setDistance({ zone, ratio: { CLOSE: 0.25, FAR: 0.7 }[zone], source: 'simulation' }); }
+    if (name === 'avada-interrupt' && time >= 2500) engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
     while (inputIndex < inputs.length && inputs[inputIndex]!.at <= time) submit(inputs[inputIndex++]!);
-    if (name === 'storm' && time >= 120000 && time <= 120020) engine.setDistance({ zone: 'MID', ratio: 0.75, source: 'simulation' });
+    if (name === 'storm' && time >= 120000 && time <= 120020) engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
     engine.advanceTo(time); frames.push({ timeMs: time, snapshot: engine.snapshot(), events: engine.events.slice(cursor) }); cursor = engine.events.length;
     if (engine.snapshot().phase === 'FINISHED') break;
   }

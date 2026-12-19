@@ -38,8 +38,9 @@ try {
   await page.screenshot({ path: fileURLToPath(new URL('../test-output/setup.png', import.meta.url)), fullPage: true });
   await page.keyboard.press('Enter');
   await page.locator('.arena-page').waitFor();
-  await page.keyboard.press('q'); await page.keyboard.press('u');
-  await page.waitForFunction(() => document.querySelector('#mp-red')?.textContent !== '100 / 100' && document.querySelector('#mp-blue')?.textContent !== '100 / 100', null, { timeout: 3000 });
+  await page.keyboard.press('e'); await page.keyboard.press('u');
+  await page.locator('#wave-banner').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('#mp-red')?.textContent !== '100 / 100' && document.querySelector('#mp-blue')?.textContent !== '100 / 100', null, { timeout: 4500 });
   await page.keyboard.press('Digit1');
   if (!(await page.locator('[data-cast="episkey"]').getAttribute('class'))?.includes('invalid-distance')) throw new Error('Distance grey-out failed');
   await page.screenshot({ path: fileURLToPath(new URL('../test-output/arena.png', import.meta.url)) });
@@ -51,7 +52,9 @@ try {
   if (await page.locator('#clock').textContent() !== '00:00') throw new Error('Restart did not reset');
   await page.getByRole('button', { name: '返回', exact: true }).click();
   await page.getByRole('button', { name: /人机练习/ }).click(); await page.getByRole('button', { name: /开始决斗/ }).click();
-  await page.keyboard.press('q'); await page.waitForTimeout(1000);
+  await page.locator('.arena-page').waitFor(); await page.keyboard.press('Digit2');
+  await page.keyboard.press('q');
+  await page.waitForFunction(() => { const text = document.querySelector('#panel-blue')?.textContent ?? ''; return text.includes('施法中') || text.includes('等冷却'); }, null, { timeout: 5000 });
   const activity = await page.locator('#panel-blue').textContent();
   if (!activity?.includes('施法中') && !activity?.includes('等冷却')) throw new Error('Bot produced no activity');
   await page.screenshot({ path: fileURLToPath(new URL('../test-output/bot.png', import.meta.url)) });

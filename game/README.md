@@ -79,7 +79,9 @@ npm run simulate:v11 -- --matches 100
 ## 操作与模式
 
 - P1 哈利派：`Q W E R`；P2 伏地魔派：`U I O P`。
-- `1/2/3`：CLOSE/MID/FAR 全局模拟距离（ratio 0.20/0.45/0.75）。
+- `1/2`：近/远全局模拟距离（CLOSE/FAR，工程默认 ratio 0.25/0.70）。
+- 按任一方的咒语键，大屏显示对应杖法动作和循环示意；提示出现不代表动作已被 IMU 识别。
+- 双方输入时间差不超过 100ms 时进入 3 秒对波，游戏端比较现有 `MOTION_SAMPLE` 的陀螺仪稳度。胜者咒语按原施法时间结算，败方咒语无费用失效；稳度平手或 IMU 数据不足时双方正常施法。
 - `Enter` 开始，`Space` 暂停/继续，`F2` 重开，`Esc` 返回配置。
 - 开始页可选键盘双人、人机练习、真实感知。Bot 只读公开快照并通过 `MatchEngine.submit` 入队。
 - 决斗页显示真实 CD/MP、距离置灰、施法读条、完整队列、状态、HP 四灯、“后退！”、阿瓦达绿色预警与风暴。
@@ -93,7 +95,7 @@ npm run dev
 # 打开 http://127.0.0.1:5173/?mode=hardware&ws=ws://127.0.0.1:8765
 ```
 
-`src/input/bridge.ts` 实现队友原始四种大写报文：`SPELL_CAST`、`DISTANCE_ZONE`、`WAND_POS`、`PTT_STATE`。出站 `CAST_ACK/FEEDBACK/PLAYER_STATE/MATCH_*` 是 INTERFACE_SPEC 候选提案，**尚未与队友确认**。真实模式必须持续收到有效距离（工程默认 500ms 过期自动暂停）；开局无距离时保持暂停。WAND_POS 仅用于演出，坐标水平映射一次，500ms 后回固定点。视频是独立媒体通道，本仓库只提供镜像视频槽和坐标适配，没有实现 ASR/摄像头采集。
+`src/input/bridge.ts` 实现队友原始大写报文 `SPELL_CAST`、`DISTANCE_ZONE`、`WAND_POS`、`PTT_STATE` 和 `MOTION_SAMPLE`。出站 `CAST_ACK/FEEDBACK/PLAYER_STATE/MATCH_*` 是 INTERFACE_SPEC 候选提案。对旧感知端输出的 `MID`，游戏暂按 ratio 0.475 映射为 CLOSE/FAR。真实模式必须持续收到有效距离（工程默认 500ms 过期自动暂停）；开局无距离时保持暂停。WAND_POS 仅用于演出，坐标水平映射一次，500ms 后回固定点。视频是独立媒体通道，本仓库只提供镜像视频槽和坐标适配，没有实现 ASR/摄像头采集。硬件语音在 ASR 返回后才提交 SPELL_CAST，因此对波的 100ms 输入配对精度仍待实机时间同步。
 
 ### 大屏坐标接入（候选 additive 字段，待双方确认）
 

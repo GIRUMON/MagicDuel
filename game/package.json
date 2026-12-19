@@ -7,7 +7,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -p tsconfig.json && vite build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsc -p tsconfig.json && node --test dist/tests/engine.test.js dist/tests/beta-profile.test.js dist/tests/v11.test.js dist/tests/v14.test.js dist/tests/presentation.test.js",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/engine.test.js dist/tests/beta-profile.test.js dist/tests/v11.test.js dist/tests/v14.test.js dist/tests/wave.test.js dist/tests/presentation.test.js",
     "test:browser": "npm run build && node tests/browser-smoke.mjs",
     "test:watch": "npm run build && node --test --watch dist/tests/engine.test.js dist/tests/beta-profile.test.js dist/tests/v11.test.js",
     "simulate": "node dist/src/cli/simulate.js",

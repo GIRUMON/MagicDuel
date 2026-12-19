@@ -233,7 +233,6 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 
 浏览器使用模拟输入。下一步在可信 Node 环境验证 npm ci，再进行真机 ASR、Joy-Con、摄像头和现场音响联调。未合并 main。
 
-<<<<<<< HEAD
 ## 2026-12-19 · WB · 合入现场集成分支
 
 - 将 `origin/dev/game` 的游戏引擎、大屏、规则页、演出预览、音频/视频素材、许可文件和测试脚本合入 `integration/onsite`，基线为 `82e8d59`。保留现场感知与 Joy-Con 改动；根目录 README 冲突合并为现场联调说明 + 无硬件试玩入口。
@@ -252,7 +251,6 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 - 用户指出独立 `npm run dev` 页面不是队友分支的现场大屏。审计确认：独立入口服务当前工作树 `game/`；现场入口 `duel.cmd` 固定使用 `.local/teammate` 的 `dev/game@82e8d59` 工作树，并由 `perception/duel.py` 注入 `pads.css` / `pads.js` 现场手柄大字层，再通过 `game_bridge.mjs` 连接队友引擎。
 - 停止独立 Vite 服务，改用 `duel.cmd` 启动。日志确认加载 `/pads.css`、`/pads.js`、队友 `dist-web` 的资源和音频；`http://127.0.0.1:5173/?mode=hardware&ws=ws://127.0.0.1:8765` 返回现场注入页面，当前进程保持运行。
 - 当前未修改游戏规则、协议或感知代码；之后现场试玩应使用 `duel.cmd`，不要把根目录 `game/npm run dev` 当作硬件大屏入口。
-=======
 ## 2026-12-19 · 本机 Codex CLI 维护
 
 Windows 终端切换到 Codex CLI 0.179.0，Orca 原先使用的可执行文件路径指向同一份新版安装。旧独立安装和重复 npm 包移出命令搜索入口，作为回滚副本保留。已备份 148 份会话、38 份归档会话和 Orca 会话数据，SQLite 备份通过完整性检查。终端和 Orca 原路径的版本检查均通过，新版成功列出已有会话和归档会话。
@@ -323,8 +321,6 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - 杖尖与躯干字段是游戏端候选兼容接口，尚未与队友确认坐标系、视频裁切、镜像责任及最终消息格式，未声称完成真机联调。
 - 无坐标时仍使用旧模拟固定点保证开发可运行；正式硬件演示应持续上报，500ms 杖尖过期后的回退策略待联调确认。
 - 未进行投影、真人站位、松果 CAM 或现场大屏测试；背景与特效仍需目标设备实际观看验收。
->>>>>>> local/game-v14
-
 ## 2026-12-19 - Integrated V1.4 game screen
 
 - Merged teammate `dev/game@c31e7b7` into `integration/onsite`. The existing perception bridge, Joy-Con, Pinea CAM, and local replay adapter remain in place. The game screen now includes the V1.4 full-screen arena, motion rewards, PNG sequence presentation, and arena browser regression script.
@@ -355,3 +351,33 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Reworked the setup page, full-screen arena, and VFX showcase with a light projection theme. Panels use white surfaces, dark text, blue and red accents, stronger borders, and reduced background opacity for readable projected HUD elements.
 - Preserved the red and blue faction distinction, warning colors, distance states, HP/MP bars, queue cards, and camera preview layer.
 - Passed type checking, production build, browser smoke, and arena viewport checks at 1920x1080 and 1366x768. Visual review used the generated 1920x1080 arena screenshot. Real projector brightness and color calibration remain untested.
+
+## 2026-12-19 · V1.5 两档距离、动作提示与陀螺仪对波（候选）
+
+- 在隔离工作树 `codex/wand-wave`（基于 `integration/onsite@ed61f5f`）修改游戏设计和游戏端。距离只保留 CLOSE/FAR，键盘用 `1/2` 模拟，魔咒范围按近/远重新分组。旧感知 `MID` 由游戏 adapter 暂按 ratio 0.475 二分；`perception/` 与 `shared/PROTOCOL.md` 未修改。
+- 按键提交后，大屏展示该招的动作文字和循环图示。键盘模式在按键确认后立即显示；硬件语音需等 ASR 回执，因此提示会晚于 PTT 动作。
+- 双方输入时差 ≤100ms 时进入 3 秒稳度对波。使用既有 MOTION_SAMPLE 时间段求平均稳度，首测完整覆盖要求 90%、尾缺不超过 120ms。较稳者的魔咒在队列中继续并按原施法时间结算；败方条目保留 FIFO 顺序，到队首时无费用哑火。稳度相同或 IMU 样本不完整时，两边正常结算，避免传感器缺失造成误判。
+- 重整早期冲突的 `docs/PROGRESS.md`，保留 HEAD 与另一侧已有的所有进度段并移除冲突标记。
+
+### 验证（本地模拟和 Edge 无头浏览器）
+
+- `node game/node_modules/typescript/bin/tsc -p game/tsconfig.json` 通过。
+- 游戏引擎、V1.1/V1.4、演出及新增对波测试共 63/63 通过。
+- Vite 生产构建通过，21 个模块转换。
+- `node tests/arena-browser.mjs` 使用 Microsoft Edge 无头验证 1920×1080 与 1366×768 全屏布局，并检查按键动作提示及对波横幅，通过且无页面错误。
+- `node tests/browser-smoke.mjs` 使用 Microsoft Edge 无头验证键盘双人、人机、候选 WebSocket、旧 MID 输入兼容、暂停、重开和反馈，通过且无页面错误。
+- 以上均为模拟或自动化检查。未接摄像头、Joy-Con、陀螺仪真机数据、贴纸识别或投影，未声称硬件联调完成。
+
+### 待联调与默认值
+
+- 近/远键盘 ratio 为 0.25/0.70，旧 MID 分界为 0.475。这些只是工程默认，现场相机需按实际场地标定；感知端仍输出 MID。
+- 100ms/3000ms 为本次规则默认。当前语音 `SPELL_CAST` 只在 ASR 后到达，桥接以接收时刻近似按键时刻，无法保证真机 PTT 识别时延误差小于 100ms。应由 A/B 实际联调时间映射。
+- 白色剑头建议贴固定红色/P1 与绿色/P2 标记，橙色作为替代色校准。需要感知端按颜色追踪并结合人体归属输出既有 WAND_POS；本轮未实现视觉识别。
+- 对波任一方动作覆盖不足或稳度相同会回退双方正常结算。具体稳度滤波、覆盖阈值及标记在相机光照下的可靠性仍需试玩校准。
+- 未提交、未推送、未合并 `main`。
+
+## 2026-12-19 - V1.5 arena cue layout follow-up
+
+- ?? Edge ?????????????????? 40px??? 1366x768 ????????? 20px?????????????????????????????
+- ?????TypeScript ?????63 ????V1.1/V1.4?????????Vite ?????Edge ????? `arena-browser.mjs`?1920x1080?1366x768????????????`browser-smoke.mjs`????????? WebSocket?????????????????????????
+- ?????????????????????Joy-Con????????????????
