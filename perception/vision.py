@@ -122,9 +122,8 @@ class PineACamera:
         if meta > 65536 or size > 2000000:
             raise OSError("松果 CAM 数据帧异常")
         self.meta = json.loads(self._read(meta))
-        frame = cv2.imdecode(
-            np.frombuffer(self._read(size), np.uint8), cv2.IMREAD_COLOR
-        )
+        self.jpeg = self._read(size)
+        frame = cv2.imdecode(np.frombuffer(self.jpeg, np.uint8), cv2.IMREAD_COLOR)
         if frame is None:
             raise OSError("松果 CAM JPEG 解码失败")
         return frame

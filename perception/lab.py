@@ -8,18 +8,19 @@ import threading
 import time
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk, simpledialog
-from .credentials import password_for, remember
-from .pair import Pair, EDGES, landmarks
+from tkinter import simpledialog, ttk
 
 import cv2
 from PIL import Image, ImageTk
 
+from .clips import LIMIT, Recorder, latest, replay
+from .credentials import password_for, remember
+from .pair import EDGES, Pair, landmarks
 from .vision import (
     DesktopCamera,
-    PineACamera,
     Distance,
     Floor,
+    PineACamera,
     Pose,
     RecordedCamera,
     SimulatedPlayer,
@@ -27,11 +28,26 @@ from .vision import (
     visible,
 )
 
+logger = logging.getLogger(__name__)
 
-def capture(source, stop, frames, info, dual=False, board=None, password=None):
+
+def capture(
+    source,
+    stop,
+    frames,
+    info,
+    dual=False,
+    board=None,
+    password=None,
+    recorder=None,
+    clip=None,
+):
     camera = detector = None
+    cycle = None
     try:
-        if board:
+        if clip:
+            playback = replay(clip, stop)
+        elif board:
             camera = PineACamera(board, password)
             remember(board, password)
         else:
@@ -43,17 +59,26 @@ def capture(source, stop, frames, info, dual=False, board=None, password=None):
             detector = Pose(people=3 if dual else 1)
         previous = 0
         while not stop.is_set():
-            frame = camera.read()
+            if clip:
+                frame, meta, cycle = next(playback)
+            else:
+                frame = camera.read()
             now = time.perf_counter()
+            if stop.is_set():
+                break
+            if board:
+                meta = camera.meta
+                if recorder:
+                    recorder.add(now, camera.jpeg, meta)
             stamp = max(previous + 1, int(now * 1000))
             previous = stamp
             height, width = frame.shape[:2]
-            if board:
-                people = [landmarks(p, width, height) for p in camera.meta["poses"]]
+            if board or clip:
+                people = [landmarks(p, width, height) for p in meta["poses"]]
             else:
                 people = detector.detect(frame, stamp)
             for points in people:
-                for a, b in EDGES if board else detector.edges:
+                for a, b in EDGES if board or clip else detector.edges:
                     if visible(points[a]) and visible(points[b]):
                         coords = [
                             (int(points[i].x * width), int(points[i].y * height))
@@ -69,13 +94,15 @@ def capture(source, stop, frames, info, dual=False, board=None, password=None):
                             (0, 180, 255),
                             -1,
                         )
-            latency = camera.meta["ms"] if board else (time.perf_counter() - now) * 1000
+            latency = (
+                meta["ms"] if board or clip else (time.perf_counter() - now) * 1000
+            )
             if frames.full():
                 try:
                     frames.get_nowait()
                 except queue.Empty:
                     pass
-            frames.put_nowait((now, frame, people, latency))
+            frames.put_nowait((now, frame, people, latency, cycle))
             if isinstance(source, str):
                 stop.wait(
                     max(
@@ -84,7 +111,9 @@ def capture(source, stop, frames, info, dual=False, board=None, password=None):
                         - latency / 1000,
                     )
                 )
-    except Exception as error:
+    except StopIteration:
+        pass
+    except Exception as error:  # noqa: BLE001 - report device/SDK failures to the UI
         info.put(str(error))
     finally:
         if camera:
@@ -103,9 +132,18 @@ class Lab:
         self.logs = queue.Queue()
         self.actions = queue.SimpleQueue()
         self.controls = Controls(self.emit, self.logs.put, args.mic)
-        self.wire = Wire(
-            args.port, args.experimental, self.logs.put, self.controls.receive
-        )
+        self.game = getattr(args, "game", False)
+        self.clip = getattr(args, "replay", None)
+        self.cycle = None
+        self.recorder = Recorder(self.logs.put) if args.pinea else None
+        if self.game:
+            from .duel import GameWire
+
+            self.wire = GameWire(args.port, self.logs.put, self.controls)
+        else:
+            self.wire = Wire(
+                args.port, args.experimental, self.logs.put, self.controls.receive
+            )
         self.floor = None
         self.opponent = SimulatedPlayer()
         self.points = []
@@ -138,7 +176,10 @@ class Lab:
         right.pack(side="left", anchor="n")
         bar = ttk.Frame(left)
         bar.pack(fill="x")
-        if self.board:
+        if self.clip:
+            root.title("MagicDuel · 走位回放 · " + self.clip.name)
+            ttk.Label(bar, text="循环回放 · 实时手柄").pack(side="left")
+        elif self.board:
             ttk.Label(bar, text="松果 CAM").pack(side="left")
             ttk.Button(bar, text="更新凭据", width=8, command=self.change_login).pack(
                 side="left"
@@ -150,7 +191,7 @@ class Lab:
             )
         ttk.Button(bar, text="打开 / 重试", command=self.open).pack(side="left")
         self.size = []
-        self.stage = bool(self.board and self.dual)
+        self.stage = bool((self.board or self.clip) and self.dual)
         for label, default in [
             ("宽 m", 3.2 if self.stage else 4),
             ("深 m", 0.8 if self.stage else 3),
@@ -160,7 +201,8 @@ class Lab:
             field.insert(0, default)
             field.pack(side="left")
             self.size.append(field)
-        ttk.Button(bar, text="重新标定", command=self.reset).pack(side="right")
+        if not self.clip:
+            ttk.Button(bar, text="重新标定", command=self.reset).pack(side="right")
         ttk.Button(bar, text="大字 F11", command=self.toggle_large).pack(side="right")
         self.canvas = tk.Canvas(
             left, width=640, height=420, bg="#141924", highlightthickness=0
@@ -186,6 +228,12 @@ class Lab:
             ).pack()
         else:
             ttk.Label(right, text="点击或拖动俯视图设置虚拟对手（橙色）").pack()
+        if self.recorder:
+            self.record_button = ttk.Button(
+                right, text="录制走位 F8", command=self.toggle_record
+            )
+            self.record_button.pack()
+            root.bind("<F8>", self.toggle_record)
         self.thresholds = []
         for name, start in [
             ("近 / 中  · 米", 1.4 if self.stage else 1.2),
@@ -208,6 +256,8 @@ class Lab:
                 right, values=options, state="readonly", textvariable=var
             )
             box.pack(pady=2)
+            if self.game and var is self.faction:
+                box.configure(state="disabled")
             if var is self.player:
                 box.bind(
                     "<<ComboboxSelected>>",
@@ -231,11 +281,22 @@ class Lab:
         ttk.Label(
             right, textvariable=self.last_action, font=("Microsoft YaHei", 12, "bold")
         ).pack()
+        self.link = tk.StringVar(
+            value=f"ws://127.0.0.1:{args.port}   "
+            + ("V1.1 实验" if args.experimental else "协议 0.1")
+        )
         ttk.Label(
             right,
-            text=f"ws://127.0.0.1:{args.port}   "
-            + ("V1.1 实验" if args.experimental else "协议 0.1"),
+            textvariable=self.link,
         ).pack()
+        if self.game:
+            import webbrowser
+
+            ttk.Button(
+                right,
+                text="打开游戏大屏",
+                command=lambda: webbrowser.open(self.wire.url),
+            ).pack()
         self.large = tk.Frame(root, bg="#0b1422")
         unit = min(root.winfo_screenwidth() // 32, root.winfo_screenheight() // 20)
 
@@ -261,7 +322,8 @@ class Lab:
         banner(0.72, "#a7bbd8", 0.94).configure(
             text="左柄 方向右 / 下 · 右柄 A / B     防御 / 清队列      Esc 返回"
             if self.controls.voice
-            else "左柄 L / 右柄 R 清队列     ✓ 距离可用     Esc 返回"
+            else ("游戏暂不支持清队列" if self.game else "左柄 L / 右柄 R 清队列")
+            + "     ✓ 距离可用     Esc 返回"
         )
         root.bind("<F11>", self.toggle_large)
         root.bind(
@@ -273,6 +335,17 @@ class Lab:
         self.open()
         self.tick()
         root.protocol("WM_DELETE_WINDOW", self.close)
+
+    def toggle_record(self, event=None):
+        if self.recorder.started is not None:
+            self.recorder.stop()
+        elif not self.floor or time.perf_counter() - self.last_frame > 0.4:
+            self.hint.set("请先确认松果画面和地面标定，再按 F8")
+        else:
+            try:
+                self.recorder.start(self.floor)
+            except OSError as error:
+                self.hint.set(f"无法录像 {error}")
 
     def test_pad(self, player):
         pad = self.controls.pads[player]
@@ -299,7 +372,7 @@ class Lab:
         event = dict(type=kind, ts=time.time_ns() // 1000000, **data)
         if kind in ("PTT_STATE", "SPELL_CAST", "CLEAR_QUEUE"):
             self.actions.put(event)
-        logging.info(json.dumps(event, ensure_ascii=False))
+        logger.info(json.dumps(event, ensure_ascii=False))
         self.wire.send(event)
 
     def change_login(self):
@@ -343,6 +416,8 @@ class Lab:
                 self.dual,
                 self.board,
                 self.password,
+                self.recorder,
+                self.clip,
             ),
             daemon=True,
         )
@@ -360,6 +435,8 @@ class Lab:
         self.distance = Distance()
 
     def reset(self):
+        if self.recorder:
+            self.recorder.stop()
         self.rebind()
         self.points = []
         self.floor = None
@@ -367,7 +444,12 @@ class Lab:
         self.hint.set("按顺序点击地面矩形的远左 → 远右 → 近右 → 近左")
 
     def click(self, event):
-        if not self.key or self.floor or time.perf_counter() - self.last_frame > 0.4:
+        if (
+            self.clip
+            or not self.key
+            or self.floor
+            or time.perf_counter() - self.last_frame > 0.4
+        ):
             return
         x, y, w, h = self.bounds
         if not (x <= event.x <= x + w and y <= event.y <= y + h):
@@ -392,6 +474,8 @@ class Lab:
     def draw(self, frame):
         height, width = frame.shape[:2]
         key = Path(".local") / f"floor-{self.source_id}-{width}x{height}.json"
+        if self.clip:
+            key = self.clip / "floor.json"
         if key != self.key:
             self.reset()
             self.key = key
@@ -404,7 +488,11 @@ class Lab:
                     ):
                         field.delete(0, "end")
                         field.insert(0, value)
-                    self.hint.set("已加载标定 · 确认四角仍对应地面参照物")
+                    self.hint.set(
+                        "录像回放 · 原始骨骼及标定 · 手柄实时操作"
+                        if self.clip
+                        else "已加载标定 · 确认四角仍对应地面参照物"
+                    )
                 except (ValueError, TypeError, OSError):
                     self.hint.set("标定文件异常，请重新点选四角")
         scale = min(640 / width, 420 / height)
@@ -536,6 +624,23 @@ class Lab:
 
     def tick(self):
         now = time.perf_counter()
+        badge = "走位回放" if self.clip else ""
+        if self.recorder:
+            started = self.recorder.started
+            if started is not None:
+                if now - started >= LIMIT:
+                    self.recorder.stop()
+                else:
+                    badge = f"● 录像 {int(now - started)} / {LIMIT}s"
+            self.record_button.configure(
+                text=f"{badge} · 停止 F8" if badge else "录制走位 60 秒 · F8"
+            )
+        if self.game:
+            self.link.set(
+                "大屏已连接 · 肩键暂不生效"
+                if self.wire.client
+                else "请在游戏大屏按 Enter 开局"
+            )
         if not self.info.empty():
             self.error = self.info.get()
             if self.board and "Authentication failed" in self.error:
@@ -543,7 +648,10 @@ class Lab:
             self.emit("DEVICE_STATUS", device_id="camera", state="error")
             self.hint.set(self.error)
         if not self.frames.empty():
-            stamp, frame, people, ms = self.frames.get()
+            stamp, frame, people, ms, cycle = self.frames.get()
+            if cycle != self.cycle:
+                self.cycle = cycle
+                self.rebind()
             if not self.last_frame:
                 self.emit("DEVICE_STATUS", device_id="camera", state="connected")
             self.last_frame = stamp
@@ -551,6 +659,15 @@ class Lab:
                 gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 self.sharpness = cv2.Laplacian(gray, cv2.CV_32F).var()
             self.draw(frame)
+            if badge:
+                self.canvas.create_text(
+                    10,
+                    10,
+                    anchor="nw",
+                    text=badge,
+                    fill="#ff5555",
+                    font=("Arial", 16, "bold"),
+                )
             self.count += 1
             if now - self.start >= 1:
                 self.fps = self.count / (now - self.start)
@@ -629,7 +746,7 @@ class Lab:
                 )
                 message = "施法请求 · " + result
             elif event["type"] == "CLEAR_QUEUE":
-                message = "清队列请求"
+                message = "本版游戏不支持清队列" if self.game else "清队列请求"
             elif not self.controls.voice or self.controls.voice.status != "就绪":
                 message = "麦克风未就绪"
             else:
@@ -642,7 +759,7 @@ class Lab:
                 for pad in self.controls.pads.values()
             ]
             self.hardware.configure(
-                text=f"左柄 {states[0]}     右柄 {states[1]}     "
+                text=f"{badge}   左柄 {states[0]}     右柄 {states[1]}     "
                 + (
                     f"麦克风 {self.controls.voice.status}"
                     if self.controls.voice
@@ -654,7 +771,7 @@ class Lab:
                 line = self.logs.get_nowait()
             except queue.Empty:
                 break
-            logging.info(line)
+            logger.info(line)
             self.log.config(state="normal")
             self.log.insert("end", line + "\n")
             self.log.delete("1.0", "end-100lines")
@@ -664,9 +781,11 @@ class Lab:
 
     def close(self):
         self.stop.set()
+        if self.recorder:
+            self.recorder.stop()
         self.worker.join(timeout=2)
-        self.controls.close()
         self.wire.close()
+        self.controls.close()
         self.root.destroy()
 
 
@@ -674,12 +793,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--mic", type=int)
-    parser.add_argument("--video")
-    parser.add_argument("--pinea", type=str)
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--video")
+    sources.add_argument("--pinea", type=str)
+    sources.add_argument("--replay", nargs="?", const="latest")
+    parser.add_argument("--game", action="store_true")
     parser.add_argument("--dual", action="store_true")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--experimental", action="store_true")
     args = parser.parse_args()
+    if args.replay:
+        try:
+            args.replay = latest() if args.replay == "latest" else Path(args.replay)
+            Floor.load(args.replay / "floor.json")
+        except (ValueError, TypeError, OSError) as error:
+            parser.error(str(error))
+        args.dual = True
+    if args.game and not args.dual:
+        parser.error("游戏联调需使用 --dual 双人模式")
     Path(".local").mkdir(exist_ok=True)
     logging.basicConfig(
         filename=".local/lab.log",
@@ -698,5 +829,11 @@ if __name__ == "__main__":
         )
         if args.password is None:
             raise SystemExit
-    Lab(root, args)
+    logger.info("启动 game=%s replay=%s", args.game, args.replay)
+    try:
+        Lab(root, args)
+    except OSError as error:
+        if getattr(error, "winerror", None) == 10048:
+            parser.error(f"端口 {args.port} 已占用，请先关闭旧感知面板")
+        raise
     root.mainloop()

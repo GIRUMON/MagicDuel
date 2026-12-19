@@ -270,6 +270,33 @@ class Controls:
         elif not self.pads[player].submit("试震", pattern):
             self.log(player + " 离线或队列满")
 
+    def stop_feedback(self):
+        self.leds.clear()
+        for pad in self.pads.values():
+            pad.submit("停止")
+
+    def game_event(self, event):
+        player = event.get("player")
+        if player not in self.pads:
+            return
+        if event["type"] == "PLAYER_STATE":
+            count = event["hp_leds"]
+            if type(count) is int and 0 <= count <= 4:
+                mask = (1 << count) - 1
+                if self.leds.get(player) != mask:
+                    self.leds[player] = mask
+                    self.pads[player].submit("灯光", mask)
+        elif event["type"] == "FEEDBACK":
+            effect = {
+                "SPELL_RESOLVED": "施法成功",
+                "DAMAGE_APPLIED": "受到攻击",
+                "REFLECT_TRIGGERED": "护盾生效",
+                "SPELL_INTERRUPTED": "被缴械",
+                "RETREAT_WARNING": "被缴械",
+            }.get(event["event"])
+            if effect:
+                self.rumble(player, effect)
+
     def receive(self, kind, payload):
         if kind == "battle_state":
             for player, pad in self.pads.items():
