@@ -349,3 +349,9 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 
 - `duel.cmd` and `perception.duel.GameWire` now use the checked-in `game/` build from the integration branch. The old `.local/teammate` worktree is no longer selected, so the launcher loads the V1.4 arena and camera preview code together.
 - The candidate bridge on port 8765 was stopped before real `duel.cmd` use. Only one of `npm run bridge` or `duel.cmd` should run at a time.
+
+## 2026-12-19 - Projection light theme
+
+- Reworked the setup page, full-screen arena, and VFX showcase with a light projection theme. Panels use white surfaces, dark text, blue and red accents, stronger borders, and reduced background opacity for readable projected HUD elements.
+- Preserved the red and blue faction distinction, warning colors, distance states, HP/MP bars, queue cards, and camera preview layer.
+- Passed type checking, production build, browser smoke, and arena viewport checks at 1920x1080 and 1366x768. Visual review used the generated 1920x1080 arena screenshot. Real projector brightness and color calibration remain untested.

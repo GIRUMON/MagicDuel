@@ -70,3 +70,38 @@
   .spell-dock{width:calc(50% - 20px);bottom:10px}.spell-buttons{height:70px}.spell-button kbd{display:none}.spell-button small{display:none}
   .dock-title small{display:none}.event-feed{display:none}.green-warning{bottom:115px}
 }
+
+/* Projection light theme for the full-screen arena */
+.arena-page{background:#edf3f9;color:#18283f}
+.arena-page::before{opacity:.22;filter:saturate(.7) brightness(1.25)}
+.arena-page::after{background:linear-gradient(180deg,#ffffffcc 0,#ffffff52 22%,transparent 44%,transparent 62%,#ffffffc9 100%)}
+.hud-player{border-color:#d56a7e;background:#fffffff2;box-shadow:0 8px 28px #29476d26}
+.hud-player.blue{border-color:#7888d2;background:#fffffff2}
+.hud-player header small,.match-clock small,.hud-resource label{color:#50647d}
+.match-clock{text-shadow:0 2px 8px #ffffff}
+.storm-badge{background:#d9f3e8;color:#176346;border:1px solid #8ec9b0}
+.storm-badge.stage-2{background:#fff0c8;color:#805500;border-color:#e4bf5f}
+.storm-badge.stage-3{background:#ffe0e9;color:#a21e45;border-color:#df7f9a}
+.top-actions button{background:#fff;color:#243753;border-color:#aebed2}
+.distance-bar{background:#ffffffdf;border-color:#aebed2;box-shadow:0 4px 15px #29476d1f}
+.zone-button{color:#243753}.zone-button.active{background:#dce7ff;border-color:#5674ce;color:#243f91}
+.battle-stage{background:#e8eff7;border-color:#aebed2}
+.stage-vignette{box-shadow:inset 0 0 100px #52709222}
+.camera-feed{opacity:.18}
+.arena-overlay{border-color:#b6c5d8;background:#ffffffd9;box-shadow:0 4px 16px #29476d18}
+.arena-overlay .cast-box>span,.queue-box>span,.cast-box small{color:#50647d}
+.queue-list>div{border-bottom-color:#cad5e322}.queue-list>div:first-child{color:#18283f}
+.status-chips span,.status-chips small{background:#e8eef7;color:#304966}
+.leds{color:#50647d}.leds i{background:#bdc9d8}.leds i.on{background:#21a86a;box-shadow:0 0 6px #21a86a88}
+.spell-dock{border-color:#b6c5d8;background:#fffffff0;box-shadow:0 6px 20px #29476d1c}
+.spell-dock.red{border-top-color:#c62f4d}.spell-dock.blue{border-top-color:#3c4fb0}
+.dock-title small,.spell-button small{color:#50647d}
+.spell-button{background:#f6f9fd;color:#18283f;border-color:#c2cfdf}
+.spell-button em{background:#e6edf6e8;color:#304966}
+.spell-button.invalid-distance{opacity:.5}
+.event-feed{color:#203751}.event-feed div{background:#ffffffdf;border:1px solid #c0cedf;box-shadow:0 2px 6px #29476d18}
+.warning{background:#c62f4d55;color:#7f102a;text-shadow:0 2px 12px #fff}
+.green-warning{background:#e0f8e9;color:#11683f;border-color:#20a66a;box-shadow:0 0 22px #20a66a55}
+.pause-overlay{background:#ffffffdd;color:#18283f}.pause-overlay span{color:#50647d}
+.toast{background:#243f79;color:#fff;box-shadow:0 5px 18px #29476d44}
+.result-modal{background:#ffffffd9}.result-card{background:#fff;border-color:#aebed2;box-shadow:0 20px 60px #29476d33}.result-card p,.result-stats span{color:#50647d}.result-stats>div{background:#eef3f9}

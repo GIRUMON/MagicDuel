@@ -2,3 +2,24 @@
 
 /* V1.2 presentation additions: HUD remains HTML above transparent FX. */
 .demo-lab{border-color:#61568d}.demo-lab p{color:var(--muted);font-size:13px}.demo-buttons{display:flex;gap:8px;flex-wrap:wrap}.demo-buttons button{font-size:13px;border-color:#584d83}.demo-buttons button:hover{background:#352d58}.battle-stage canvas{z-index:4;pointer-events:none}.stage-vignette{z-index:2}.video-slot,.versus{z-index:3}.warning{z-index:5}.event-feed{z-index:4}.pause-overlay{z-index:7}.green-warning{z-index:5;animation:none;box-shadow:0 0 18px #28ff6a55}.storm-badge.stage-3{animation:none}.low-hp .hp i{animation:none;filter:brightness(1.25)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Projection light theme */
+:root{color:#18283f;background:#f4f7fb;--panel:#ffffff;--line:#b9c7d9;--muted:#50647d;--red:#c62f4d;--blue:#3c4fb0}
+body{background:#f4f7fb;color:#18283f}
+button{color:#18283f;background:#ffffff;border-color:#aebed2;box-shadow:0 1px 2px #18304d18}
+button:hover{filter:none;background:#eef4ff}
+button:disabled{color:#687a91;background:#edf1f6}
+.primary{color:#fff;background:linear-gradient(135deg,#315fd2,#6c4ec5);box-shadow:0 4px 12px #315fd244}
+kbd{background:#e9eef7;border-color:#aabbd0;color:#18283f}
+.eyebrow{color:#4969a8}
+.setup-page{background:radial-gradient(ellipse at 50% 0,#dce9ff 0,#f4f7fb 62%)}
+.setup-hero h1 span{background:linear-gradient(90deg,#16639b,#5947b7);-webkit-background-clip:text}
+.setup-hero p,.mode-card span,.tutorial-grid p,.faction p,.start-bar>span,footer{color:#50647d}
+.setup-section{background:#ffffffed;border-color:#c2cfdf;box-shadow:0 8px 28px #29476d14}
+.section-title>span{color:#59739c}
+.mode-card.selected{border-color:#4b70cf;background:#e9f0ff;box-shadow:0 0 0 1px #4b70cf}
+.tutorial-grid article{background:#f1f5fb}
+.tutorial-grid b{color:#334f83}
+.faction.harry{background:#fff0f3;border-color:#e39aaa}
+.faction.voldemort{background:#eaf8f2;border-color:#81c6a7}
+.faction small{color:#536b84}
