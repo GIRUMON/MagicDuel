@@ -1,5 +1,6 @@
 """Local integration adapter for the unmodified dev/game build."""
 
+import base64
 import json
 import subprocess
 import threading
@@ -59,6 +60,7 @@ class GameWire:
         self.lock = threading.Lock()
         self.observers = set()
         self.process = self.client = None
+        self.camera_frame_seq = 0
         site = game / "dist-web"
         if (
             not (site / "index.html").is_file()
@@ -187,6 +189,26 @@ class GameWire:
                 self.process.stdin.write(json.dumps(event, allow_nan=False) + "\n")
             except OSError:
                 self.log("游戏进程断开")
+
+    def send_camera_frame(self, jpeg):
+        """Forward a presentation-only local JPEG preview to the game screen."""
+        if not jpeg:
+            return
+        with self.lock:
+            client = self.client
+            if not client:
+                return
+            self.camera_frame_seq += 1
+            event = {
+                "type": "CAMERA_FRAME",
+                "seq": self.camera_frame_seq,
+                "mime": "image/jpeg",
+                "data": base64.b64encode(jpeg).decode("ascii"),
+            }
+            try:
+                client.send(json.dumps(event, separators=(",", ":")))
+            except (OSError, ConnectionClosed):
+                self.log("camera preview stream disconnected")
 
     def close(self):
         self.server.shutdown()

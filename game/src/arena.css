@@ -31,7 +31,7 @@
 .battle-stage canvas{z-index:4}
 .stage-vignette{box-shadow:inset 0 0 140px #0007;z-index:2}
 .versus{display:none}
-/* No synthetic people or empty video frames. A real stream can cover the venue later. */
+.camera-feed{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;opacity:.32;filter:saturate(.75) contrast(1.08);transform:scaleX(-1);pointer-events:none}
 .video-slot{inset:0;width:100%;height:100%;border:0;border-radius:0;color:transparent;pointer-events:none;background:transparent}
 .video-slot>span{display:none}
 .video-slot video{transform:none;opacity:.85}

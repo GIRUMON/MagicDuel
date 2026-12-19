@@ -151,6 +151,7 @@ class Lab:
         self.stop = threading.Event()
         self.distance = Distance()
         self.last_frame = self.sent = self.count = self.fps = 0
+        self.last_preview = 0.0
         self.start = time.perf_counter()
         self.video = args.video
         self.board = args.pinea
@@ -660,6 +661,17 @@ class Lab:
                 gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 self.sharpness = cv2.Laplacian(gray, cv2.CV_32F).var()
             self.draw(frame)
+            if self.game and now >= self.last_preview:
+                preview = frame
+                height, width = preview.shape[:2]
+                if width > 480:
+                    preview = cv2.resize(preview, (480, max(1, round(height * 480 / width))))
+                ok, encoded = cv2.imencode(
+                    ".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 55]
+                )
+                if ok and hasattr(self.wire, "send_camera_frame"):
+                    self.wire.send_camera_frame(encoded.tobytes())
+                self.last_preview = now + 0.12
             if badge:
                 self.canvas.create_text(
                     10,

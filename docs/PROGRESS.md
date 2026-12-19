@@ -338,3 +338,9 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Passed `npm run build`.
 - Passed `npm run test:browser`, `npm run test:arena`, `npm run test:v13`, and `npm run test:av` using Microsoft Edge headless at `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. The arena check passed at 1920x1080 and 1366x768. Canvas演出载入27个片段，无资源或浏览器错误。AV benchmark reached about 165 FPS with P95 frame time about 6.1 ms.
 - Browser test scripts now use `fileURLToPath` so they work from this Chinese Windows workspace path. The default Chrome path is unavailable here, so Edge was supplied through `CHROME_PATH`.
+
+## 2026-12-19 - Local camera preview integration
+
+- Added a presentation-only `CAMERA_FRAME` path from the perception lab to the connected game screen. The lab downsizes frames to 480px wide, JPEG encodes them, and sends at most about 8 FPS. The game displays the latest frame as a low-opacity mirrored stage background.
+- Distance, wand, PTT, spell, HP, and win/loss messages continue through their existing paths. Camera frames never enter the authority engine and are not part of `shared/PROTOCOL.md`.
+- Validation passed with `.venv` Python syntax checks, 17 perception tests, 60 game tests, production build, and browser smoke using Edge headless. Real Pinea CAM to browser preview remains untested until `duel.cmd` is run with the board connected.

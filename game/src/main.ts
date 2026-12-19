@@ -97,7 +97,7 @@ function showArena(): void {
     </header>
     <div class="distance-bar"><b>全局距离</b>${(['CLOSE', 'MID', 'FAR'] as const).map((zone, index) => `<button data-zone="${zone}" class="zone-button">${index + 1} · ${{ CLOSE: '近', MID: '中', FAR: '远' }[zone]}</button>`).join('')}<span id="distance-note">${mode === 'hardware' ? '等待有效双人距离' : '键盘模拟距离'}</span></div>
     <main class="arena-layout">
-      <section class="battle-stage"><canvas id="effects"></canvas><div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div><div class="stage-vignette"></div><div class="video-slot red"><span>P1 镜像视频</span><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><span>P2 镜像视频</span><video id="blue-video" autoplay playsinline muted></video></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div>
+      <section class="battle-stage"><img id="camera-feed" class="camera-feed hidden" alt="???????"><canvas id="effects"></canvas><div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div><div class="stage-vignette"></div><div class="video-slot red"><span>P1 镜像视频</span><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><span>P2 镜像视频</span><video id="blue-video" autoplay playsinline muted></video></div><div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div><div id="event-feed" class="event-feed"></div><div id="pause-overlay" class="pause-overlay hidden"><strong>已暂停</strong><span>空格继续 · 战斗时钟与计时器冻结</span></div>
         ${(['red', 'blue'] as const).map((id) => `<section class="arena-overlay ${id}"><div class="cast-box"><span>当前施法</span><b id="cast-${id}">—</b><div class="cast-progress"><i id="castbar-${id}"></i></div><small id="castdetail-${id}">队列为空</small></div><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div><div id="leds-${id}" class="leds" title="四颗绿色 LED 表示 HP 档位">HP LED <i></i><i></i><i></i><i></i></div></section>`).join('')}
         ${(['red', 'blue'] as const).map((id) => `<section class="spell-dock ${id}"><div class="dock-title"><b>${NAMES[id]}魔咒</b><small>${id === 'red' ? 'Q W E R' : mode === 'bot' ? 'Bot 自动决策' : 'U I O P'} · MP / CD</small></div><div class="spell-buttons">${SPELLS[id].map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}"><kbd>${id === 'red' ? KEY_LABELS[index] : ['U', 'I', 'O', 'P'][index]}</kbd><span class="glyph">${spell.presentation!.glyph}</span><b>${spell.name}</b><small>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</small><em class="cooldown"></em></button>`; }).join('')}</div></section>`).join('')}
       </section>
@@ -210,6 +210,13 @@ function connectSocket(): void {
     if (data.type === 'SNAPSHOT') { snapshot = data.snapshot; }
     if (data.type === 'PTT_STATE') audio.setPtt(data.player === 'P1' ? 'red' : 'blue', data.active);
     if (data.type === 'WAND_POS') renderer?.setWand(data.player === 'P1' ? 'red' : 'blue', data.x, data.y);
+    if (data.type === 'CAMERA_FRAME' && typeof data.data === 'string') {
+      const feed = document.querySelector<HTMLImageElement>('#camera-feed');
+      if (feed) {
+        feed.src = `data:${data.mime ?? 'image/jpeg'};base64,${data.data}`;
+        feed.classList.remove('hidden');
+      }
+    }
     // Optional additive fields only; existing WAND_POS payloads remain valid. No perception changes.
     const tracked = data.player === 'P1' ? 'red' : 'blue';
     if (data.body_x !== undefined || data.body_y !== undefined) renderer?.setBody(tracked, data.body_x ?? null, data.body_y ?? null);
