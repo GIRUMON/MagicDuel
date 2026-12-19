@@ -245,3 +245,9 @@ Python unittest 2/2、TypeScript 编译、Node 测试 55/55、素材检查 33/33
 - 用户在 PowerShell 执行 `npm ci` 时因 `game/node_modules/@esbuild/win32-x64/esbuild.exe` 被占用报 `EPERM unlink`。定位到残留的游戏预览 Node 进程 PID 312、21944 及 esbuild 服务 PID 24760；停止这三个游戏相关进程后重新执行 `npm --prefix game ci` 成功，安装 32 个依赖且无漏洞。
 - 启动 `npm --prefix game run dev -- --host 127.0.0.1 --port 5173` 成功。Edge 无头实测首页进入决斗、P1/P2 键盘输入、F2 重开，`arena-page` 正常出现、时钟重置为 `00:00`、0 个页面错误。当前服务保持运行，地址为 `http://127.0.0.1:5173/`。
 - 本次仍属于键盘模拟试玩；真机 ASR、Joy-Con、摄像头、松果 CAM、投影和现场音响尚未验收。
+
+## 2026-12-19 · WB · 校正现场大屏启动入口
+
+- 用户指出独立 `npm run dev` 页面不是队友分支的现场大屏。审计确认：独立入口服务当前工作树 `game/`；现场入口 `duel.cmd` 固定使用 `.local/teammate` 的 `dev/game@82e8d59` 工作树，并由 `perception/duel.py` 注入 `pads.css` / `pads.js` 现场手柄大字层，再通过 `game_bridge.mjs` 连接队友引擎。
+- 停止独立 Vite 服务，改用 `duel.cmd` 启动。日志确认加载 `/pads.css`、`/pads.js`、队友 `dist-web` 的资源和音频；`http://127.0.0.1:5173/?mode=hardware&ws=ws://127.0.0.1:8765` 返回现场注入页面，当前进程保持运行。
+- 当前未修改游戏规则、协议或感知代码；之后现场试玩应使用 `duel.cmd`，不要把根目录 `game/npm run dev` 当作硬件大屏入口。
