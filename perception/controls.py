@@ -235,7 +235,8 @@ class Controls:
     def summary(self):
         return (
             "  ".join(
-                f"{p}/{pad.side} {self.keys.factions[p]} · {pad.state['status']}"
+                f"{p}/{pad.side} {self.keys.factions[p]} · "
+                + (f"在线 {pad.state.get('keys') or '待机'}" if pad.state.get('online') else pad.state['status'])
                 for p, pad in self.pads.items()
             )
             + "  麦克风 "

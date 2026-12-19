@@ -208,11 +208,15 @@ class Lab:
         ttk.Label(right, textvariable=self.skills, font=("Microsoft YaHei", 12)).pack(
             pady=6
         )
-        ttk.Button(
-            right,
-            text="测试反馈 · 当前手柄短震",
-            command=lambda: self.controls.rumble(self.player.get()),
-        ).pack()
+        pad_bar = ttk.Frame(right)
+        pad_bar.pack()
+        self.pad_buttons = {}
+        for player in self.controls.pads:
+            button = ttk.Button(pad_bar, command=lambda p=player: self.test_pad(p))
+            button.pack(side="left", padx=3)
+            self.pad_buttons[player] = button
+        self.last_action = tk.StringVar(value="左柄 右键 / 下键    右柄 A / B")
+        ttk.Label(right, textvariable=self.last_action, font=("Microsoft YaHei", 12, "bold")).pack()
         ttk.Label(
             right,
             text=f"ws://127.0.0.1:{args.port}   "
@@ -249,6 +253,15 @@ class Lab:
         self.open()
         self.tick()
         root.protocol("WM_DELETE_WINDOW", self.close)
+
+    def test_pad(self, player):
+        pad = self.controls.pads[player]
+        if pad.submit("试震", (75, 200, 2, 120)):
+            message = f"{player} 双短震已排队"
+        else:
+            message = f"{player} 离线或队列满"
+        self.last_action.set(message)
+        self.logs.put(message)
 
     def toggle_large(self, event=None):
         showing = bool(self.large.winfo_manager())
@@ -520,6 +533,14 @@ class Lab:
             self.measure(now, None)
             self.status.set("无新帧 · 请检查摄像头")
         self.device.set(self.controls.summary())
+        for player, pad in self.controls.pads.items():
+            state = pad.state
+            online = bool(state.get("online"))
+            label = "P1 左柄" if player == "P1" else "P2 右柄"
+            status = "试震" if online else "离线"
+            self.pad_buttons[player].configure(
+                text=f"{label} · {status}", state="normal" if online else "disabled"
+            )
         while not self.actions.empty():
             event = self.actions.get()
             player = event["player"]
@@ -540,6 +561,7 @@ class Lab:
             else:
                 message = "正在听…" if event["active"] else "已松开"
             self.action.configure(text=f"{player}   {message}")
+            self.last_action.set(f"{player}   {message}")
         if self.large.winfo_manager():
             states = [
                 "在线" if pad.state.get("online") else "离线"
