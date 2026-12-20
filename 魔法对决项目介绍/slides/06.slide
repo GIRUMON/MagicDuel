@@ -1,0 +1,16 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>05 / 纯引擎与实时结算</Text><Text style={{ fontSize: 15, color: '#718096' }}>DETERMINISTIC · TESTABLE · REPLAYABLE</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>玩法规则由独立引擎执行，输入方式只负责提交候选</Text>
+  <Box style={{ flexDirection: 'row', gap: 48, marginTop: 48 }}>
+    <Box style={{ width: 470, gap: 19 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold' }}>纯逻辑边界</Text>
+      <Text style={{ fontSize: 18, lineHeight: 1.55 }}>• 统一入口：键盘、Bot、外部事件走同一 submit<br />• 固定逻辑刻度：与渲染帧率解耦<br />• 连续时间轴：双方可同时输入<br />• FIFO 队列：仅追加、顺序执行<br />• 同刻分阶段结算：对称处理竞态<br />• 可注入 RNG 与测试时钟：复现结果、稳定回归</Text>
+    </Box>
+    <Box style={{ width: 475, padding: 25, gap: 15, background: '#F1F5FB', borderRadius: 16 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold' }}>队列到结算</Text>
+      <Text style={{ fontSize: 18, color: '#33445D', lineHeight: 1.6 }}>输入候选<br />↓<br />归属 / 局号 / 幂等校验<br />↓<br />进入 FIFO 队列<br />↓<br />起手检查距离、资源与冷却<br />↓<br />权威事件 → HP / MP / 结果</Text>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 32, paddingTop: 20, borderTop: '1px solid #D8E0EB' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#175EEC' }}>技术取舍：保持规则可离线运行，硬件和视觉事件不直接写入 HP、胜负或结算状态。</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>依据：game/README.md、docs/PROGRESS.md；参数与规则仍需试玩校准</Text>
+</Slide>

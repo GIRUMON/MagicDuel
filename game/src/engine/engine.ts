@@ -1,4 +1,5 @@
 import { SeededRandom } from './rng.js';
+import { normalizeShortMotion, rewardSpell, scoreMotionWindow, type MotionSample, type MotionScore } from './motion.js';
 import type { SpellRegistry } from './registry.js';
 import { validateConfig } from './registry.js';
 import { DEV_LOADOUT, DEFAULT_CONFIG } from './spells.js';
@@ -14,6 +15,11 @@ interface QueueEntry {
   spellId: string;
   state: QueueEntrySnapshot['state'];
   order: number;
+  motion?: MotionScore;
+  pressedAtMs: number;
+  wavePending?: boolean;
+  waveId?: string;
+  waveLost?: boolean;
 }
 
 interface CurrentCast {
@@ -74,6 +80,13 @@ interface PendingCommand {
   receivedAtMs: number;
 }
 
+interface WaveContest {
+  id: string;
+  startedAtMs: number;
+  endsAtMs: number;
+  entries: Record<PlayerId, QueueEntry>;
+}
+
 interface DamageSource {
   sourcePlayer: PlayerId;
   targetPlayer: PlayerId;
@@ -119,8 +132,11 @@ export class MatchEngine {
   private winner: PlayerId | 'draw' | null = null;
   private players: { red: PlayerState; blue: PlayerState };
   private pending: PendingCommand[] = [];
+  private waveCandidates: PendingCommand[] = [];
+  private waveContests = new Map<string, WaveContest>();
   private readonly commandResults = new Map<string, CastAck>();
   private readonly lastSourceSeq = new Map<string, number>();
+  private readonly motionSamples: Record<PlayerId, MotionSample[]> = { red: [], blue: [] };
   private eventCounter = 0;
   private entryCounter = 0;
   private statusCounter = 0;
@@ -176,10 +192,24 @@ export class MatchEngine {
     };
   }
 
+  addMotionSample(sample: unknown): boolean {
+    if (!sample || typeof sample !== 'object') return false;
+    const input = sample as Record<string, unknown>;
+    const playerId = input.playerId === 'red' || input.playerId === 'blue' ? input.playerId : null;
+    if (!playerId || input.matchId !== this.matchId) return false;
+    const parsed: MotionSample = { matchId: this.matchId, playerId, seq: Number(input.seq), startMs: Number(input.startMs), endMs: Number(input.endMs), steadiness: Number(input.steadiness), poseValid: input.poseValid === true, receivedAtMs: this.timeMs };
+    if (!Number.isInteger(parsed.seq) || !Number.isFinite(parsed.startMs) || !Number.isFinite(parsed.endMs) || parsed.endMs <= parsed.startMs || parsed.endMs > this.timeMs + this.config.tickMs || !Number.isFinite(parsed.steadiness) || parsed.steadiness < 0 || parsed.steadiness > 1) return false;
+    const samples = this.motionSamples[playerId];
+    if (samples.some((item) => item.seq === parsed.seq)) return false;
+    samples.push(parsed); samples.sort((a, b) => a.seq - b.seq);
+    while (samples.length > 400) samples.shift();
+    return true;
+  }
+
   /** Distance is a game input, never inferred from rendering or coordinates. */
   setDistance(sample: Omit<DistanceSample, 'receivedAtMs'>): void {
     if (this.phase === 'SETUP' || this.phase === 'FINISHED' || this.phase === 'ABORTED') return;
-    if (!Number.isFinite(sample.ratio) || sample.ratio < 0 || sample.ratio > 1 || !['CLOSE', 'MID', 'FAR'].includes(sample.zone)) {
+    if (!Number.isFinite(sample.ratio) || sample.ratio < 0 || sample.ratio > 1 || !['CLOSE', 'FAR'].includes(sample.zone)) {
       this.distance = null;
       this.distanceKnown = false;
       this.emit('DISTANCE_UNKNOWN');
@@ -224,6 +254,8 @@ export class MatchEngine {
   abort(reason = 'administrator'): void {
     if (this.phase === 'FINISHED' || this.phase === 'ABORTED') return;
     this.pending = [];
+    this.waveCandidates = [];
+    this.waveContests.clear();
     this.phase = 'ABORTED';
     this.emit('MATCH_ABORTED', undefined, { reason });
   }
@@ -252,14 +284,23 @@ export class MatchEngine {
     if (command.transcript !== undefined && command.transcript.trim() !== spell.incantation && !(spell.aliases ?? []).includes(command.transcript.trim())) {
       return reject('INVALID_MESSAGE');
     }
+    if (player.currentCast || player.queueIndex < player.queue.length || this.pending.some((item) => item.command.playerId === player.id)) {
+      return reject('CAST_CONFLICT');
+    }
+    if ((player.cooldowns.get(spell.id) ?? 0) > this.timeMs + EPSILON) return reject('COOLDOWN_ACTIVE');
 
+    const inputAtMs = Number.isFinite(command.inputAtMs) ? Math.max(this.timeMs, Math.min(this.timeMs + this.config.tickMs, command.inputAtMs!)) : this.timeMs;
     const entry: QueueEntry = {
       id: `${this.matchId}-q-${++this.entryCounter}`,
       spellId: spell.id,
       state: 'QUEUED',
       order: ++this.commandOrder,
+      pressedAtMs: inputAtMs,
+      wavePending: this.config.wave?.enabled ?? false,
     };
     this.lastSourceSeq.set(command.sourceId, command.sourceSeq);
+    const motion = normalizeShortMotion(command.motion);
+    if (motion && motion.reliable !== false) entry.motion = { quality: motion.quality, coverage: motion.coverage ?? 1, perfect: motion.quality >= 0.85 && (motion.coverage ?? 0) >= 0.9, reliable: true };
     this.pending.push({ command, entry, receivedAtMs: this.timeMs });
     const ack: CastAck = { commandId: command.commandId, accepted: true, queueEntryId: entry.id, gameTimeMs: this.timeMs };
     this.commandResults.set(command.commandId, ack);
@@ -290,6 +331,7 @@ export class MatchEngine {
     this.checkDistanceFreshness();
     if (this.phase !== 'RUNNING') return;
     this.collectPendingCommands();
+    this.advanceWaves();
 
     const completions: { player: PlayerState; cast: CurrentCast }[] = [];
     for (const id of ['red', 'blue'] as const) {
@@ -300,6 +342,11 @@ export class MatchEngine {
     completions.sort((a, b) => a.cast.entry.order - b.cast.entry.order || a.cast.startedAtMs - b.cast.startedAtMs);
 
     for (const { player, cast } of completions) {
+      if (cast.spell.id === 'avada') {
+        const score = scoreMotionWindow(this.motionSamples[player.id], cast.startedAtMs, cast.completesAtMs);
+        if (score.perfect) cast.spell = this.deriveSpellForCast(cast.spell, score);
+        cast.entry.motion = score;
+      }
       player.currentCast = null;
       player.state = 'IDLE';
       player.queueIndex++;
@@ -312,6 +359,12 @@ export class MatchEngine {
     const resolutions = completions.map(({ player, cast }) => ({
       player, cast, order: cast.entry.order,
     }));
+    for (const resolution of resolutions) {
+      const score = resolution.cast.spell.id === 'avada'
+        ? scoreMotionWindow(this.motionSamples[resolution.player.id], resolution.cast.startedAtMs, resolution.cast.completesAtMs)
+        : (resolution.cast.entry.motion ?? { quality: 0, coverage: 0, perfect: false, reliable: false });
+      if (score.perfect) this.emit('PERFECT_RELEASE', resolution.player.id, { spellId: resolution.cast.spell.id, queueEntryId: resolution.cast.entry.id, quality: score.quality, coverage: score.coverage, qualityTier: 'PERFECT' });
+    }
     this.resolveSimultaneous(resolutions);
     this.expireStatuses();
     for (const resolution of resolutions) {
@@ -402,7 +455,7 @@ export class MatchEngine {
       const player = this.players[id];
       const baseRate = player.state === 'CASTING'
         ? this.config.recovery.casting
-        : player.state === 'WAIT_COOLDOWN' || player.state === 'WAIT_MANA'
+        : player.state === 'WAIT_COOLDOWN' || player.state === 'WAIT_MANA' || player.state === 'WAIT_WAVE'
           ? this.config.recovery.waiting
           : this.config.recovery.idle;
       const passiveMultiplier = player.passives.reduce((value, passive) => value * (passive.modifiers.manaRegenMultiplier ?? 1), 1);
@@ -457,7 +510,7 @@ export class MatchEngine {
     if (this.pending.length === 0) return;
     const due = this.pending.filter((item) => item.receivedAtMs <= this.timeMs);
     this.pending = this.pending.filter((item) => item.receivedAtMs > this.timeMs);
-    due.sort((a, b) => a.command.sourceSeq - b.command.sourceSeq || a.command.commandId.localeCompare(b.command.commandId));
+    due.sort((a, b) => a.entry.pressedAtMs - b.entry.pressedAtMs || a.command.sourceSeq - b.command.sourceSeq || a.command.commandId.localeCompare(b.command.commandId));
     for (const { command, entry } of due) {
       const player = this.players[command.playerId];
       player.queue.push(entry);
@@ -465,7 +518,70 @@ export class MatchEngine {
         commandId: command.commandId, queueEntryId: entry.id, spellId: entry.spellId,
         sourceId: command.sourceId, sourceSeq: command.sourceSeq,
       });
+      if (this.config.wave?.enabled) this.registerWaveInput({ command, entry, receivedAtMs: this.timeMs });
     }
+  }
+
+  private registerWaveInput(input: PendingCommand): void {
+    const rules = this.config.wave!;
+    this.waveCandidates = this.waveCandidates.filter((candidate) => candidate.entry.wavePending && !candidate.entry.waveId && this.timeMs <= candidate.entry.pressedAtMs + rules.pressWindowMs);
+    const opponent = input.command.playerId === 'red' ? 'blue' : 'red';
+    const matchIndex = this.waveCandidates.findIndex((candidate) => candidate.command.playerId === opponent && Math.abs(candidate.entry.pressedAtMs - input.entry.pressedAtMs) <= rules.pressWindowMs);
+    if (matchIndex < 0) {
+      this.waveCandidates.push(input);
+      return;
+    }
+    const [other] = this.waveCandidates.splice(matchIndex, 1);
+    if (!other) return;
+    const first = other.entry.pressedAtMs <= input.entry.pressedAtMs ? other : input;
+    const startedAtMs = first.entry.pressedAtMs;
+    const id = `${this.matchId}-wave-${++this.resolutionCounter}`;
+    const entries = { [other.command.playerId]: other.entry, [input.command.playerId]: input.entry } as Record<PlayerId, QueueEntry>;
+    for (const entry of Object.values(entries)) { entry.wavePending = false; entry.waveId = id; entry.state = 'WAIT_WAVE'; }
+    const contest: WaveContest = { id, startedAtMs, endsAtMs: startedAtMs + rules.durationMs, entries };
+    this.waveContests.set(id, contest);
+    this.emit('WAVE_STARTED', undefined, {
+      waveId: id, startedAtMs, endsAtMs: contest.endsAtMs, durationMs: rules.durationMs,
+      redSpellId: entries.red.spellId, blueSpellId: entries.blue.spellId,
+      redPressedAtMs: entries.red.pressedAtMs, bluePressedAtMs: entries.blue.pressedAtMs,
+    });
+  }
+
+  private advanceWaves(): void {
+    if (!this.config.wave?.enabled) return;
+    const rules = this.config.wave;
+    this.waveCandidates = this.waveCandidates.filter((candidate) => {
+      if (this.timeMs < candidate.entry.pressedAtMs + rules.pressWindowMs) return true;
+      candidate.entry.wavePending = false;
+      if (candidate.entry.state === 'WAIT_WAVE') candidate.entry.state = 'QUEUED';
+      return false;
+    });
+    for (const contest of [...this.waveContests.values()]) {
+      if (this.timeMs < contest.endsAtMs) continue;
+      const red = scoreMotionWindow(this.motionSamples.red, contest.startedAtMs, contest.endsAtMs);
+      const blue = scoreMotionWindow(this.motionSamples.blue, contest.startedAtMs, contest.endsAtMs);
+      const scores = { red: red.quality, blue: blue.quality };
+      if (!red.reliable || !blue.reliable) {
+        this.releaseWave(contest);
+        this.emit('WAVE_UNRESOLVED', undefined, { waveId: contest.id, reason: 'motion_unavailable', scores, coverage: { red: red.coverage, blue: blue.coverage } });
+      } else if (Math.abs(red.quality - blue.quality) <= EPSILON) {
+        this.releaseWave(contest);
+        this.emit('WAVE_UNRESOLVED', undefined, { waveId: contest.id, reason: 'tie', scores, coverage: { red: red.coverage, blue: blue.coverage } });
+      } else {
+        const winner: PlayerId = red.quality > blue.quality ? 'red' : 'blue';
+        const loser: PlayerId = winner === 'red' ? 'blue' : 'red';
+        const winEntry = contest.entries[winner]; const loseEntry = contest.entries[loser];
+        delete winEntry.waveId;
+        delete loseEntry.waveId; loseEntry.waveLost = true; loseEntry.state = 'QUEUED';
+        this.waveContests.delete(contest.id);
+        this.emit('WAVE_RESOLVED', winner, { waveId: contest.id, winner, loser, scores, coverage: { red: red.coverage, blue: blue.coverage }, winningSpellId: winEntry.spellId, lostSpellId: loseEntry.spellId });
+      }
+    }
+  }
+
+  private releaseWave(contest: WaveContest): void {
+    for (const entry of Object.values(contest.entries)) { delete entry.waveId; entry.state = 'QUEUED'; }
+    this.waveContests.delete(contest.id);
   }
 
   private resolveSimultaneous(resolutions: { player: PlayerState; cast: CurrentCast; order: number }[]): void {
@@ -846,6 +962,15 @@ export class MatchEngine {
     while (player.hp > 0 && player.queueIndex < player.queue.length && !player.currentCast && this.phase === 'RUNNING') {
       if (++guard > 100_000) throw new Error('Queue pump guard exceeded');
       const entry = player.queue[player.queueIndex]!;
+      if (entry.wavePending && this.timeMs < entry.pressedAtMs + (this.config.wave?.pressWindowMs ?? 0)) {
+        entry.state = 'WAIT_WAVE'; player.state = 'WAIT_WAVE'; return;
+      }
+      if (entry.waveId) { entry.state = 'WAIT_WAVE'; player.state = 'WAIT_WAVE'; return; }
+      if (entry.waveLost) {
+        player.queueIndex++; player.stats.castsSkipped++; entry.state = 'QUEUED';
+        this.emit('SPELL_WAVE_LOSS', player.id, { spellId: entry.spellId, queueEntryId: entry.id });
+        this.compactQueue(player); continue;
+      }
       const spell = this.registry.spells.get(entry.spellId)!;
       const cooldownReady = player.cooldowns.get(spell.id) ?? 0;
       if (this.timeMs + EPSILON < cooldownReady) {
@@ -891,7 +1016,8 @@ export class MatchEngine {
         }
       }
       player.mp = round6(player.mp - cost);
-      player.currentCast = { entry, spell, startedAtMs: this.timeMs, completesAtMs: this.timeMs + (spell.castMs ?? this.config.tickMs), disturbance: 0 };
+      const castSpell = this.deriveSpellForCast(spell, entry.motion);
+      player.currentCast = { entry, spell: castSpell, startedAtMs: this.timeMs, completesAtMs: this.timeMs + (spell.castMs ?? this.config.tickMs), disturbance: 0 };
       entry.state = 'CASTING';
       player.state = 'CASTING';
       this.emit('CAST_STARTED', player.id, {
@@ -901,6 +1027,25 @@ export class MatchEngine {
       return;
     }
     if (!player.currentCast) player.state = player.hp <= 0 ? 'DEAD' : 'IDLE';
+  }
+
+  private deriveSpellForCast(spell: SpellDef, motion?: MotionScore): SpellDef {
+    const derived = structuredClone(spell);
+    if (!motion?.perfect || !motion.reliable) return derived;
+    derived.effects = derived.effects.map((effect) => {
+      if (effect.type === 'damage' && ['stupify', 'incendio', 'avada'].includes(spell.id)) return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'damage' && spell.id === 'expelliarmus') return { ...effect, interruptPower: rewardSpell(spell.id, true, effect.interruptPower ?? 0) };
+      if (effect.type === 'heal' && spell.id === 'episkey') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'shield' && spell.id === 'protego') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'periodicDamage' && spell.id === 'crucio') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      if (effect.type === 'reduction' && spell.id === 'dark_mist') return { ...effect, amount: rewardSpell(spell.id, true, effect.amount) };
+      return effect;
+    });
+    if (spell.id === 'crucio') {
+      derived.effects = derived.effects.map((effect) => effect.type === 'applyStatus' && effect.status.kind === 'periodicDamage'
+        ? { ...effect, status: { ...effect.status, amount: rewardSpell(spell.id, true, effect.status.amount) } } : effect);
+    }
+    return derived;
   }
 
   private canEverMeetMana(player: PlayerState, cost: number): boolean {
@@ -970,6 +1115,7 @@ export class MatchEngine {
       completesAtMs: player.currentCast.completesAtMs,
       disturbance: round6(player.currentCast.disturbance),
       stability: this.effectiveStability(player, player.currentCast.spell),
+      ...(player.currentCast.entry.motion ? { quality: player.currentCast.entry.motion.quality, qualityTier: player.currentCast.entry.motion.perfect ? 'PERFECT' as const : 'BASE' as const } : {}),
     } : null;
     return {
       playerId: id, hp: Math.max(0, Math.ceil(player.hp - EPSILON)), maxHp: this.config.maxHp,

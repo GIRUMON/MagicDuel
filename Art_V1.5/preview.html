@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>MagicDuel · 轨迹检查</title>
+<style>
+body{background:#10141e;color:#e5edf9;font:16px system-ui;max-width:980px;margin:4vh auto;padding:0 2vw}h1{font-size:26px}small{color:#b8cad7}section{position:relative;aspect-ratio:16/9;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#394951,#72655a,#203545);margin:18px 0}video{width:100%;height:100%;mix-blend-mode:screen;object-fit:fill}i{position:absolute;top:0;bottom:0;border-left:1px dashed #aff8;pointer-events:none}b{position:absolute;top:50%;left:0;right:0;border-top:1px dashed #fff7}input{accent-color:#80e7da;vertical-align:middle}button{padding:8px 15px;background:#a6efe1;border:none;border-radius:6px}p{line-height:1.8}#seek{width:65%}</style>
+<h1>MagicDuel &nbsp; / &nbsp; 传播路径检查</h1><p>选择本地视频，无需上传。虚线依次标出起点、画面中线与终点。建议使用 16:9 原片。</p>
+<input id="pick" type="file" accept="video/*"><button id="play">播放 / 暂停</button> <label><input id="flip" type="checkbox">反向</label> <label><input id="blend" type="checkbox" checked>黑底滤色</label>
+<section><video id="v" muted playsinline></video><b></b><i id="l"></i><i style="left:50%"></i><i id="r"></i></section>
+进度 <input id="seek" type="range" min="0" max="1000" value="0"><span id="status">等待选择视频</span>
+<p>起点 <input id="a" type="range" min="0" max="49" value="12"> 终点 <input id="z" type="range" min="51" max="100" value="88"> <span id="uv"></span></p>
+<small>这两个百分比是原片 u0 / u1。预览只用于检查构图和黑底，游戏中还会按真实杖尖角度和距离变换。</small>
+<script>
+const $=id=>document.getElementById(id),v=$('v');let url;
+function update(){let a=+$('a').value,z=+$('z').value,f=$('flip').checked;
+$('l').style.left=(f?100-a:a)+'%';$('r').style.left=(f?100-z:z)+'%';$('uv').textContent='u0 = '+a/100+'　u1 = '+z/100;v.style.transform=f?'scaleX(-1)':'none';v.style.mixBlendMode=$('blend').checked?'screen':'normal'}
+for(const name of ['a','z','flip','blend'])$(name).oninput=update;update();
+$('pick').onchange=e=>{const file=e.target.files[0];if(!file)return;if(url)URL.revokeObjectURL(url);v.src=url=URL.createObjectURL(file)};
+v.onerror=()=>$('status').textContent='浏览器无法解码，请转码后重试';
+$('play').onclick=()=>{if(url)v.paused?v.play():v.pause()};
+$('seek').oninput=()=>{if(v.duration){v.pause();v.currentTime=v.duration*$('seek').value/1000}};
+v.onloadedmetadata=v.ontimeupdate=()=>{if(!v.duration)return;$('seek').value=1000*v.currentTime/v.duration;$('status').textContent=v.currentTime.toFixed(2)+' / '+v.duration.toFixed(2)+' s'};
+</script></html>

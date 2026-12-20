@@ -1,0 +1,59 @@
+﻿#handsets { display:none }
+@media (min-width: 901px) and (min-height: 520px) {
+  .pad-mode { --side: 26vw; --top: 68px; --band: 8vh }
+  .pad-mode .arena-layout { display:block; padding:var(--band) var(--side) 0 }
+  .pad-mode .battle-stage { height:100%; border-radius:0 }
+  .pad-mode :is(.player-panel,.spell-dock,.distance-bar,.event-feed,#pause,.pause-overlay span) { display:none }
+  .pad-mode #handsets {
+    display:flex; pointer-events:none; position:fixed; inset:var(--top) 0 0;
+    justify-content:space-between; z-index:6; font-weight:700; color:#f6f8ff;
+    font-size:min(1.65vw,3.1vh); line-height:1.15; font-variant-numeric:tabular-nums;
+  }
+  #handsets section {
+    --accent:#ff8597; --line:#633142; --wash:#371d32;
+    width:var(--side); padding:1.3vh 1vw; display:flex; flex-direction:column; gap:1vh;
+    background:linear-gradient(var(--wash),#0a1020 44%); border-top:4px solid var(--accent);
+    white-space:nowrap; overflow:hidden;
+  }
+  #handsets .blue { --accent:#90caff; --line:#30486b; --wash:#182e52 }
+  #handsets header, #handsets .meters, #handsets .keys>div { display:flex; align-items:center; justify-content:space-between }
+  #handsets header { color:var(--accent); font-size:1.18em }
+  #handsets .damage, #handsets .bad { color:#ff8878 }
+  #handsets .meters { gap:1vw; font-size:.9em }
+  #handsets .meters>div { position:relative; width:50%; padding-bottom:1.25vh }
+  #handsets strong { font-size:1.4em; color:#7ef2bd }
+  #handsets .mana { color:#7fcaff }
+  #handsets i { position:absolute; bottom:0; left:0; height:.75vh; border-radius:10px; background:#72edb0 }
+  #handsets .mana+i { background:#69baff }
+  #handsets .casting {
+    text-align:center; padding:1.1vh 0 1.5vh; position:relative;
+    background:var(--wash); border:1px solid var(--line); border-radius:12px;
+    overflow:hidden; color:var(--accent)
+  }
+  #handsets .casting i { background:var(--accent); transition:width .15s linear }
+  #handsets .spell { margin-top:.4vh; font-size:1.88em; color:white; font-weight:900 }
+  #handsets .idle, #handsets .next { color:#becbe1 }
+  #handsets .next { font-size:.92em }
+  #handsets .pressed { color:#ffe09c; font-size:1.08em }
+  #handsets .keys { display:grid; grid-template-rows:repeat(4,1fr); gap:.8vh; flex:1; min-height:0 }
+  #handsets .keys>div {
+    padding:0 .6vw; background:#111929; color:#91a0bd; border:2px solid #253046;
+    border-radius:10px; gap:.5vw; font-size:1.14em
+  }
+  #handsets .keys .ready { color:white; background:#173433; border-color:#31675c }
+  #handsets .keys .selected { border-color:#ffda78; box-shadow:inset 0 0 0 2px #ffda78 }
+  #handsets kbd {
+    font:900 1.3em/1 "Segoe UI","Microsoft YaHei",sans-serif;
+    display:grid; place-content:center; width:1.38em; height:1.38em;
+    background:#26324a; border-radius:50%
+  }
+  #handsets .ready kbd { background:#7af4c6; color:#082a24 }
+  #handsets .keys span { font-size:.76em; min-width:3em; text-align:right }
+  #handsets .ready span { color:#7af4c6 }
+  #handsets footer { margin:0; padding:0; font-size:1em; color:#78ecb8; min-height:1.22em; text-align:center; overflow:hidden; text-overflow:ellipsis }
+  #handsets .pad-range {
+    position:absolute; left:var(--side); right:var(--side); top:0; height:var(--band);
+    display:grid; place-items:center; font-size:min(3vw,5vh); color:#ffe7a7;
+    background:linear-gradient(90deg,#151727,#292440,#151727);
+  }
+}

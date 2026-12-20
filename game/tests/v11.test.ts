@@ -9,9 +9,10 @@ import { RuleBot } from '../src/modes/bot.js';
 import { AudioBus } from '../src/presentation/audio.js';
 
 function make(options: { red?: Partial<PlayerConfig>; blue?: Partial<PlayerConfig>; config?: typeof MVP_CONFIG } = {}): MatchEngine {
-  const engine = new MatchEngine({ matchId: 'v11', mode: 'duel', seed: 7, registry: MVP_REGISTRY, config: options.config ?? structuredClone(MVP_CONFIG) });
+  const config = structuredClone(options.config ?? MVP_CONFIG); config.wave!.enabled = false;
+  const engine = new MatchEngine({ matchId: 'v11', mode: 'duel', seed: 7, registry: MVP_REGISTRY, config });
   engine.start({ red: { ...MVP_LOADOUT.red, ...options.red }, blue: { ...MVP_LOADOUT.blue, ...options.blue } });
-  engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'simulation' });
+  engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
   engine.advanceTo(0);
   return engine;
 }
@@ -30,14 +31,16 @@ test('V11 fixed loadouts and cross-faction authorization', () => {
   assert.equal(ack.reason, 'WRONG_FACTION');
 });
 
-test('V11 wrong distance skips without MP/CD and later legal spell continues', () => {
+test('V11 wrong distance skips without MP/CD; a later click can start another spell', () => {
   const engine = make();
-  cast(engine, 'red', 'episkey'); cast(engine, 'red', 'stupify');
+  cast(engine, 'red', 'episkey');
   engine.advanceTo(20);
+  cast(engine, 'red', 'protego');
+  engine.advanceTo(40);
   assert.equal(engine.snapshot().players.red.mp, 85);
   assert.deepEqual(engine.snapshot().players.red.cooldowns, []);
   assert.equal(events(engine, 'INVALID_DIST').length, 1);
-  assert.equal(engine.snapshot().players.red.currentCast?.spellId, 'stupify');
+  assert.equal(engine.snapshot().players.red.currentCast?.spellId, 'protego');
 });
 
 test('V11 latest distance used at start; changing distance during cast does not cancel', () => {
@@ -52,28 +55,26 @@ test('V11 latest distance used at start; changing distance during cast does not 
   assert.equal(events(engine, 'SPELL_RESOLVED').filter((event) => event.playerId === 'red').length, 1);
 });
 
-test('V11 P1 passive gives exact 2975/3400ms cooldown and +20 stability', () => {
+test('V11 P1 passive scales 6000/7000ms cooldowns and adds +20 stability', () => {
   const engine = make();
-  cast(engine, 'red', 'protego'); cast(engine, 'red', 'expelliarmus');
-  engine.advanceTo(0); engine.advanceTo(1000);
-  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'protego')?.remainingMs, 2375);
+  cast(engine, 'red', 'protego');
+  engine.advanceTo(420);
+  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'protego')?.remainingMs, 5100);
+  cast(engine, 'red', 'expelliarmus');
+  engine.advanceTo(1040);
   assert.equal(engine.snapshot().players.blue.hp, 90);
-  engine.advanceTo(1000);
-  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'expelliarmus')?.remainingMs, 3400);
-  engine.advanceTo(4600);
+  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'expelliarmus')?.remainingMs, 5950);
   assert.equal(events(engine, 'CAST_STARTED').find((event) => event.payload.spellId === 'expelliarmus')?.payload.stability, 80);
 });
 
-test('V11 protego reflects multiple hits for 1.2s, shield lasts 3s, no recursion', () => {
+test('V11 protego reflects an incoming hit for 1.2s, shield lasts 3s, no recursion', () => {
   const engine = make();
-  cast(engine, 'blue', 'avada'); engine.advanceTo(400); engine.advanceTo(2600);
-  cast(engine, 'red', 'protego'); cast(engine, 'blue', 'incendio'); engine.advanceTo(4000);
-  assert.equal(engine.snapshot().players.red.hp, 73);
-  assert.equal(engine.snapshot().players.blue.hp, 73);
-  cast(engine, 'blue', 'incendio'); engine.advanceTo(6000); engine.advanceTo(6700);
-  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 2);
-  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 2);
-  engine.advanceTo(10000);
+  cast(engine, 'red', 'protego'); engine.advanceTo(420);
+  cast(engine, 'blue', 'incendio'); engine.advanceTo(1140);
+  assert.equal(engine.snapshot().players.red.hp, 100);
+  assert.equal(engine.snapshot().players.blue.hp, 89);
+  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 1);
+  engine.advanceTo(3420);
   assert.equal(engine.snapshot().players.red.statuses.filter((status) => status.kind === 'shield').length, 0);
 });
 
@@ -91,11 +92,13 @@ test('V11 incendio consumes 30 shield and deals only 7 HP damage', () => {
 test('V11 avada bypasses shield but respects reduction and can be interrupted', () => {
   const engine = make();
   cast(engine, 'red', 'protego'); engine.advanceTo(400);
+  engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
   cast(engine, 'blue', 'avada'); engine.advanceTo(800);
+  engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
   cast(engine, 'red', 'expelliarmus'); engine.advanceTo(1500);
   assert.equal(events(engine, 'SPELL_INTERRUPTED').length, 1);
   assert.equal(engine.snapshot().players.blue.currentCast, null);
-  assert.equal(engine.snapshot().players.blue.cooldowns.find((entry) => entry.spellId === 'avada')?.remainingMs, 9920);
+  assert.equal(engine.snapshot().players.blue.cooldowns.find((entry) => entry.spellId === 'avada')?.remainingMs, 14920);
 });
 
 test('V11 crucio four ticks including final tick; episkey cleanses and heals', () => {
@@ -115,6 +118,7 @@ test('V11 dark mist reduces damage and doubles stability for 3s', () => {
   const engine = make();
   cast(engine, 'blue', 'dark_mist'); engine.advanceTo(520);
   assert.equal(engine.snapshot().players.blue.statuses.find((status) => status.kind === 'stability')?.stabilityMultiplier, 2);
+  engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
   cast(engine, 'red', 'stupify'); engine.advanceTo(520); engine.advanceTo(1400);
   const damage = events(engine, 'DAMAGE_APPLIED').find((event) => event.payload.sourceSpellId === 'stupify');
   assert.equal(damage?.payload.hpDamage, 10.8);
@@ -137,7 +141,7 @@ test('V11 expelliarmus failure adds 15; reset clears retreat', () => {
   const engine = make();
   cast(engine, 'red', 'expelliarmus'); engine.advanceTo(2200);
   assert.equal(engine.snapshot().players.blue.hp, 75);
-  cast(engine, 'red', 'expelliarmus'); engine.advanceTo(2800);
+  engine.advanceTo(7620); cast(engine, 'red', 'expelliarmus'); engine.advanceTo(8220);
   const restarted = make();
   assert.equal(restarted.snapshot().retreatWarning, null);
 });
@@ -145,13 +149,11 @@ test('V11 expelliarmus failure adds 15; reset clears retreat', () => {
 test('V11 blood contract converts 1 MP to 1.5 HP atomically and leaves at least 1 HP', () => {
   const engine = make();
   engine.setDistance({ zone: 'CLOSE', ratio: 0.2, source: 'simulation' });
-  cast(engine, 'blue', 'incendio'); engine.advanceTo(20);
-  engine.advanceTo(2200); cast(engine, 'blue', 'incendio'); engine.advanceTo(2900);
-  engine.advanceTo(3200); cast(engine, 'blue', 'crucio'); engine.advanceTo(4220);
-  engine.advanceTo(4400); cast(engine, 'blue', 'dark_mist'); engine.advanceTo(4920);
-  engine.advanceTo(5000);
-  engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'simulation' });
-  cast(engine, 'blue', 'avada'); engine.advanceTo(5020);
+  cast(engine, 'blue', 'incendio'); engine.advanceTo(20); engine.advanceTo(720);
+  cast(engine, 'blue', 'crucio'); engine.advanceTo(740); engine.advanceTo(1740);
+  cast(engine, 'blue', 'dark_mist'); engine.advanceTo(1760); engine.advanceTo(2260);
+  engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
+  cast(engine, 'blue', 'avada'); engine.advanceTo(2280);
   assert.ok(engine.snapshot().players.blue.hp < 100);
   assert.ok(engine.snapshot().players.blue.hp >= 1);
   assert.ok(engine.snapshot().players.blue.mp <= 8);
@@ -159,13 +161,13 @@ test('V11 blood contract converts 1 MP to 1.5 HP atomically and leaves at least 
 
 test('V11 hardware distance stale auto-pauses and simulation distance never expires', () => {
   const engine = make();
-  engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'hardware' });
+  engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'hardware' });
   engine.advanceTo(540);
   assert.equal(engine.snapshot().phase, 'PAUSED');
   assert.equal(events(engine, 'DISTANCE_UNKNOWN').length, 1);
   const frozen = engine.snapshot().timeMs;
   engine.advanceTo(5000); assert.equal(engine.snapshot().timeMs, frozen);
-  engine.resume(); engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'hardware' });
+  engine.resume(); engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'hardware' });
   engine.advanceTo(600);
   const simulated = make(); simulated.advanceTo(120000);
   assert.notEqual(simulated.snapshot().phase, 'PAUSED');
@@ -224,16 +226,17 @@ test('V11 PTT ducking uses a two-player set and resets idempotently', () => {
 
 test('V11 Bot obeys faction/distance and 10 full matches finish without deadlock', () => {
   for (let match = 0; match < 10; match++) {
-    const engine = new MatchEngine({ matchId: `bot-${match}`, mode: 'bot', seed: match + 1, registry: MVP_REGISTRY, config: structuredClone(MVP_CONFIG) });
+    const config = structuredClone(MVP_CONFIG); config.wave!.enabled = false;
+    const engine = new MatchEngine({ matchId: `bot-${match}`, mode: 'bot', seed: match + 1, registry: MVP_REGISTRY, config });
     engine.start({ red: MVP_LOADOUT.red, blue: MVP_LOADOUT.blue });
-    engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'simulation' });
+    engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
     const red = new RuleBot({ playerId: 'red', reactionMs: 250, seed: match + 4 });
     const blue = new RuleBot({ playerId: 'blue', reactionMs: 250, seed: match + 8 });
     while (engine.snapshot().phase === 'RUNNING' && engine.snapshot().timeMs < 180000) {
       const before = engine.snapshot(); red.update(engine, before); blue.update(engine, before);
       if (engine.snapshot().timeMs % 6000 === 0) {
-        const zones = ['CLOSE', 'MID', 'FAR'] as const; const zone = zones[Math.floor(engine.snapshot().timeMs / 6000) % 3]!;
-        engine.setDistance({ zone, ratio: { CLOSE: 0.2, MID: 0.45, FAR: 0.75 }[zone], source: 'simulation' });
+        const zones = ['CLOSE', 'FAR'] as const; const zone = zones[Math.floor(engine.snapshot().timeMs / 6000) % 2]!;
+        engine.setDistance({ zone, ratio: { CLOSE: 0.25, FAR: 0.7 }[zone], source: 'simulation' });
       }
       engine.advanceTo(before.timeMs + 100);
     }

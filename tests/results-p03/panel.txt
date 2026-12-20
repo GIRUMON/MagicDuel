@@ -1,0 +1,676 @@
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DEVICE_STATUS", "ts": 1797513816134, "device_id": "camera", "state": "disconnected"}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816136, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:本地 {"type": "DEVICE_STATUS", "ts": 1797513816134, "device_id": "camera", "state": "disconnected"}
+INFO:root:本地 {"type": "DISTANCE_ZONE", "ts": 1797513816136, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DEVICE_STATUS", "ts": 1797513816141, "device_id": "joycon-L", "player": "P1", "state": "disconnected"}
+INFO:root:{"type": "DEVICE_STATUS", "ts": 1797513816147, "device_id": "joycon-R", "player": "P2", "state": "disconnected"}
+INFO:root:本地 {"type": "DEVICE_STATUS", "ts": 1797513816141, "device_id": "joycon-L", "player": "P1", "state": "disconnected"}
+INFO:root:本地 {"type": "DEVICE_STATUS", "ts": 1797513816147, "device_id": "joycon-R", "player": "P2", "state": "disconnected"}
+INFO:websockets.server:connection open
+INFO:root:WS 已连接
+INFO:root:接收 battle_state
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816241, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513816241, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816352, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513816352, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816445, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513816445, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816544, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513816544, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816680, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.13 ms {"type": "DISTANCE_ZONE", "ts": 1797513816680, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816753, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513816753, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816840, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513816840, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513816941, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513816941, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817042, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.12 ms {"type": "DISTANCE_ZONE", "ts": 1797513817042, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817164, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513817164, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817246, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 4.39 ms {"type": "DISTANCE_ZONE", "ts": 1797513817246, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817341, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513817341, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817445, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513817445, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817537, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513817537, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817787, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 9.61 ms {"type": "DISTANCE_ZONE", "ts": 1797513817787, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817811, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513817811, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DEVICE_STATUS", "ts": 1797513817825, "device_id": "camera", "state": "connected"}
+INFO:root:发送 0.19 ms {"type": "DEVICE_STATUS", "ts": 1797513817825, "device_id": "camera", "state": "connected"}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817892, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513817892, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513817997, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513817997, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513818080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818173, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513818173, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818268, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513818268, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818405, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513818405, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818479, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513818479, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818570, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.12 ms {"type": "DISTANCE_ZONE", "ts": 1797513818570, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DEVICE_STATUS", "ts": 1797513818631, "device_id": "mic", "state": "error"}
+INFO:root:语音异常 Error querying device -1
+INFO:root:发送 0.19 ms {"type": "DEVICE_STATUS", "ts": 1797513818631, "device_id": "mic", "state": "error"}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818689, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513818689, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818789, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513818789, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513818892, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513818892, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819008, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513819008, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819088, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513819088, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819191, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513819191, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819294, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513819294, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819384, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513819384, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819476, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513819476, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819580, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.47 ms {"type": "DISTANCE_ZONE", "ts": 1797513819580, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819683, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513819683, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819798, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513819798, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513819878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513819980, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513819980, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820071, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513820071, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820163, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513820163, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820265, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513820265, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820408, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513820408, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820468, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513820468, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820571, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513820571, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820665, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513820665, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820788, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513820788, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820891, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513820891, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513820980, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513820980, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821069, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513821069, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821194, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513821194, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513821285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821390, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513821390, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821480, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513821480, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821570, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513821570, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821684, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513821684, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821787, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513821787, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513821878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513821982, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513821982, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822073, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513822073, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822162, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513822162, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822266, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.12 ms {"type": "DISTANCE_ZONE", "ts": 1797513822266, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822382, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513822382, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822471, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513822471, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822576, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513822576, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822669, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513822669, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822791, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513822791, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822894, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513822894, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513822968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513822968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823071, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513823071, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823203, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513823203, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823294, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513823294, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823384, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513823384, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823478, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513823478, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823593, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513823593, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823699, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513823699, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823792, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513823792, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823886, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513823886, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513823981, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.68 ms {"type": "DISTANCE_ZONE", "ts": 1797513823981, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824075, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513824075, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824189, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513824189, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824280, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513824280, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824371, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513824371, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824477, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513824477, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824569, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513824569, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824662, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513824662, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824794, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513824794, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824879, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513824879, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513824968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513824968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825085, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513825085, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825194, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513825194, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513825285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825389, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513825389, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825480, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513825480, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825597, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513825597, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825689, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513825689, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825792, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513825792, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825883, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513825883, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513825986, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513825986, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826077, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.22 ms {"type": "DISTANCE_ZONE", "ts": 1797513826077, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826192, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513826192, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826281, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513826281, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826375, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513826375, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826467, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513826467, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826569, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513826569, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826659, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513826659, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826804, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513826804, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513826878, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513826968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513826968, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827060, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513827060, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827195, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513827195, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513827285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827389, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513827389, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827462, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513827462, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827608, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513827608, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827693, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513827693, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827784, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513827784, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827886, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513827886, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513827978, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513827978, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513828094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828184, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513828184, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828288, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.22 ms {"type": "DISTANCE_ZONE", "ts": 1797513828288, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828383, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513828383, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828474, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513828474, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828566, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513828566, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828659, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513828659, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828774, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513828774, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828879, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513828879, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513828972, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513828972, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829066, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513829066, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829186, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513829186, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829288, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.08 ms {"type": "DISTANCE_ZONE", "ts": 1797513829288, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829373, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513829373, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829469, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.13 ms {"type": "DISTANCE_ZONE", "ts": 1797513829469, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829594, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513829594, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829684, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513829684, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829790, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513829790, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829881, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513829881, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513829996, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513829996, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830087, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513830087, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830181, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513830181, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830287, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513830287, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830378, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513830378, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830468, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513830468, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830573, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513830573, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830675, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513830675, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513830780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830873, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513830873, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513830975, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513830975, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831067, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513831067, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831200, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513831200, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831272, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.23 ms {"type": "DISTANCE_ZONE", "ts": 1797513831272, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831374, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513831374, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831465, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513831465, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831598, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513831598, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831692, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.27 ms {"type": "DISTANCE_ZONE", "ts": 1797513831692, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513831780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831881, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513831881, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513831996, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.13 ms {"type": "DISTANCE_ZONE", "ts": 1797513831996, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832086, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513832086, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832192, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513832192, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513832285, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832401, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513832401, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832467, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513832467, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832582, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513832582, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832685, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513832685, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.42 ms {"type": "DISTANCE_ZONE", "ts": 1797513832780, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832872, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513832872, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513832963, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513832963, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833065, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513833065, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833218, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513833218, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833281, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513833281, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833373, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513833373, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833466, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513833466, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833590, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513833590, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833695, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513833695, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833784, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513833784, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833870, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513833870, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513833993, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513833993, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834098, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513834098, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834187, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513834187, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834291, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513834291, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834385, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513834385, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834501, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513834501, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834580, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513834580, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834681, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513834681, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834773, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513834773, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834889, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513834889, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513834969, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513834969, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835058, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513835058, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835173, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513835173, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835277, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513835277, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835366, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513835366, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835471, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513835471, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835597, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.23 ms {"type": "DISTANCE_ZONE", "ts": 1797513835597, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835692, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.38 ms {"type": "DISTANCE_ZONE", "ts": 1797513835692, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835777, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513835777, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835868, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.46 ms {"type": "DISTANCE_ZONE", "ts": 1797513835868, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513835991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513835991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513836094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836187, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513836187, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836287, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513836287, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836378, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513836378, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836484, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513836484, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836588, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513836588, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836677, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513836677, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836781, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513836781, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836873, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513836873, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513836965, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513836965, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513837080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837182, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513837182, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837273, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513837273, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837374, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513837374, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837466, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513837466, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837590, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513837590, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837705, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513837705, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837767, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513837767, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513837860, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513837860, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838019, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513838019, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838085, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513838085, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838188, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.13 ms {"type": "DISTANCE_ZONE", "ts": 1797513838188, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838280, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.13 ms {"type": "DISTANCE_ZONE", "ts": 1797513838280, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838395, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.12 ms {"type": "DISTANCE_ZONE", "ts": 1797513838395, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838498, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513838498, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838589, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513838589, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513838679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838781, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513838781, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838884, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513838884, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513838987, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513838987, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839076, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.26 ms {"type": "DISTANCE_ZONE", "ts": 1797513839076, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839179, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513839179, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839282, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513839282, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839376, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513839376, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839465, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.08 ms {"type": "DISTANCE_ZONE", "ts": 1797513839465, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839567, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513839567, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839670, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513839670, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839774, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.23 ms {"type": "DISTANCE_ZONE", "ts": 1797513839774, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839869, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513839869, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513839991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513839991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513840094, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840183, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513840183, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840268, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513840268, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840400, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513840400, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840493, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.22 ms {"type": "DISTANCE_ZONE", "ts": 1797513840493, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840587, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.12 ms {"type": "DISTANCE_ZONE", "ts": 1797513840587, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513840679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840782, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513840782, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840897, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513840897, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513840989, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513840989, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513841080, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841172, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513841172, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841274, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513841274, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841363, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513841363, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841469, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513841469, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841573, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513841573, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841677, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513841677, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841767, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513841767, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841870, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.22 ms {"type": "DISTANCE_ZONE", "ts": 1797513841870, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513841989, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.10 ms {"type": "DISTANCE_ZONE", "ts": 1797513841989, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842093, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513842093, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842167, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.14 ms {"type": "DISTANCE_ZONE", "ts": 1797513842167, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842270, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513842270, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842391, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.09 ms {"type": "DISTANCE_ZONE", "ts": 1797513842391, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842495, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513842495, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842588, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513842588, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513842679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842770, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513842770, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842888, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.23 ms {"type": "DISTANCE_ZONE", "ts": 1797513842888, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513842991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513842991, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843082, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513843082, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843172, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513843172, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:R 等待蓝牙连接
+WARNING:root:L 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843276, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.24 ms {"type": "DISTANCE_ZONE", "ts": 1797513843276, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843366, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513843366, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843482, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513843482, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843586, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513843586, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513843679, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843769, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.08 ms {"type": "DISTANCE_ZONE", "ts": 1797513843769, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843862, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.16 ms {"type": "DISTANCE_ZONE", "ts": 1797513843862, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513843988, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513843988, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844103, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513844103, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844176, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513844176, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844270, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513844270, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844394, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513844394, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844486, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513844486, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844601, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513844601, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844680, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513844680, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844795, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513844795, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844890, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.21 ms {"type": "DISTANCE_ZONE", "ts": 1797513844890, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513844984, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513844984, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845090, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.20 ms {"type": "DISTANCE_ZONE", "ts": 1797513845090, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845170, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513845170, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845277, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513845277, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845397, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.18 ms {"type": "DISTANCE_ZONE", "ts": 1797513845397, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845500, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.15 ms {"type": "DISTANCE_ZONE", "ts": 1797513845500, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845578, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.11 ms {"type": "DISTANCE_ZONE", "ts": 1797513845578, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845672, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513845672, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845788, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.17 ms {"type": "DISTANCE_ZONE", "ts": 1797513845788, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513845868, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.49 ms {"type": "DISTANCE_ZONE", "ts": 1797513845868, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513846006, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.19 ms {"type": "DISTANCE_ZONE", "ts": 1797513846006, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:{"type": "DISTANCE_ZONE", "ts": 1797513846069, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+INFO:root:发送 0.23 ms {"type": "DISTANCE_ZONE", "ts": 1797513846069, "player": "P1", "valid": false, "status": "lost", "position": null, "meters": null, "ratio": null, "zone": null}
+WARNING:root:L 等待蓝牙连接
+WARNING:root:R 等待蓝牙连接

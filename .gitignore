@@ -56,3 +56,20 @@ private-media/
 !assets/**/*.wav
 !assets/**/*.mp3
 !assets/**/*.ogg
+!game/assets/audio/bgm/*.m4a
+!game/assets/audio/spells/*.wav
+!game/assets/audio/commentary/*.mp3
+!game/public/assets/audio/bgm/*.m4a
+!game/public/assets/audio/spells/*.wav
+!game/public/assets/audio/commentary/*.mp3
+
+# Local hardware experiments and private trial metadata
+/.local/
+/perception/joycon/vendor/
+/perception/audio/speech_lib/
+/perception/audio/sherpa-onnx-*/
+/perception/audio/keywords.local.txt
+/perception/audio/trials/
+/perception/audio/*.jsonl
+# Nine synthesized, non-human regression samples only
+!/perception/audio/fixtures/[0-8].wav

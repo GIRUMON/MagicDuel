@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TokenDance 授权返回</title>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#101729;color:#eef3ff;display:grid;place-items:center;min-height:90vh">
+  <main>
+    <h1>正在返回魔法对决…</h1>
+    <p id="status">请稍候。</p>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const message = { source: 'magicduel-tokendance-callback', code: params.get('code'), error: params.get('error') };
+    history.replaceState(null, document.title, location.pathname);
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage(message, location.origin);
+      document.querySelector('#status').textContent = message.code ? '授权结果已安全发送，可以关闭此窗口。' : '授权没有完成，可以关闭此窗口。';
+      window.setTimeout(() => window.close(), 350);
+    } else {
+      document.querySelector('#status').textContent = '没有找到发起授权的游戏窗口，请回到游戏后重新连接。';
+    }
+  </script>
+</body>
+</html>

@@ -94,14 +94,22 @@ export class PerceptionBridge {
           commandId: String(message.event_id ?? message.command_id ?? `${id}-${seq}-${this.engine.snapshot().timeMs}`),
           matchId: this.engine.matchId, playerId: id, spellId,
           sourceId: `perception-${id}`, sourceSeq: seq, confidence: 1, mode: this.mode,
+          inputAtMs: this.engine.snapshot().timeMs,
           ...(typeof message.transcript === 'string' ? { transcript: message.transcript } : {}),
+          ...(message.motion !== undefined ? { motion: message.motion } : {}),
         });
         this.sendCastAck(String(message.event_id ?? message.command_id ?? ''), ack, player, spellId);
         break;
       }
       case 'DISTANCE_ZONE': {
         if (message.zone === null || message.ratio === null) this.engine.setDistance({ zone: null as unknown as 'CLOSE', ratio: NaN, source: 'hardware' });
-        else this.engine.setDistance({ zone: message.zone as 'CLOSE' | 'MID' | 'FAR', ratio: Number(message.ratio), source: 'hardware' });
+        else {
+          const ratio = Number(message.ratio);
+          const zone = message.zone === 'CLOSE' ? 'CLOSE' : message.zone === 'FAR' ? 'FAR'
+            : message.zone === 'MID' && Number.isFinite(ratio) ? (ratio < 0.475 ? 'CLOSE' : 'FAR') : null;
+          if (zone) this.engine.setDistance({ zone, ratio, source: 'hardware' });
+          else this.engine.setDistance({ zone: null as unknown as 'CLOSE', ratio: NaN, source: 'hardware' });
+        }
         if (this.engine.snapshot().phase === 'PAUSED' && !this.manualPaused && this.engine.distanceStatus().valid) this.engine.resume();
         break;
       }
@@ -110,6 +118,12 @@ export class PerceptionBridge {
         const id: PlayerId = message.player === 'P1' ? 'red' : 'blue';
         this.wand[id] = { x: Math.max(0, Math.min(1, message.x)), y: Math.max(0, Math.min(1, message.y)), receivedAtMs: this.engine.snapshot().timeMs };
         this.broadcast({ type: 'WAND_POS', player: message.player, x: this.wand[id]!.x, y: this.wand[id]!.y, match_id: this.engine.matchId, game_time_ms: this.engine.snapshot().timeMs });
+        break;
+      }
+      case 'MOTION_SAMPLE': {
+        const player = message.player === 'P1' ? 'red' : message.player === 'P2' ? 'blue' : null;
+        if (!player) return;
+        this.engine.addMotionSample({ matchId: this.engine.matchId, playerId: player, seq: message.seq, startMs: message.start_ms, endMs: message.end_ms, steadiness: message.steadiness, poseValid: message.pose_valid });
         break;
       }
       case 'PTT_STATE': {
@@ -148,9 +162,10 @@ export class PerceptionBridge {
 
   private emitFeedback(event: GameEvent): void {
     const mapping: Partial<Record<GameEvent['type'], string>> = {
+      WAVE_STARTED: 'WAVE_STARTED', WAVE_RESOLVED: 'WAVE_RESOLVED', WAVE_UNRESOLVED: 'WAVE_UNRESOLVED', SPELL_WAVE_LOSS: 'SPELL_WAVE_LOSS',
       SPELL_RESOLVED: 'SPELL_RESOLVED', SPELL_INTERRUPTED: 'SPELL_INTERRUPTED', INVALID_DIST: 'INVALID_DIST',
       CAST_SKIPPED: 'CAST_SKIPPED_MANA', DAMAGE_APPLIED: 'DAMAGE_APPLIED', SHIELD_BROKEN: 'SHIELD_BROKEN',
-      REFLECT_TRIGGERED: 'REFLECT_TRIGGERED', RETREAT_WARNING: 'RETREAT_WARNING', STORM_STAGE_CHANGED: 'STORM_STAGE_CHANGED',
+      REFLECT_TRIGGERED: 'REFLECT_TRIGGERED', RETREAT_WARNING: 'RETREAT_WARNING', PERFECT_RELEASE: 'PERFECT_RELEASE', STORM_STAGE_CHANGED: 'STORM_STAGE_CHANGED',
     };
     let feedback = mapping[event.type];
     if (event.type === 'MATCH_ENDED') feedback = event.payload.winner === 'draw' ? 'MATCH_DRAW' : 'MATCH_WON';

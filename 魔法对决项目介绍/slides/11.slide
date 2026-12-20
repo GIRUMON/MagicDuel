@@ -1,0 +1,11 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>10 / 技术总结</Text><Text style={{ fontSize: 15, color: '#718096' }}>WHAT THE PROJECT ESTABLISHED</Text></Box>
+  <Text style={{ fontSize: 39, fontWeight: 'bold', marginTop: 22 }}>项目已建立三项可持续迭代的技术基础</Text>
+  <Box style={{ marginTop: 46, gap: 27 }}>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 26 }}><Text style={{ fontSize: 62, fontWeight: 'bold', color: '#175EEC' }}>01</Text><Box style={{ width: 1000, gap: 8 }}><Text style={{ fontSize: 24, fontWeight: 'bold' }}>权责边界清晰</Text><Text style={{ fontSize: 18, color: '#536176' }}>感知提供观测和候选；引擎执行规则并发布权威状态；呈现层消费事件。</Text></Box></Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 26 }}><Text style={{ fontSize: 62, fontWeight: 'bold', color: '#175EEC' }}>02</Text><Box style={{ width: 1000, gap: 8 }}><Text style={{ fontSize: 24, fontWeight: 'bold' }}>模拟路径与真实集成并行</Text><Text style={{ fontSize: 18, color: '#536176' }}>键盘、Bot、事件桥共用引擎入口；设备异常有暂停和降级策略。</Text></Box></Box>
+    <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 26 }}><Text style={{ fontSize: 62, fontWeight: 'bold', color: '#175EEC' }}>03</Text><Box style={{ width: 1000, gap: 8 }}><Text style={{ fontSize: 24, fontWeight: 'bold' }}>验证结论可追溯</Text><Text style={{ fontSize: 18, color: '#536176' }}>测试、性能和媒体证据保留来源；模拟结果与真机验收分开记录。</Text></Box></Box>
+  </Box>
+  <Box style={{ marginTop: 32, paddingTop: 18, borderTop: '1px solid #D8E0EB' }}><Text style={{ fontSize: 19, fontWeight: 'bold', color: '#175EEC' }}>结论：核心软件闭环已经成形，完整现场能力取决于接口对齐和真实设备联合验收。</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>MagicDuel · 技术总结 · 2026.12</Text>
+</Slide>

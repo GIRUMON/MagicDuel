@@ -42,11 +42,15 @@ function engineWith(spells: SpellDef[], options: {
   return engine;
 }
 
-function submit(engine: MatchEngine, playerId: PlayerId, spellId: string, sourceSeq: number, commandId = `${playerId}-${sourceSeq}`): CastCommand {
-  const command: CastCommand = {
+function makeCommand(engine: MatchEngine, playerId: PlayerId, spellId: string, sourceSeq: number, commandId = `${playerId}-${sourceSeq}`): CastCommand {
+  return {
     commandId, matchId: engine.matchId, playerId, spellId,
     sourceId: `test-${playerId}`, sourceSeq, confidence: 1,
   };
+}
+
+function submit(engine: MatchEngine, playerId: PlayerId, spellId: string, sourceSeq: number, commandId = `${playerId}-${sourceSeq}`): CastCommand {
+  const command = makeCommand(engine, playerId, spellId, sourceSeq, commandId);
   const ack = engine.submit(command);
   assert.equal(ack.accepted, true, `${spellId}: ${ack.reason}`);
   return command;
@@ -74,7 +78,7 @@ test('T01 start/restart: full resources, empty queue, passives active, old match
   assert.equal(restarted.snapshot().players.red.hp, 100);
 });
 
-test('T02 simultaneous input and append while casting preserve parallel FIFO', () => {
+test('T02 both players can cast at once; a second click during a cast has no effect', () => {
   const engine = new MatchEngine({ matchId: 'm2', registry });
   engine.start({ red: noPassives, blue: noPassives });
   submit(engine, 'red', 'quick_fire', 1);
@@ -82,61 +86,92 @@ test('T02 simultaneous input and append while casting preserve parallel FIFO', (
   engine.advanceTo(0);
   assert.equal(engine.snapshot().players.red.state, 'CASTING');
   assert.equal(engine.snapshot().players.blue.state, 'CASTING');
-  submit(engine, 'red', 'flash_shield', 2);
-  submit(engine, 'blue', 'heal', 2);
-  engine.advanceTo(20);
-  assert.deepEqual(engine.snapshot().players.red.queue.map((entry) => entry.spellId), ['quick_fire', 'flash_shield']);
-  assert.deepEqual(engine.snapshot().players.blue.queue.map((entry) => entry.spellId), ['quick_fire', 'heal']);
+  const redBefore = engine.snapshot().players.red;
+  const blueBefore = engine.snapshot().players.blue;
+  assert.equal(engine.submit(makeCommand(engine, 'red', 'flash_shield', 2)).reason, 'CAST_CONFLICT');
+  assert.equal(engine.submit(makeCommand(engine, 'blue', 'heal', 2)).reason, 'CAST_CONFLICT');
+  assert.equal(engine.snapshot().players.red.mp, redBefore.mp);
+  assert.equal(engine.snapshot().players.blue.mp, blueBefore.mp);
+  assert.deepEqual(engine.snapshot().players.red.cooldowns, redBefore.cooldowns);
+  assert.deepEqual(engine.snapshot().players.blue.cooldowns, blueBefore.cooldowns);
+  assert.deepEqual(engine.snapshot().players.red.queue.map((entry) => entry.spellId), ['quick_fire']);
+  assert.deepEqual(engine.snapshot().players.blue.queue.map((entry) => entry.spellId), ['quick_fire']);
 });
 
-test('T03 large legal queue has no game capacity limit and keeps order', () => {
+test('T03 rapid clicks do not build a queue or consume extra mana', () => {
   const engine = new MatchEngine({ matchId: 'm3', registry });
   engine.start({ red: noPassives, blue: noPassives });
-  for (let index = 1; index <= 2000; index++) submit(engine, 'red', 'quick_fire', index);
+  submit(engine, 'red', 'quick_fire', 1);
+  for (let index = 2; index <= 2000; index++) {
+    assert.equal(engine.submit(makeCommand(engine, 'red', 'quick_fire', index)).reason, 'CAST_CONFLICT');
+  }
+  assert.equal(engine.snapshot().players.red.mp, 100);
   engine.advanceTo(0);
-  assert.equal(engine.snapshot().players.red.queue.length, 2000);
-  assert.equal(engine.snapshot().players.red.queue[1999]?.spellId, 'quick_fire');
+  assert.equal(engine.snapshot().players.red.mp, 90);
+  assert.equal(engine.snapshot().players.red.queue.length, 1);
+  assert.equal(engine.snapshot().players.red.queue[0]?.spellId, 'quick_fire');
 });
 
 test('T04 1s fireball + 3s cooldown executes at 0–1, 4–5, 8–9 seconds', () => {
   const engine = new MatchEngine({ matchId: 'm4', registry });
   engine.start({ red: noPassives, blue: noPassives });
   submit(engine, 'red', 'quick_fire', 1);
-  submit(engine, 'red', 'quick_fire', 2);
-  submit(engine, 'red', 'quick_fire', 3);
   engine.advanceTo(0);
-  engine.advanceTo(9000);
-  assert.deepEqual(events(engine, 'CAST_STARTED', 'red').map((event) => event.payload.startedAtMs), [0, 4000, 8000]);
-  assert.deepEqual(events(engine, 'SPELL_RESOLVED', 'red').map((event) => event.timeMs), [1000, 5000, 9000]);
+  engine.advanceTo(1000);
+  const readyAt = engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'quick_fire')?.remainingMs;
+  const beforeRejectedClick = engine.snapshot().players.red;
+  assert.equal(readyAt, 3000);
+  assert.equal(engine.submit(makeCommand(engine, 'red', 'quick_fire', 2)).reason, 'COOLDOWN_ACTIVE');
+  assert.equal(engine.snapshot().players.red.mp, beforeRejectedClick.mp);
+  assert.deepEqual(engine.snapshot().players.red.cooldowns, beforeRejectedClick.cooldowns);
+  engine.advanceTo(4020);
+  submit(engine, 'red', 'quick_fire', 3);
+  engine.advanceTo(5020);
+  engine.advanceTo(8040);
+  submit(engine, 'red', 'quick_fire', 4);
+  engine.advanceTo(9060);
+  assert.deepEqual(events(engine, 'CAST_STARTED', 'red').map((event) => event.payload.startedAtMs), [0, 4040, 8060]);
+  assert.deepEqual(events(engine, 'SPELL_RESOLVED', 'red').map((event) => event.timeMs), [1000, 5040, 9060]);
 });
 
-test('T05 interleaving does not reorder and can use cooldown time for defense', () => {
+test('T05 a different spell can be clicked after the current cast completes', () => {
   const engine = new MatchEngine({ matchId: 'm5', registry });
   engine.start({ red: noPassives, blue: noPassives });
   submit(engine, 'red', 'quick_fire', 1);
-  submit(engine, 'red', 'flash_shield', 2);
-  submit(engine, 'red', 'quick_fire', 3);
   engine.advanceTo(0);
-  engine.advanceTo(5000);
+  const beforeConflict = engine.snapshot().players.red;
+  assert.equal(engine.submit(makeCommand(engine, 'red', 'flash_shield', 2)).reason, 'CAST_CONFLICT');
+  assert.equal(engine.snapshot().players.red.mp, beforeConflict.mp);
+  assert.deepEqual(engine.snapshot().players.red.cooldowns, beforeConflict.cooldowns);
+  engine.advanceTo(1000);
+  submit(engine, 'red', 'flash_shield', 3);
+  engine.advanceTo(1800);
   const starts = events(engine, 'CAST_STARTED', 'red');
-  assert.deepEqual(starts.map((event) => event.payload.spellId), ['quick_fire', 'flash_shield', 'quick_fire']);
-  assert.deepEqual(starts.map((event) => event.payload.startedAtMs), [0, 1000, 4000]);
+  assert.deepEqual(starts.map((event) => event.payload.spellId), ['quick_fire', 'flash_shield']);
+  assert.deepEqual(starts.map((event) => event.payload.startedAtMs), [0, 1020]);
 });
 
-test('T06 SKIP spends nothing and starts no cooldown; WAIT preserves order', () => {
+test('T06 mana policies apply when a later spell is clicked after the first cast', () => {
   const drain = active('drain', { manaCost: 100, castMs: 20, cooldownMs: 20 });
   const skipped = engineWith([drain], { red: skip, blue: skip });
-  for (let seq = 1; seq <= 3; seq++) submit(skipped, 'red', 'drain', seq);
+  submit(skipped, 'red', 'drain', 1);
+  assert.equal(skipped.submit(makeCommand(skipped, 'red', 'drain', 2)).reason, 'CAST_CONFLICT');
+  assert.equal(skipped.snapshot().players.red.mp, 100);
+  assert.deepEqual(skipped.snapshot().players.red.cooldowns, []);
   skipped.advanceTo(0);
-  skipped.advanceTo(1040);
-  assert.equal(events(skipped, 'CAST_SKIPPED', 'red').length, 2);
-  assert.equal(skipped.snapshot().players.red.mp, 8);
-  assert.equal(skipped.snapshot().players.red.queue.length, 0);
+  assert.equal(skipped.snapshot().players.red.mp, 0);
+  skipped.advanceTo(40);
+  submit(skipped, 'red', 'drain', 3);
+  skipped.advanceTo(40);
+  assert.equal(events(skipped, 'CAST_SKIPPED', 'red').length, 1);
+  assert.equal(events(skipped, 'CAST_STARTED', 'red').length, 1);
 
   const waiting = engineWith([drain], { red: noPassives, blue: noPassives });
   submit(waiting, 'red', 'drain', 1);
+  waiting.advanceTo(0);
+  waiting.advanceTo(40);
   submit(waiting, 'red', 'drain', 2);
-  waiting.advanceTo(1000);
+  waiting.advanceTo(40);
   assert.equal(waiting.snapshot().players.red.state, 'WAIT_MANA');
   waiting.advanceTo(22_000);
   assert.equal(events(waiting, 'CAST_STARTED', 'red').length, 2);
@@ -147,22 +182,28 @@ test('T07 life pact is passive-only, atomic, and cannot kill its owner', () => {
   const costly = active('costly', { manaCost: 30, castMs: 20, cooldownMs: 20 });
   const normal = engineWith([drain, costly], { red: skip, blue: skip });
   submit(normal, 'red', 'drain', 1);
+  normal.advanceTo(0);
+  normal.advanceTo(20);
   submit(normal, 'red', 'costly', 2);
-  normal.advanceTo(100);
+  normal.advanceTo(20);
   assert.equal(events(normal, 'CAST_SKIPPED', 'red').length, 1);
 
   const pact = engineWith([drain, costly], { red: bloodPact, blue: noPassives, passives: STARTER_PASSIVES });
   submit(pact, 'red', 'drain', 1);
+  pact.advanceTo(0);
+  pact.advanceTo(20);
   submit(pact, 'red', 'costly', 2);
-  pact.advanceTo(100);
+  pact.advanceTo(20);
   assert.equal(pact.snapshot().players.red.hp, 40);
-  assert.equal(pact.snapshot().players.red.mp, 0);
+  assert.ok(pact.snapshot().players.red.mp < 0.1);
   assert.equal(events(pact, 'CAST_STARTED', 'red').length, 2);
 
   const unsafe = engineWith([drain, active('fatal', { manaCost: 100 })], { red: { ...bloodPact, manaPolicy: 'SKIP' }, blue: noPassives, passives: STARTER_PASSIVES });
   submit(unsafe, 'red', 'drain', 1);
+  unsafe.advanceTo(0);
+  unsafe.advanceTo(20);
   submit(unsafe, 'red', 'fatal', 2);
-  unsafe.advanceTo(100);
+  unsafe.advanceTo(20);
   assert.equal(unsafe.snapshot().players.red.hp, 100);
   assert.equal(events(unsafe, 'CAST_SKIPPED', 'red').length, 1);
 });
@@ -175,11 +216,13 @@ test('T08 casting/waiting/idle mana recovery is 2/5/8 MP per second', () => {
   casting.advanceTo(1000);
   assert.equal(casting.snapshot().players.red.mp, 2);
 
-  const waiting = engineWith([active('drain', { manaCost: 100, castMs: 20, cooldownMs: 2000 })], { red: noPassives, blue: noPassives });
+  const waiting = engineWith([active('drain', { manaCost: 100, castMs: 20, cooldownMs: 20 })], { red: noPassives, blue: noPassives });
   submit(waiting, 'red', 'drain', 1);
-  submit(waiting, 'red', 'drain', 2);
   waiting.advanceTo(0);
-  waiting.advanceTo(1020);
+  waiting.advanceTo(40);
+  submit(waiting, 'red', 'drain', 2);
+  waiting.advanceTo(40);
+  waiting.advanceTo(1040);
   assert.equal(waiting.snapshot().players.red.mp, 5);
 
   const idle = engineWith([active('drain', { manaCost: 100, castMs: 20, cooldownMs: 2000 })], { red: noPassives, blue: noPassives });
@@ -203,9 +246,13 @@ test('T09 damage chain reflects 60, reduces 20%, absorbs 100, and applies 12 HP'
   engine.advanceTo(0);
   submit(engine, 'blue', 'mirror_test', 1);
   engine.advanceTo(20);
+  engine.advanceTo(40);
   submit(engine, 'blue', 'reduction_test', 2);
   engine.advanceTo(40);
+  engine.advanceTo(60);
   submit(engine, 'blue', 'shield_test', 3);
+  engine.advanceTo(60);
+  engine.advanceTo(80);
   engine.advanceTo(1000);
   const damage = events(engine, 'DAMAGE_APPLIED', 'blue').find((event) => event.payload.sourceSpellId === 'big_attack');
   assert.equal(damage?.payload.reflected, 60);
@@ -238,31 +285,33 @@ test('T11 ordinary disturbance accumulates only after HP damage; full shield cau
   engine.start({ red: noPassives, blue: noPassives });
   submit(engine, 'blue', 'flash_shield', 1);
   engine.advanceTo(0);
-  engine.advanceTo(800);
+  engine.advanceTo(820);
   submit(engine, 'blue', 'fire_storm', 2);
-  engine.advanceTo(800);
+  engine.advanceTo(820);
   submit(engine, 'red', 'quick_fire', 1);
-  submit(engine, 'red', 'quick_fire', 2);
-  engine.advanceTo(800);
+  assert.equal(engine.submit(makeCommand(engine, 'red', 'quick_fire', 2)).reason, 'CAST_CONFLICT');
+  engine.advanceTo(820);
   engine.advanceTo(6000);
   assert.equal(events(engine, 'SPELL_INTERRUPTED', 'blue').length, 0);
-  assert.equal(engine.snapshot().players.blue.currentCast?.disturbance, 25);
+  assert.equal(engine.snapshot().players.blue.currentCast?.disturbance, 0);
 });
 
-test('T12 special interrupt bypasses shields and later queue entries continue', () => {
+test('T12 special interrupt bypasses shields; clicks made during the cast stay invalid', () => {
   const engine = new MatchEngine({ matchId: 'm12', registry });
   engine.start({ red: noPassives, blue: noPassives });
   submit(engine, 'blue', 'eternal_wall', 1);
-  engine.advanceTo(4000);
+  engine.advanceTo(4020);
   submit(engine, 'blue', 'fire_storm', 2);
-  submit(engine, 'blue', 'quick_fire', 3);
-  engine.advanceTo(4000);
+  const blueBeforeConflict = engine.snapshot().players.blue;
+  assert.equal(engine.submit(makeCommand(engine, 'blue', 'quick_fire', 3)).reason, 'CAST_CONFLICT');
+  assert.equal(engine.snapshot().players.blue.mp, blueBeforeConflict.mp);
+  assert.deepEqual(engine.snapshot().players.blue.cooldowns, blueBeforeConflict.cooldowns);
+  engine.advanceTo(4020);
   submit(engine, 'red', 'mind_shock', 1);
-  engine.advanceTo(7000);
+  engine.advanceTo(7040);
   assert.equal(events(engine, 'SPELL_INTERRUPTED', 'blue').length, 1);
-  assert.equal(engine.snapshot().players.blue.queue[0]?.spellId, 'quick_fire');
-  engine.advanceTo(11_000);
-  assert.equal(events(engine, 'CAST_STARTED', 'blue').some((event) => event.payload.spellId === 'quick_fire'), true);
+  assert.equal(engine.snapshot().players.blue.queue.length, 0);
+  assert.equal(events(engine, 'CAST_STARTED', 'blue').some((event) => event.payload.spellId === 'quick_fire'), false);
 });
 
 test('T13 interrupted cooldown override works and mana is not refunded', () => {
@@ -272,13 +321,18 @@ test('T13 interrupted cooldown override works and mana is not refunded', () => {
     red: { ...noPassives, activeLoadout: ['long'] }, blue: { ...noPassives, activeLoadout: ['force'] },
   });
   submit(engine, 'red', 'long', 1);
-  submit(engine, 'red', 'long', 2);
+  const redBeforeConflict = engine.snapshot().players.red;
+  assert.equal(engine.submit(makeCommand(engine, 'red', 'long', 2)).reason, 'CAST_CONFLICT');
+  assert.equal(engine.snapshot().players.red.mp, redBeforeConflict.mp);
+  assert.deepEqual(engine.snapshot().players.red.cooldowns, redBeforeConflict.cooldowns);
   engine.advanceTo(0);
   submit(engine, 'blue', 'force', 1);
   engine.advanceTo(0);
   engine.advanceTo(1000);
   assert.equal(events(engine, 'SPELL_INTERRUPTED', 'red').length, 1);
   assert.ok(engine.snapshot().players.red.mp >= 60, 'interrupt must not refund the 40 MP cost');
+  engine.advanceTo(1500);
+  submit(engine, 'red', 'long', 3);
   engine.advanceTo(1500);
   assert.equal(events(engine, 'CAST_STARTED', 'red')[1]?.payload.startedAtMs, 1500);
 });
@@ -328,8 +382,10 @@ test('T16 periodic effects tick without other completions, expire, and cap indep
   const engine = engineWith([dot], {
     red: { ...noPassives, activeLoadout: ['dot'] }, blue: { ...noPassives, activeLoadout: ['dot'] },
   });
-  submit(engine, 'red', 'dot', 1); submit(engine, 'red', 'dot', 2); submit(engine, 'red', 'dot', 3);
-  engine.advanceTo(0); engine.advanceTo(60);
+  submit(engine, 'red', 'dot', 1);
+  engine.advanceTo(0); engine.advanceTo(20);
+  submit(engine, 'red', 'dot', 2); engine.advanceTo(20); engine.advanceTo(40);
+  submit(engine, 'red', 'dot', 3); engine.advanceTo(40); engine.advanceTo(60);
   assert.equal(engine.snapshot().players.blue.statuses.filter((status) => status.kind === 'periodicDamage').length, 2);
   engine.advanceTo(10_000);
   assert.equal(engine.snapshot().players.blue.statuses.filter((status) => status.kind === 'periodicDamage').length, 0);
@@ -380,7 +436,8 @@ test('T20 identical command sequences and seeds produce identical snapshots and 
     const engine = new MatchEngine({ matchId: 'replay', seed: 99, registry });
     engine.start({ red: noPassives, blue: noPassives });
     submit(engine, 'red', 'quick_fire', 1); submit(engine, 'blue', 'flash_shield', 1);
-    engine.advanceTo(0);
+    engine.advanceTo(1000);
+    engine.advanceTo(1020);
     submit(engine, 'red', 'corrosion', 2); submit(engine, 'blue', 'quick_fire', 2);
     engine.advanceTo(5000);
     return { snapshot: engine.snapshot(), events: engine.events };

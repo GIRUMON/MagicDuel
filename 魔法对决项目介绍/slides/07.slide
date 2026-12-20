@@ -1,0 +1,20 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>06 / 视听呈现技术</Text><Text style={{ fontSize: 15, color: '#718096' }}>PRESENTATION · MEDIA PIPELINE</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>渲染、音频和媒体资源围绕权威事件工作</Text>
+  <Box style={{ flexDirection: 'row', gap: 28, marginTop: 48 }}>
+    <Box style={{ width: 370, gap: 17 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold' }}>事件驱动演出</Text>
+      <Text style={{ fontSize: 18, lineHeight: 1.55 }}>事件 → 配方 → 共享演出状态 → Canvas 2D<br /><br />按施法、命中、吸盾、反射、破盾、治疗、打断与终局触发；演出不修改引擎快照。</Text>
+    </Box>
+    <Box style={{ width: 370, gap: 17, paddingLeft: 26, borderLeft: '1px solid #D8E0EB' }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold' }}>轻量媒体管线</Text>
+      <Text style={{ fontSize: 18, lineHeight: 1.55 }}>• 默认 Canvas，WebGL 不可用可降级<br />• CC0 影视片段离线转透明 PNG 序列<br />• 资源清单登记来源、许可与 SHA-256<br />• 本地音频缓存、分总线与 PTT ducking<br />• 媒体缺失时保留 HUD 与规则状态</Text>
+    </Box>
+    <Box style={{ width: 350, padding: 22, gap: 14, background: '#EEF3FB', borderRadius: 16 }}>
+      <Text style={{ fontSize: 20, fontWeight: 'bold' }}>记录中的基准</Text>
+      <Text style={{ fontSize: 31, fontWeight: 'bold', color: '#175EEC' }}>≈60 FPS</Text>
+      <Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>集成版本 Edge 无头 AV 检查：约 165 FPS、P95 约 6.1 ms；另一轮 1080p 样本约 60 FPS。均为本机模拟，不代表投影设备表现。</Text>
+    </Box>
+  </Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>来源：docs/PROGRESS.md 2026-12-19 集成构建记录；音频听感与现场投影未验收</Text>
+</Slide>

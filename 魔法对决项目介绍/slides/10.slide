@@ -1,0 +1,11 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>09 / 当前成熟度</Text><Text style={{ fontSize: 15, color: '#718096' }}>VERIFIED · PENDING · NEXT</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>代码闭环已建立，真实设备与现场验收仍是关键缺口</Text>
+  <Box style={{ flexDirection: 'row', gap: 34, marginTop: 48 }}>
+    <Box style={{ width: 348, gap: 16 }}><Text style={{ fontSize: 23, fontWeight: 'bold', color: '#175EEC' }}>已验证</Text><Text style={{ fontSize: 18, lineHeight: 1.55 }}>• 引擎与模拟输入闭环<br />• 浏览器、构建和自动回归<br />• 本地媒体资源与大屏页面<br />• 部分 CAM 取帧、手柄连接历史<br />• 故障暂停与键盘降级路径</Text></Box>
+    <Box style={{ width: 348, paddingLeft: 23, borderLeft: '1px solid #D8E0EB', gap: 16 }}><Text style={{ fontSize: 23, fontWeight: 'bold', color: '#B56B00' }}>尚待真机验收</Text><Text style={{ fontSize: 18, lineHeight: 1.55 }}>• ASR 延迟、误识别与多人重叠<br />• 双人身份、距离和遮挡恢复<br />• Joy-Con 长稳、按键及震感<br />• 投影、摄像头镜像与现场音响<br />• 真实账号授权、余额与模型扣费</Text></Box>
+    <Box style={{ width: 348, paddingLeft: 23, borderLeft: '1px solid #D8E0EB', gap: 16 }}><Text style={{ fontSize: 23, fontWeight: 'bold' }}>下一步顺序</Text><Text style={{ fontSize: 18, lineHeight: 1.55 }}>1　冻结并对齐联调消息口径<br />2　做双人远 / 中近距离标注复测<br />3　排查手柄输入与掉线恢复<br />4　目标机器与投影连续对局<br />5　复盘性能、平衡与故障记录</Text></Box>
+  </Box>
+  <Box style={{ marginTop: 33, padding: 16, background: '#EEF3FB' }}><Text style={{ fontSize: 17, color: '#33445D' }}>所有真机缺口均按项目进度记录列出；当前结论不把模拟或历史单项设备测试外推为完整现场验收。</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>来源：docs/PROGRESS.md 截至 2026-12-20 的限制与待办</Text>
+</Slide>

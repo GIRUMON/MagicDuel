@@ -1,0 +1,29 @@
+WS 已连接
+接收 battle_state
+P1 昏昏倒地 按下至命中 1463.8 ms
+发送 0.20 ms {"version": "0.1", "event_id": "a9ed1c54-73f2-4fd5-b86c-aa39a0d96256", "type": "cast", "timestamp": "2026-12-17T13:21:51.477Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p1", "spell_id": "stupify"}}
+昏昏倒地 release_to_recv_ms=13.647
+P1 铁甲护身 按下至命中 1453.0 ms
+发送 0.17 ms {"version": "0.1", "event_id": "eb149c7a-eda4-48cd-b4bd-bdc9199ee268", "type": "cast", "timestamp": "2026-12-17T13:21:53.313Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p1", "spell_id": "protego"}}
+铁甲护身 release_to_recv_ms=8.708
+P1 除你武器 按下至命中 1460.1 ms
+发送 0.18 ms {"version": "0.1", "event_id": "b45e75a3-60a4-438b-9739-71c23042addb", "type": "cast", "timestamp": "2026-12-17T13:21:55.063Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p1", "spell_id": "expelliarmus"}}
+除你武器 release_to_recv_ms=12.432
+P1 愈合如初 按下至命中 1458.9 ms
+发送 0.17 ms {"version": "0.1", "event_id": "14623273-e007-47df-a80c-51c3f0132fc7", "type": "cast", "timestamp": "2026-12-17T13:21:56.838Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p1", "spell_id": "episkey"}}
+愈合如初 release_to_recv_ms=6.084
+control silent
+P2 火焰熊熊 按下至命中 1461.5 ms
+发送 0.18 ms {"version": "0.1", "event_id": "fd5092ad-7a81-4295-ae83-e56f0c68e820", "type": "cast", "timestamp": "2026-12-17T13:22:04.658Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p2", "spell_id": "incendio"}}
+火焰熊熊 release_to_recv_ms=8.168
+P2 钻心剜骨 按下至命中 1448.1 ms
+发送 0.15 ms {"version": "0.1", "event_id": "98f0256d-85a8-4697-83ca-076a39d42418", "type": "cast", "timestamp": "2026-12-17T13:22:06.546Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p2", "spell_id": "crucio"}}
+钻心剜骨 release_to_recv_ms=6.717
+P2 黑雾笼罩 按下至命中 1456.1 ms
+发送 0.15 ms {"version": "0.1", "event_id": "8f832cbd-d5c7-4309-9656-af0be9871d29", "type": "cast", "timestamp": "2026-12-17T13:22:08.321Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p2", "spell_id": "dark_mist"}}
+黑雾笼罩 release_to_recv_ms=11.937
+P2 阿瓦达索命 按下至命中 1458.5 ms
+发送 0.17 ms {"version": "0.1", "event_id": "a19204dc-9d5a-4e89-9654-0ab573c722a5", "type": "cast", "timestamp": "2026-12-17T13:22:10.368Z", "source": "perception", "match_id": "lab", "cast_window_id": "lab-1", "payload": {"player_id": "p2", "spell_id": "avada"}}
+阿瓦达索命 release_to_recv_ms=13.367
+control silent
+WS 已断开

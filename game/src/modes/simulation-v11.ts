@@ -12,14 +12,14 @@ export function simulateV11(options: SimulationOptions = {}): { summary: { match
   for (let index = 0; index < matches; index++) {
     const engine = new MatchEngine({ matchId: `v11-${index}`, mode: 'bot', seed: (options.seed ?? 20261218) + index, registry: MVP_REGISTRY, config: structuredClone(MVP_CONFIG) });
     engine.start({ red: MVP_LOADOUT.red, blue: MVP_LOADOUT.blue });
-    engine.setDistance({ zone: 'MID', ratio: 0.45, source: 'simulation' });
+    engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
     const bots = [new RuleBot({ playerId: 'red', reactionMs: options.reactionMs ?? 300, seed: index + 1, simple: index % 2 === 0 }), new RuleBot({ playerId: 'blue', reactionMs: options.reactionMs ?? 300, seed: index + 2 })];
     const max = options.maxDurationMs ?? 180000;
     while (engine.snapshot().phase === 'RUNNING' && engine.snapshot().timeMs < max) {
       const now = engine.snapshot().timeMs;
       for (const bot of bots) bot.update(engine);
-      const zone = (['CLOSE', 'MID', 'FAR'] as const)[Math.floor(now / 5000) % 3]!;
-      engine.setDistance({ zone, ratio: { CLOSE: 0.2, MID: 0.45, FAR: 0.75 }[zone], source: 'simulation' });
+      const zone = (['CLOSE', 'FAR'] as const)[Math.floor(now / 5000) % 2]!;
+      engine.setDistance({ zone, ratio: { CLOSE: 0.25, FAR: 0.7 }[zone], source: 'simulation' });
       engine.advanceTo(now + 100);
     }
     if (engine.snapshot().phase !== 'FINISHED') engine.abort('simulation_timeout');

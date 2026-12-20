@@ -1,0 +1,16 @@
+{
+ "version":"motion-v1",
+ "defaults":{"perfectThreshold":0.85,"minCoverage":0.9,"preRollMs":150,"updateHz":20,"maxTailGapMs":120},
+ "overlay":{"P1":"90 202 255","P2":"255 79 102","durationMs":460},
+ "spells":{
+ "stupify":["P1","directDamage",18,21,["Flick"]],
+ "protego":["P1","shieldDurability",30,36,["Flick","Stability"]],
+ "expelliarmus":["P1","interruptMultiplier",1,1.15,["Flick","Stability"]],
+ "episkey":["P1","heal",25,30,["Rotation","Smoothness"]],
+ "incendio":["P2","directDamage",22,26,["Flick","Smoothness"]],
+ "crucio":["P2","tickDamage",5,6,["Rotation","Stability"]],
+ "dark_mist":["P2","reduction",0.40,0.45,["Rotation"]],
+ "avada":["P2","directDamage",55,60,["Stability"]]
+ },
+ "columns":["player","target","baselineReference","perfect","evaluators"]
+}

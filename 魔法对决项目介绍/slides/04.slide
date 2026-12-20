@@ -1,0 +1,19 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>03 / 感知与设备接入</Text><Text style={{ fontSize: 15, color: '#718096' }}>PERCEPTION · DEVICE ADAPTERS</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>设备接入从单点实验推进到可联调的数据通路</Text>
+  <Box style={{ flexDirection: 'row', gap: 44, marginTop: 48 }}>
+    <Box style={{ width: 520, gap: 25 }}>
+      <Text style={{ fontSize: 22, fontWeight: 'bold' }}>已落地的工程能力</Text>
+      <Text style={{ fontSize: 19, lineHeight: 1.55 }}>• 松果 CAM：板端姿态检测、视频帧采集、USB 虚拟网卡 SSH 通路<br />• 双人绑定：踝点、场地标定、遮挡与短时丢失状态<br />• Joy-Con：双柄连接、按键输入、独立震动请求<br />• 感知联调：距离、施法、杖尖/躯干坐标与状态消息<br />• 本机回放：录制与复查感知链路，摄像头画面仅作展示</Text>
+      <Box style={{ padding: 17, background: '#EEF3FB', borderRadius: 12 }}><Text style={{ fontSize: 17, color: '#33445D', lineHeight: 1.45 }}>边界原则：输入是观测与候选；游戏端决定是否接受及如何结算。</Text></Box>
+    </Box>
+    <Box style={{ width: 500, padding: 26, gap: 20, background: '#F6F8FC', borderRadius: 16 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold' }}>实测片段（仓库记录）</Text>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#175EEC' }}>≈30 FPS</Text>
+      <Text style={{ fontSize: 17, color: '#536176' }}>松果 CAM 取帧记录：600 帧约 30.12 FPS；板端检测与编码 P50 20.16 ms、P95 30.18 ms。</Text>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1B2638' }}>性能数字不等于识别质量</Text>
+      <Text style={{ fontSize: 17, color: '#536176', lineHeight: 1.45 }}>现场样本曾受失焦、地面不完整入镜和双人站位不足影响；身份连续性、距离准确度和遮挡恢复仍需现场标注验证。</Text>
+    </Box>
+  </Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>来源：docs/PROGRESS.md · 2026-12-17 至 12-20 记录；不是新一轮真机验收</Text>
+</Slide>

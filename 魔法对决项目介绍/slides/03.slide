@@ -1,0 +1,16 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>02 / 总体架构</Text><Text style={{ fontSize: 15, color: '#718096' }}>PIPELINE · AUTHORITY · FEEDBACK</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>事件流把感知、引擎和呈现连接起来</Text>
+  <Text style={{ fontSize: 18, color: '#536176', marginTop: 8 }}>每一层只承担明确职责：设备输出观测，游戏引擎发布权威状态。</Text>
+  <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 55 }}>
+    <Box style={{ width: 238, height: 238, padding: 20, justifyContent: 'center', gap: 10, background: '#EEF3FB', borderRadius: 18 }}><Text style={{ fontSize: 17, color: '#175EEC' }}>01 · 感知层</Text><Text style={{ fontSize: 26, fontWeight: 'bold' }}>相机 / CAM<br />语音 / 手柄</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>采集、身份绑定、距离与动作候选</Text></Box>
+    <Text style={{ fontSize: 28, color: '#7890B2' }}>→</Text>
+    <Box style={{ width: 215, height: 238, padding: 20, justifyContent: 'center', gap: 10, background: '#E2ECFF', borderRadius: 18 }}><Text style={{ fontSize: 17, color: '#175EEC' }}>02 · 接入边界</Text><Text style={{ fontSize: 25, fontWeight: 'bold' }}>事件适配器</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>校验输入、映射玩家与距离、传递反馈</Text></Box>
+    <Text style={{ fontSize: 28, color: '#7890B2' }}>→</Text>
+    <Box style={{ width: 238, height: 238, padding: 20, justifyContent: 'center', gap: 10, background: '#0F1C35', borderRadius: 18 }}><Text style={{ fontSize: 17, color: '#83A9FF' }}>03 · 权威核心</Text><Text style={{ fontSize: 26, fontWeight: 'bold', color: '#FFFFFF' }}>MatchEngine</Text><Text style={{ fontSize: 16, color: '#D0D8E6', lineHeight: 1.45 }}>检查规则、结算状态、发布事件</Text></Box>
+    <Text style={{ fontSize: 28, color: '#7890B2' }}>→</Text>
+    <Box style={{ width: 215, height: 238, padding: 20, justifyContent: 'center', gap: 10, background: '#EEF3FB', borderRadius: 18 }}><Text style={{ fontSize: 17, color: '#175EEC' }}>04 · 呈现层</Text><Text style={{ fontSize: 25, fontWeight: 'bold' }}>大屏 / 音频</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>读取状态与事件，生成 HUD 和演出</Text></Box>
+  </Box>
+  <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 32, paddingTop: 17, borderTop: '1px solid #D8E0EB' }}><Text style={{ fontSize: 17, color: '#536176' }}>回传：ACK / 玩家状态 / 快照 / 反馈 → 感知设备与大屏</Text><Text style={{ fontSize: 17, fontWeight: 'bold', color: '#175EEC' }}>裁定权始终在引擎</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>来源：docs/DESIGN.md、docs/PROTOCOL.md、game/README.md</Text>
+</Slide>
