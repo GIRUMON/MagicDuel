@@ -422,3 +422,21 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - 根目录切换到已上传的 `codex/wand-wave` 第二版提交 `03a10e5`，启动脚本、游戏端、感知端和素材都从根目录读取。
 - 删除旧的 `.local/wand-wave`、同级 `dev/game` 工作树、嵌套 `MagicDuel` 项目、旧实验素材、构建输出、日志和缓存。保留根目录 `.venv` 以及 `.local/pose.task` 作为本地硬件开发依赖。
 - `duel.cmd`、`pinea.cmd` 和 README 不再指向 `.local` 工作树。当前清理只涉及工作区文件布局，没有修改共享协议或引擎规则。
+
+## 2026-12-20 · TokenDance 余额复盘与回放解锁
+
+- 将 TokenDance PKCE 连接入口放到开始页。结算页不会再弹出 OAuth；模型调用携带固定 `X-App-URL`，并按 TokenDance 平台模型价格从用户账户余额扣费。
+- 移除游戏内 payment session、二维码、支付宝入口和固定 ¥1 回放订单。余额不足时打开 `https://tokendance.space/balance`；“已充值，继续”先查账户余额，余额为正才重试暂存的原始模型请求，余额为零或查询失败时不重试。
+- 模型复盘成功后开放当前页面的本场回放并保留原播放接口。删除 `qrcode` 依赖。OAuth Key 只保存在当前页面运行时。
+- 验证结果：`npm run typecheck` 通过；`npm test` 76/76 通过；`npm run test:tokenpay-browser` 通过，包含 PKCE、归因请求头、余额不足与重试、无站内支付会话及回放播放模拟。
+
+### 已知限制
+
+- 浏览器自动化使用模拟 TokenDance 响应，未验证真实账户授权、余额扣款或充值到账；刷新页面后需重新连接。
+- 回放授权状态只在当前浏览器页面生效，前端 gate 可被开发者工具绕过。需要服务端验证或受保护的回放交付，才能作为防篡改的生产付费墙。
+
+## 2026-12-20 - Hardware screen matches keyboard HUD
+
+- Hardware mode keeps the existing WebSocket, perception events, and game state flow. The legacy Joy-Con readout is hidden so the arena uses the same HUD as keyboard and bot modes.
+- Camera frame and video containers are hidden on the projection surface. The courtyard fallback remains visible as the arena background.
+- Validation for this pass is limited to the production build and `git diff --check`. No hardware or projector acceptance is claimed.

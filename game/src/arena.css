@@ -76,6 +76,41 @@
   opacity: 0;
 }
 
+/* Hardware mode may inject the legacy Joy-Con readout. Keep the public arena
+   HUD identical to keyboard and bot modes, and keep camera frames off the
+   projection surface. The WebSocket still consumes camera and device events
+   for gameplay and feedback. */
+body.pad-mode #handsets,
+.camera-frame,
+.video-streams {
+  display: none !important;
+}
+
+.battle-stage.video-live .venue-fallback {
+  opacity: 1 !important;
+}
+
+body.pad-mode .hud-player {
+  display: block !important;
+}
+
+body.pad-mode .spell-dock {
+  display: flex !important;
+}
+
+body.pad-mode .distance-bar,
+body.pad-mode .event-feed {
+  display: block !important;
+}
+
+body.pad-mode #pause {
+  display: inline-block !important;
+}
+
+body.pad-mode .pause-overlay span {
+  display: block !important;
+}
+
 .arena-vfx-layer {
   position: fixed;
   inset: 0;
