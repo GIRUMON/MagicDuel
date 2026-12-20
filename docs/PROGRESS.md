@@ -425,10 +425,10 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 
 ## 2026-12-20 · TokenDance 余额复盘与回放解锁
 
-- 将 TokenDance PKCE 连接入口放到开始页。结算页不会再弹出 OAuth；模型调用携带固定 `X-App-URL`，并按 TokenDance 平台模型价格从用户账户余额扣费。
+- 将 TokenDance PKCE 连接入口放到开始页。结算页不会再弹出 OAuth；复盘指定付费模型 `kimi-k3.1-pro`，请求携带固定 `X-App-URL`，并按 TokenDance 平台模型价格从用户账户余额扣费。
 - 移除游戏内 payment session、二维码、支付宝入口和固定 ¥1 回放订单。余额不足时打开 `https://tokendance.space/balance`；“已充值，继续”先查账户余额，余额为正才重试暂存的原始模型请求，余额为零或查询失败时不重试。
 - 模型复盘成功后开放当前页面的本场回放并保留原播放接口。删除 `qrcode` 依赖。OAuth Key 只保存在当前页面运行时。
-- 验证结果：`npm run typecheck` 通过；`npm test` 76/76 通过；`npm run test:tokenpay-browser` 通过，包含 PKCE、归因请求头、余额不足与重试、无站内支付会话及回放播放模拟。
+- 验证结果：`npm run typecheck` 通过；`npm test` 76/76 通过；`npm run test:tokenpay-browser` 和通用 `npm run test:browser` 通过。浏览器验证使用本机 Edge 和模拟 TokenDance 响应，覆盖 PKCE、归因请求头、余额不足与重试、无站内支付会话及回放播放模拟。
 
 ### 已知限制
 
@@ -440,3 +440,9 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Hardware mode keeps the existing WebSocket, perception events, and game state flow. The legacy Joy-Con readout is hidden so the arena uses the same HUD as keyboard and bot modes.
 - Camera frame and video containers are hidden on the projection surface. The courtyard fallback remains visible as the arena background.
 - Validation for this pass is limited to the production build and `git diff --check`. No hardware or projector acceptance is claimed.
+
+## 2026-12-20 - Smaller combat feedback and longer cooldowns
+
+- Removed the large arena banners for retreat warnings, spell action cues, and the Avada release warning. Characters now show a compact cast name and progress bar above their heads while charging.
+- Increased the eight V1.1 active spell cooldowns to 5 to 15 seconds. Existing cast durations, engine events, and interruption rules remain unchanged.
+- Validation is limited to the production build and `git diff --check`. Balance values are a first playtest pass and still need an onsite match.

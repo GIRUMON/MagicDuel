@@ -133,7 +133,7 @@ function showArena(): void {
       <img id="camera-frame-stream" class="camera-frame hidden" alt="">
       <div class="video-streams"><div class="video-slot red"><video id="red-video" autoplay playsinline muted></video></div><div class="video-slot blue"><video id="blue-video" autoplay playsinline muted></video></div></div>
     </section>
-    <div class="arena-vfx-layer" aria-hidden="true"><canvas id="vfx-canvas"></canvas>${(['red', 'blue'] as const).map((id) => { const hero = id === 'red' ? 'harry' : 'voldemort'; return `<div class="duel-character ${id}" id="character-${id}" data-pose="idle"><span class="character-shadow"></span><span class="character-shield"></span><img class="character-art" src="/assets/sprites/${hero}_idle.png" alt=""><span class="character-projectile"></span></div>`; }).join('')}<div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div></div>
+    <div class="arena-vfx-layer" aria-hidden="true"><canvas id="vfx-canvas"></canvas>${(['red', 'blue'] as const).map((id) => { const hero = id === 'red' ? 'harry' : 'voldemort'; return `<div class="duel-character ${id}" id="character-${id}" data-pose="idle"><span class="character-charge" id="charge-${id}"><b></b><i><em></em></i></span><span class="character-shadow"></span><span class="character-shield"></span><img class="character-art" src="/assets/sprites/${hero}_idle.png" alt=""><span class="character-projectile"></span></div>`; }).join('')}<div class="md-perfect" data-side="left" data-team="P1"></div><div class="md-perfect" data-side="right" data-team="P2"></div></div>
     <main class="arena-hud">
       <header class="top-hud">
         ${(['red', 'blue'] as const).map((id) => { const isHarry = id === 'red'; return `<section class="hud-player ${id}" id="panel-${id}"><header class="player-heading"><img class="faction-emblem" src="/assets/ui/${isHarry ? 'emblem_harry' : 'emblem_voldemort'}.png" alt=""><div class="faction-name"><small>${isHarry ? 'P1' : 'P2'}</small><h2>${isHarry ? '哈利派' : '伏地魔派'}</h2></div><strong class="perfect-badge" id="perfect-${id}">PERFECT</strong><span class="player-state" id="state-${id}">空闲</span></header><div class="hud-resource"><label>生命</label><div class="bar hp"><i class="hp-buffer" id="hpbuffer-${id}"></i><i class="hp-fill" id="hpbar-${id}"></i></div><b id="hp-${id}">100 / 100</b></div><div class="hud-resource"><label>魔力</label><div class="bar mp"><i id="mpbar-${id}"></i></div><b id="mp-${id}">100 / 100</b></div><div class="cast-summary"><div class="cast-line"><span>当前施法 <b id="cast-${id}">待施法</b></span><div class="cast-progress"><i id="castbar-${id}"></i></div><span>下一招 <b id="next-${id}">空</b></span></div><small id="castdetail-${id}">队列为空</small><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div></div></section>`; }).join('')}
@@ -240,6 +240,22 @@ function updateCharacter(player: PlayerId, state: PlayerSnapshot): void {
   character.classList.toggle('is-blocking', blocked && !knockedOut);
   character.classList.toggle('is-casting', casting && !knockedOut && !blocked);
   character.classList.toggle('is-hitting', hit && !knockedOut);
+  const charge = character.querySelector<HTMLElement>('.character-charge');
+  const chargeLabel = charge?.querySelector('b');
+  const chargeFill = charge?.querySelector<HTMLElement>('em');
+  const activeCast = state.currentCast;
+  if (charge && chargeLabel && chargeFill && activeCast) {
+    const duration = Math.max(1, activeCast.completesAtMs - activeCast.startedAtMs);
+    const progress = Math.max(0, Math.min(1, (snapshot!.timeMs - activeCast.startedAtMs) / duration));
+    const remaining = Math.max(0, (activeCast.completesAtMs - snapshot!.timeMs) / 1000);
+    chargeLabel.textContent = `${MVP_REGISTRY.spells.get(activeCast.spellId)?.name ?? activeCast.spellId} · ${remaining.toFixed(1)}s`;
+    chargeFill.style.width = `${progress * 100}%`;
+    charge.classList.add('active');
+  } else if (charge && chargeLabel && chargeFill) {
+    charge.classList.remove('active');
+    chargeLabel.textContent = '';
+    chargeFill.style.width = '0%';
+  }
 }
 
 function processEvents(): void {

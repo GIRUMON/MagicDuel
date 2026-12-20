@@ -1472,6 +1472,12 @@ body.pad-mode .pause-overlay span {
 .action-cue.cue-twist span { animation-name: cue-twist; }
 .action-cue.cue-hold span { animation-name: cue-hold; }
 
+/* Keep the projection readable. Combat feedback stays in the HUD and replay
+   log while the large center banners remain disabled. */
+.arena-page .warning,
+.arena-page .green-warning,
+.arena-page .action-cue { display: none !important; }
+
 .wave-banner {
   top: clamp(445px, 60vh, 650px);
   display: grid;
@@ -1506,6 +1512,13 @@ body.pad-mode .pause-overlay span {
 .duel-character{--step:25px;--ko-turn:90deg;position:absolute;bottom:clamp(102px,13.5vh,160px);z-index:2;width:clamp(270px,29vw,520px);height:min(49vh,540px);transform:translateX(-50%);transform-origin:bottom center;pointer-events:none}
 .duel-character.red{left:27%;--step:25px;--ko-turn:90deg}
 .duel-character.blue{left:73%;--step:-25px;--ko-turn:-90deg}
+.character-charge{position:absolute;left:18%;right:18%;top:-28px;z-index:4;display:none;padding:5px 8px;border:1px solid rgba(91,72,39,.72);border-radius:999px;background:rgba(248,243,230,.94);color:#3c3022;box-shadow:0 3px 10px rgba(38,27,16,.2);font-size:clamp(10px,.85vw,14px);font-weight:900;text-align:center;white-space:nowrap}
+.character-charge.active{display:block}
+.character-charge>b{display:block;overflow:hidden;text-overflow:ellipsis}
+.character-charge>i{display:block;height:4px;margin-top:4px;overflow:hidden;border-radius:4px;background:#d9c9aa}
+.character-charge>i>em{display:block;width:0;height:100%;border-radius:inherit;background:#bd7a2b;transition:width 80ms linear}
+.duel-character.blue .character-charge{border-color:rgba(23,108,82,.7)}
+.duel-character.blue .character-charge>i>em{background:#176c52}
 .character-shadow{position:absolute;left:14%;right:14%;bottom:0;height:9%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.52),transparent 70%);filter:blur(3px)}
 .character-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform-origin:bottom center;animation:character-breathe 1.5s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(34,24,13,.16))}
 .character-shield{position:absolute;display:none;left:54%;top:37%;z-index:2;width:42%;height:42%;border:4px solid rgba(81,203,239,.7);border-radius:50%;background:radial-gradient(ellipse,rgba(99,218,255,.16),rgba(111,208,242,.06) 60%,transparent 70%);box-shadow:0 0 18px 5px rgba(60,194,236,.38),inset 0 0 18px rgba(114,228,255,.3)}
