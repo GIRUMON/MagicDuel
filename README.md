@@ -4,7 +4,7 @@ MagicDuel 是一个 72 小时双人黑客松项目。松果 CAM 识别真人走�
 
 ## 游戏端独立试玩
 
-已合入 `dev/game` 的完整游戏端、素材和验证脚本。没有硬件时可直接运行：
+当前工作树就是已上传的第二版 `codex/wand-wave`，完整游戏端、素材和验证脚本都在根目录。没有硬件时可直接运行：
 
 ```powershell
 cd game
@@ -18,12 +18,12 @@ npm run dev
 
 **大屏看自己这一侧。** 浏览器 F11 全屏，开局后默认展示手柄大字提示，按 H 可切回原界面。P1 看左侧方向键，P2 看右侧字母键。绿色表示当前距离、冷却和魔力允许，黄框标记刚按的键，大字显示实际施法或最近结果。排队期间看「下一招」，等引擎确认后再判断是否放出。「靠近 / 拉远」指两人之间的距离。窗口小于 901×520 CSS 像素时保留原布局。
 
-1. 关闭旧感知面板。双击 `duel.cmd`，等松果画面和两只手柄上线。浏览器已预选「真实感知」。如果网页没打开，点面板「打开游戏大屏」。
+1. 双击根目录的 `duel.cmd`。有 `.venv` 时启动松果 CAM USB 模式，没有 `.venv` 时自动退回键盘模式并打开游戏网页。
 2. 想留一段走位供调试时，先征得入镜者同意，在**感知面板**按 **F8**，看到红色录像标记后切回浏览器。再按一次 F8 可提前停止，最多 60 秒。默认关闭，只存松果原始画面、同帧姿态、时间和四角标定，不录音、不录屏。
 3. 在**游戏网页**按 **Enter**。两人按画面左 P1、右 P2 站定，双脚入镜，间隔约 1.8 米。确认显示近距或远距后先试左柄 ↑ 和右柄 X，再试靠近、拉远、离场和返回。短暂遮挡时停止送新距离，持续丢失发空距离，引擎暂停，双人恢复后继续。网页 F2 重开。每次新开大屏连接都会开始新局，只保留一个游戏页。
 4. 结束后关闭感知面板和旧网页。双击 `replay.cmd` 循环播放最近一次走位，网页按 Enter 开局，手柄继续实时施法。指定片段可用 `.\replay.cmd .local\recordings\时间目录`。每轮重新绑定，场地与姿态取自录像，滑块可重调。回放用于复查站位与距离，不重跑板端模型、不重放按键或战果。素材位于 `.local/recordings/`，调试完可删除对应目录，已排除在 Git 外。
 
-联调固定使用队友 `dev/game@82e8d59`。首次启动需 Git 私库权限、Node.js 和 npm，以及下文的 Python 环境。脚本在 `.local/teammate` 建立独立工作树、安装锁定依赖并构建，后续可离线启动。网页由本机 5173–5189 中的空闲端口提供，WS 使用 8765。每局由 `perception/game_bridge.mjs` 调用队友的 `PerceptionBridge`，只在运行中推进时间。无需另开 `npm run bridge` 或 `pinea.cmd`。仅服务本机，不传视频到游戏。实际日志见 `.local/lab.log`。
+联调直接使用根目录的 `game/`、`perception/` 和 `duel.cmd`，不再创建额外工作树。首次启动硬件模式需要根目录 `.venv` 和 Python 依赖。网页由本机 5173–5189 中的空闲端口提供，WS 使用 8765。无需从 `.local` 目录启动。
 
 **本版限制**　网页仍显示队友的语音教学，现场以四键为准。游戏固定 P1、P2 阵营，当前队列只追加，L/R 清队列请求不生效。网页暂停按钮未接入硬件模式，失去追踪时由引擎自动暂停。共享协议仍为草案，联调只在本地使用游戏端候选事件。
 
@@ -153,6 +153,6 @@ git push
 - [72 小时路线图](docs/ROADMAP.md)
 - [当前进度和验收记录](docs/PROGRESS.md)
 
-## V1.4 integrated game screen
+## 当前第二版
 
-The current integration branch includes teammate `dev/game@c31e7b7`, with the V1.4 full-screen arena and motion rewards merged into the existing onsite perception bridge. Use the independent game commands above for a hardware-free playtest. Hardware mode remains available through the existing local bridge.
+第二版包含近/远两档距离、对波、羊皮纸大屏、角色动画、咒语与解说音频、TokenDance 回放支付和 USB CAM 启动降级。运行入口固定在当前根目录，`.local/wand-wave` 已清理。
