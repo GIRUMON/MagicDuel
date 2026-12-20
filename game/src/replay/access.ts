@@ -65,7 +65,7 @@ export class ReplayAccessController {
   private _error: string | undefined;
 
   constructor(
-    private readonly gateway: ReplayPaymentGateway,
+    private readonly gateway: ReplayPaymentGateway = { purchaseReplay: async () => ({ status: 'error', message: 'Replay payment is not configured' }) },
     storage: Storage | null = null,
     now: () => number = () => Date.now(),
   ) {
@@ -85,6 +85,17 @@ export class ReplayAccessController {
 
   entitlement(replayId: string): ReplayEntitlement | null {
     return this.hasAccess(replayId) ? structuredClone(this.entitlements.get(replayId)!) : null;
+  }
+
+  /** Grant current-session access after an authoritative payment confirmation. */
+  grant(replayId: string): boolean {
+    if (!replayId.trim()) return false;
+    const entitlement: ReplayEntitlement = { replayId, purchasedAt: this.now() };
+    this.entitlements.set(replayId, entitlement);
+    this.save();
+    this._state = 'unlocked';
+    this._error = undefined;
+    return true;
   }
 
   /** Return a replay result without initiating a payment when already entitled. */

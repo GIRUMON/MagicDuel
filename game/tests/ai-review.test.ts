@@ -14,60 +14,81 @@ test('AI review messages retain authoritative match result and cap event history
   assert.equal(request.eventLog[0], 'event-60');
 });
 
-test('model request sends attributed completion and preserves exact original messages for retry', async () => {
-  let completionCalls = 0;
+test('review without pre-game authorization asks for connection and does not call the model', async () => {
+  let modelCalls = 0;
+  const review = new TokenDanceAiReview(new TokenDanceClient({ fetchImpl: async () => { modelCalls++; throw new Error('request should not run'); } }));
+  const result = await review.generate(buildReviewMessages({ matchId: 'm-1' }, []));
+  assert.equal(result.status, 'authorization_required');
+  assert.equal(modelCalls, 0);
+  assert.equal(review.hasPendingRequest(), true);
+});
+
+test('insufficient balance does not retry until balance is positive and preserves the original request', async () => {
+  let accountBalance = 20;
+  let modelCalls = 0;
   let capturedBody: { model: string; messages: ChatMessage[] } | undefined;
   const client = new TokenDanceClient({ apiKey: 'test-key', fetchImpl: async (input, init) => {
     const url = String(input);
-    if (url.endsWith('/portal/api/v1/user/balance')) return response({ balance: { credits: 20, credits_used: 0, balance: 20 } });
+    if (url.endsWith('/portal/api/v1/user/balance')) return response({ balance: { credits: 20, credits_used: 20 - accountBalance, balance: accountBalance } });
     if (url.endsWith('/gateway/v1/chat/completions')) {
-      completionCalls++;
+      modelCalls++;
       assert.equal(new Headers(init?.headers).get('X-App-URL'), 'https://tokendance.space/apps/01MA4RT7R9JM5MT6CNVAZ7SC2Q');
       capturedBody = JSON.parse(String(init?.body));
-      if (completionCalls === 1) return response({ error: { message: 'insufficient balance' } }, 402, { 'TokenDance-Recovery-Action': 'top_up_balance' });
+      if (modelCalls === 1) return response({ error: { message: 'insufficient balance' } }, 402, { 'TokenDance-Recovery-Action': 'top_up_balance' });
       return response({ choices: [{ message: { content: '比赛回顾成功' } }] });
     }
     throw new Error(`Unexpected URL ${url}`);
   } });
   const review = new TokenDanceAiReview(client);
   const original = buildReviewMessages({ matchId: 'm-2', winner: 'blue' }, ['CAST_STARTED', 'MATCH_ENDED']);
-  const first = await review.generate(original, null);
+  const first = await review.generate(original);
   assert.equal(first.status, 'recharge_required');
   assert.equal(isRechargeFailure(new TokenDanceApiError(402, 'no balance', {}, 'top_up_balance')), true);
   assert.equal(review.hasPendingRequest(), true);
+  assert.equal(capturedBody?.model, 'kimi-k3.1-pro');
   const originalBody = structuredClone(capturedBody);
 
-  const retried = await review.retryPendingRequest();
+  accountBalance = 0;
+  const beforeFunds = await review.continueAfterBalanceTopUp();
+  assert.equal(beforeFunds.status, 'recharge_required');
+  assert.equal(modelCalls, 1, 'zero balance must not retry the model request');
+
+  accountBalance = 0.25;
+  const retried = await review.continueAfterBalanceTopUp();
   assert.deepEqual(retried, { status: 'success', text: '比赛回顾成功' });
   assert.deepEqual(capturedBody, originalBody);
+  assert.equal(modelCalls, 2);
   assert.equal(review.hasPendingRequest(), false);
 });
 
-test('recharge confirmation retries only after paid status', async () => {
+test('balance lookup failure does not retry the preserved request', async () => {
   let modelCalls = 0;
-  let paymentChecks = 0;
-  const session = { id: 'pay-1', amount: 1, status: 'pending', payment_url: 'https://pay.invalid/qr', status_url: 'https://tokendance.space/portal/api/v1/payment/sessions/pay-1', expired_at: 9_999_999_999, created_at: 1 };
+  let balanceChecks = 0;
   const client = new TokenDanceClient({ apiKey: 'test-key', fetchImpl: async (input) => {
     const url = String(input);
-    if (url.endsWith('/portal/api/v1/user/balance')) return response({ balance: { credits: 10, credits_used: 0, balance: 10 } });
+    if (url.endsWith('/portal/api/v1/user/balance')) {
+      balanceChecks++;
+      if (balanceChecks === 1) return response({ balance: { credits: 1, credits_used: 1, balance: 0 } });
+      return response({ error: { message: 'balance unavailable' } }, 503);
+    }
     if (url.endsWith('/gateway/v1/chat/completions')) {
       modelCalls++;
-      return modelCalls === 1
-        ? response({ error: { message: 'insufficient balance' } }, 402, { 'TokenDance-Recovery-Action': 'top_up_balance' })
-        : response({ choices: [{ message: { content: '复盘' } }] });
-    }
-    if (url.endsWith('/portal/api/v1/payment/sessions')) return response({ session });
-    if (url.endsWith('/portal/api/v1/payment/sessions/pay-1')) {
-      paymentChecks++;
-      return response({ session: { ...session, status: paymentChecks === 1 ? 'pending' : 'paid' } });
+      return response({ error: { message: 'insufficient balance' } }, 402, { 'TokenDance-Recovery-Action': 'top_up_balance' });
     }
     throw new Error(`Unexpected URL ${url}`);
   } });
   const review = new TokenDanceAiReview(client);
-  assert.equal((await review.generate(buildReviewMessages({ matchId: 'm-3' }, []), null)).status, 'recharge_required');
-  await review.createRechargeSession(1);
-  assert.equal((await review.continueAfterRecharge()).status, 'pending_payment');
+  assert.equal((await review.generate(buildReviewMessages({ matchId: 'm-3' }, []))).status, 'recharge_required');
+  assert.equal((await review.continueAfterBalanceTopUp()).status, 'error');
   assert.equal(modelCalls, 1);
-  assert.equal((await review.continueAfterRecharge()).status, 'success');
-  assert.equal(modelCalls, 2);
+});
+
+test('cycle quota recovery is reported separately from an account top-up', async () => {
+  const client = new TokenDanceClient({ apiKey: 'test-key', fetchImpl: async (input) => {
+    const url = String(input);
+    if (url.endsWith('/portal/api/v1/user/balance')) return response({ balance: { credits: 20, credits_used: 0, balance: 20 } });
+    return response({ error: { message: 'quota exhausted' } }, 429, { 'TokenDance-Recovery-Action': 'api_key_quota' });
+  } });
+  const review = new TokenDanceAiReview(client);
+  assert.equal((await review.generate(buildReviewMessages({ matchId: 'm-4' }, []))).status, 'quota_required');
 });

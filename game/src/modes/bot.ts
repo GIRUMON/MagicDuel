@@ -37,7 +37,7 @@ export class RuleBot {
     this.state.nextDecisionAt = snapshot.timeMs + this.reactionMs;
     const me = snapshot.players[this.playerId];
     const opponent = snapshot.players[this.playerId === 'red' ? 'blue' : 'red'];
-    if (me.hp <= 0 || me.queue.length >= this.maxQueued) return;
+    if (me.hp <= 0 || me.currentCast || me.queue.length > 0 || me.queue.length >= this.maxQueued) return;
 
     const queued = new Set(me.queue.map((entry) => entry.spellId));
     const cooldown = new Map(me.cooldowns.map((entry) => [entry.spellId, entry.remainingMs]));
@@ -92,10 +92,7 @@ export class RuleBot {
       return;
     }
 
-    // Stabilize before committing to a long cast when the opponent can threaten it.
-    if (opponent.currentCast && me.currentCast && me.currentCast.completesAtMs - snapshot.timeMs > 2000 && canQueue('focus', 15)) {
-      if (submit('focus')) return;
-    }
+    // The bot can only submit while idle. A new decision is made after the cast completes.
     if (me.hp <= 45 && canQueue('heal', 25)) {
       if (submit('heal')) return;
     }

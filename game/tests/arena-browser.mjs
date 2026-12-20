@@ -42,11 +42,13 @@ try {
   await page.keyboard.press('Space'); await page.locator('#pause-overlay').waitFor({ state: 'visible' });
   await page.keyboard.press('Space'); await page.locator('#pause-overlay').waitFor({ state: 'hidden' });
   await page.keyboard.press('F2'); await page.waitForTimeout(150);
-  if (await page.locator('#qcount-red').textContent() !== '0') throw new Error('Restart did not clear queue');
+  if (await page.locator('#cast-red').textContent() !== '待施法') throw new Error('Restart did not clear current cast');
   await page.keyboard.press('e');
-  await page.locator('#action-cue').waitFor({ state: 'visible' });
-  if (!(await page.locator('#action-cue-motion').textContent())?.includes('横向挥杖')) throw new Error('Spell action cue did not match the pressed spell');
-  await page.keyboard.press('u');
+  await page.keyboard.press('q');
+  await page.locator('#toast').waitFor({ state: 'visible' });
+  if (!(await page.locator('#toast').textContent())?.includes('法术冲突')) throw new Error('Rapid cast conflict was not shown');
+  await page.keyboard.press('F2'); await page.waitForTimeout(100);
+  await page.keyboard.press('q'); await page.keyboard.press('u');
   await page.locator('#wave-banner').waitFor({ state: 'visible' });
   if (!(await page.locator('#wave-title').textContent())?.includes('对波')) throw new Error('Near-simultaneous casts did not show the wave prompt');
   if (report.errors.length) throw new Error(report.errors.join('\n'));

@@ -4,17 +4,16 @@ import {
   TokenDanceApiError,
   TokenDanceClient,
   type ChatMessage,
-  type PaymentSession,
 } from './tokendance.js';
 
 export type AiReviewResult =
   | { status: 'success'; text: string }
   | { status: 'authorization_required'; message: string }
   | { status: 'recharge_required'; message: string }
-  | { status: 'pending_payment'; message: string }
+  | { status: 'quota_required'; message: string }
   | { status: 'error'; message: string };
 
-const MODEL_ID = 'deepseek-flash-latest';
+const MODEL_ID = 'kimi-k3.1-pro';
 const CALLBACK_PAGE = '/token-callback.html';
 const AUTH_TIMEOUT_MS = 5 * 60_000;
 
@@ -35,7 +34,6 @@ export function buildReviewMessages(snapshot: unknown, eventLog: string[]): Chat
 
 export class TokenDanceAiReview {
   private pendingMessages: ChatMessage[] | undefined;
-  private rechargeSession: PaymentSession | undefined;
   private authorizationPromise: Promise<void> | undefined;
 
   constructor(readonly client = new TokenDanceClient()) {}
@@ -44,8 +42,8 @@ export class TokenDanceAiReview {
     return this.client.checkConnection();
   }
 
-  async connect(popup: Window | null): Promise<boolean> {
-    if (await this.client.checkConnection()) {
+  async connect(popup: Window | null = null, forceAuthorization = false): Promise<boolean> {
+    if (!forceAuthorization && await this.client.checkConnection()) {
       popup?.close();
       return true;
     }
@@ -54,14 +52,11 @@ export class TokenDanceAiReview {
     return true;
   }
 
-  async generate(messages: ChatMessage[], popup: Window | null): Promise<AiReviewResult> {
+  async generate(messages: ChatMessage[]): Promise<AiReviewResult> {
     this.pendingMessages = structuredClone(messages);
     try {
       if (!await this.client.checkConnection()) {
-        if (!popup || popup.closed) return { status: 'authorization_required', message: '请连接 TokenDance 后继续生成复盘。' };
-        await this.authorize(popup);
-      } else {
-        popup?.close();
+        return { status: 'authorization_required', message: '请先在开始页面连接 TokenDance，再生成复盘。' };
       }
       return await this.submitPendingRequest();
     } catch (error) {
@@ -69,35 +64,34 @@ export class TokenDanceAiReview {
         this.client.setApiKey(undefined);
         return { status: 'authorization_required', message: error.message };
       }
+      if (error instanceof TokenDanceApiError && error.recoveryAction === 'api_key_quota') {
+        return { status: 'quota_required', message: '这把 TokenDance Key 的周期额度已用完。请等待额度重置，或重新授权可用额度的 Key。' };
+      }
       return { status: 'error', message: error instanceof Error ? error.message : 'TokenDance 请求失败。' };
     }
   }
 
   hasPendingRequest(): boolean { return this.pendingMessages !== undefined; }
-  get currentRechargeSession(): PaymentSession | undefined { return this.rechargeSession; }
 
-  async createRechargeSession(amount: number): Promise<PaymentSession> {
-    if (!this.pendingMessages) throw new Error('当前没有等待重试的 AI 请求。');
-    this.rechargeSession = await this.client.createPaymentSession(amount);
-    return this.rechargeSession;
-  }
-
-  async checkRechargeStatus(): Promise<PaymentSession> {
-    if (!this.rechargeSession) throw new Error('请先创建充值会话。');
-    this.rechargeSession = await this.client.getPaymentSession(this.rechargeSession.status_url ?? this.rechargeSession.id);
-    return this.rechargeSession;
-  }
-
-  async continueAfterRecharge(): Promise<AiReviewResult> {
+  async continueAfterBalanceTopUp(): Promise<AiReviewResult> {
     if (!this.pendingMessages) return { status: 'error', message: '没有可继续的原始请求。请重新生成赛后复盘。' };
     try {
-      const session = await this.checkRechargeStatus();
-      if (session.status !== 'paid') return { status: 'pending_payment', message: `充值状态：${session.status}。到账后再点击继续。` };
-      this.rechargeSession = undefined;
+      const account = await this.client.getBalance();
+      const balance = account.balance?.balance;
+      if (!Number.isFinite(balance) || balance <= 0) {
+        return { status: 'recharge_required', message: 'TokenDance 余额仍未到账。充值完成后请再点“已充值，继续”。' };
+      }
       return await this.submitPendingRequest();
     } catch (error) {
       if (isRechargeFailure(error)) return { status: 'recharge_required', message: error.message };
-      return { status: 'error', message: error instanceof Error ? error.message : '检查充值状态失败。' };
+      if (error instanceof TokenDanceApiError && error.recoveryAction === 'reauthorize_api_key') {
+        this.client.setApiKey(undefined);
+        return { status: 'authorization_required', message: error.message };
+      }
+      if (error instanceof TokenDanceApiError && error.recoveryAction === 'api_key_quota') {
+        return { status: 'quota_required', message: '这把 TokenDance Key 的周期额度已用完。请等待额度重置，或重新授权可用额度的 Key。' };
+      }
+      return { status: 'error', message: error instanceof Error ? error.message : '检查 TokenDance 余额失败。' };
     }
   }
 
@@ -110,13 +104,15 @@ export class TokenDanceAiReview {
     try {
       const text = await this.client.createChatCompletion(MODEL_ID, this.pendingMessages);
       this.pendingMessages = undefined;
-      this.rechargeSession = undefined;
       return { status: 'success', text };
     } catch (error) {
       if (isRechargeFailure(error)) return { status: 'recharge_required', message: error.message };
       if (error instanceof TokenDanceApiError && error.recoveryAction === 'reauthorize_api_key') {
         this.client.setApiKey(undefined);
         return { status: 'authorization_required', message: error.message };
+      }
+      if (error instanceof TokenDanceApiError && error.recoveryAction === 'api_key_quota') {
+        return { status: 'quota_required', message: '这把 TokenDance Key 的周期额度已用完。请等待额度重置，或重新授权可用额度的 Key。' };
       }
       return { status: 'error', message: error instanceof Error ? error.message : 'AI 复盘请求失败。' };
     }
@@ -169,6 +165,6 @@ export class TokenDanceAiReview {
   }
 }
 
-/** Shared runtime client for AI review and replay checkout. Keys remain in memory. */
+/** Shared runtime client for AI review. Keys remain in memory. */
 export const tokenDanceClient = new TokenDanceClient();
 export const tokenDanceAssistant = new TokenDanceAiReview(tokenDanceClient);

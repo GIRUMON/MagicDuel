@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>魔法对决 · 五页上手介绍</title>
+  <style>
+    :root { color-scheme:dark; --bg:#101522; --panel:#1a2232; --panel-hi:#222d40; --line:#344158; --ink:#f7f8fc; --muted:#b6c0d2; --blue:#7bc8ff; --red:#ff9aa8; --gold:#ffd477; --green:#8de2b5; font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(ellipse at 50% -20%,#293854 0,var(--bg) 58%); }
+    .app { width:min(1320px,calc(100% - 40px)); min-height:100vh; margin:auto; display:flex; flex-direction:column; padding:18px 0 20px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:14px; }
+    .brand { color:var(--muted); font-weight:850; letter-spacing:.08em; }
+    .brand strong { color:var(--ink); }
+    .back { color:var(--muted); text-decoration:none; font-size:14px; }
+    .back:hover { color:var(--ink); }
+    .progress { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .progress-track { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; flex:1; }
+    .progress-track i { height:5px; border-radius:9px; background:#344158; }
+    .progress-track i.active { background:linear-gradient(90deg,var(--blue),var(--gold)); }
+    .page-count { min-width:66px; color:var(--muted); text-align:right; font-size:14px; font-weight:800; }
+    .slides { position:relative; flex:1; min-height:0; }
+    .slide { display:none; min-height:min(720px,calc(100vh - 145px)); padding:clamp(22px,4vw,48px); border:1px solid var(--line); border-radius:27px; background:linear-gradient(145deg,rgba(34,45,64,.98),rgba(22,30,45,.98)); box-shadow:0 20px 60px #0005; }
+    .slide.active { display:flex; flex-direction:column; animation:show .22s ease-out; }
+    @keyframes show { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:none; } }
+    .kicker { color:var(--gold); font-size:14px; font-weight:950; letter-spacing:.14em; }
+    h1 { margin:7px 0 8px; font-size:clamp(34px,5vw,62px); line-height:1.05; letter-spacing:-.045em; }
+    .lead { margin:0; color:var(--muted); font-size:clamp(16px,1.8vw,21px); line-height:1.55; }
+    .page-title { margin-bottom:24px; }
+    .goal-banner { align-self:flex-start; margin-top:18px; padding:11px 16px; border:1px solid #65552f; border-radius:13px; background:#2a261b; color:var(--gold); font-size:18px; font-weight:900; }
+    .players { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .player { padding:19px; border:1px solid var(--line); border-radius:21px; background:rgba(14,21,33,.66); }
+    .player.p1 { border-top:4px solid var(--blue); }
+    .player.p2 { border-top:4px solid var(--red); }
+    .player-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
+    .player-head h2 { margin:0; font-size:clamp(21px,2.2vw,29px); }
+    .player-head small { display:block; margin-top:3px; color:var(--muted); font-size:14px; }
+    .side { padding:7px 11px; border-radius:9px; background:#111a29; color:var(--muted); font-size:13px; font-weight:850; }
+    .spells { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .spell { display:grid; grid-template-columns:68px 1fr; align-items:center; gap:12px; min-height:91px; padding:10px; border:1px solid #3b4860; border-radius:15px; background:#131b2a; }
+    .key { display:grid; place-items:center; width:64px; height:64px; border:2px solid #63728c; border-bottom-width:6px; border-radius:17px; background:linear-gradient(145deg,#303c52,#202b3f); color:white; font-size:34px; line-height:1; font-weight:950; }
+    .p1 .key { border-color:#5296bd; background:linear-gradient(145deg,#25465d,#1b3046); }
+    .p2 .key { border-color:#c56c7c; background:linear-gradient(145deg,#5a2e3c,#3d2634); }
+    .spell-name { display:block; font-size:clamp(16px,1.5vw,21px); font-weight:900; line-height:1.25; }
+    .spell-use { display:block; margin-top:5px; color:var(--muted); font-size:13px; line-height:1.35; }
+    .spell-use b { color:var(--green); }
+    .reminder { margin-top:auto; padding-top:17px; color:var(--muted); text-align:center; font-size:15px; }
+    .reminder strong { color:var(--gold); }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:12px; }
+    .info { padding:20px; border:1px solid var(--line); border-radius:19px; background:#141c2b; }
+    .info h2 { margin:0 0 9px; font-size:clamp(21px,2vw,27px); }
+    .info p { margin:0; color:var(--muted); font-size:16px; line-height:1.7; }
+    .resource-bars { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+    .resource { padding:15px; border-radius:15px; background:#111927; }
+    .resource strong { display:block; margin-bottom:4px; font-size:19px; }
+    .resource span { color:var(--muted); font-size:14px; }
+    .hp { color:#ff9aa8; } .mp { color:#8ccaff; }
+    .loop { display:grid; grid-template-columns:repeat(4,1fr); gap:11px; margin-top:18px; }
+    .loop-card { min-height:145px; padding:16px; border:1px solid var(--line); border-radius:17px; background:#141c2b; }
+    .loop-card em { color:var(--gold); font-style:normal; font-weight:950; letter-spacing:.1em; }
+    .loop-card h3 { margin:9px 0 6px; font-size:20px; }
+    .loop-card p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+    .tactics { display:grid; gap:12px; margin-top:12px; }
+    .tactic { display:grid; grid-template-columns:82px minmax(0,1fr) auto; align-items:center; gap:17px; padding:15px 18px; border:1px solid var(--line); border-radius:17px; background:#141c2b; }
+    .tactic .key { width:72px; height:72px; font-size:37px; }
+    .tactic h3 { margin:0 0 4px; font-size:22px; }
+    .tactic p { margin:0; color:var(--muted); font-size:15px; line-height:1.55; }
+    .range { padding:8px 11px; border-radius:10px; background:#263247; color:var(--green); white-space:nowrap; font-size:14px; font-weight:900; }
+    .readouts { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+    .readout { padding:17px; border-left:4px solid var(--gold); border-radius:13px; background:#141c2b; }
+    .readout strong { display:block; margin-bottom:5px; font-size:18px; }
+    .readout p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+    .final-sequence { margin-top:auto; padding:20px; border:1px solid #65552f; border-radius:17px; background:#282719; color:#f5e7bf; text-align:center; font-size:clamp(17px,2vw,23px); font-weight:900; line-height:1.5; }
+    .tutorial-intro { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; }
+    .tutorial-box { padding:16px; border:1px solid var(--line); border-radius:16px; background:#141c2b; }
+    .tutorial-box h2 { margin:0 0 6px; font-size:21px; }
+    .tutorial-box p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+    .practice-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:14px; }
+    .practice-player { padding:16px; border:1px solid var(--line); border-radius:19px; background:#111927; }
+    .practice-player.p1 { border-top:4px solid var(--blue); }
+    .practice-player.p2 { border-top:4px solid var(--red); }
+    .practice-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:11px; }
+    .practice-head h2 { margin:0; font-size:23px; }
+    .practice-progress { color:var(--muted); font-size:13px; font-weight:800; }
+    .practice-keys { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .practice-key { min-height:102px; padding:9px 5px; border:1px solid #3b4860; border-radius:13px; background:#1a2536; color:var(--ink); cursor:pointer; font:inherit; }
+    .practice-key:hover { border-color:var(--gold); background:#243148; }
+    .practice-key.done { border-color:var(--green); background:#173329; }
+    .practice-key.current { border-color:var(--gold); box-shadow:0 0 0 3px #ffd47722; }
+    .practice-key .key-symbol { display:block; margin-bottom:5px; font-size:34px; line-height:1; font-weight:950; }
+    .practice-key .key-name { display:block; font-size:12px; font-weight:850; line-height:1.25; }
+    .practice-key .key-state { display:block; margin-top:5px; color:var(--muted); font-size:11px; }
+    .practice-key.done .key-state { color:var(--green); }
+    .practice-detail { min-height:70px; margin-top:11px; padding:11px 13px; border-radius:12px; background:#1b2638; color:var(--muted); font-size:13px; line-height:1.5; }
+    .practice-detail strong { color:var(--ink); }
+    .practice-complete { margin-top:15px; padding:15px; border:1px solid #65552f; border-radius:14px; background:#282719; color:var(--gold); text-align:center; font-size:17px; font-weight:900; }
+    .practice-complete[hidden] { display:none; }
+    .nav { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px; }
+    .nav button { min-width:132px; padding:12px 18px; border:1px solid #485671; border-radius:12px; background:#202b3e; color:var(--ink); font:inherit; font-size:16px; font-weight:850; cursor:pointer; }
+    .nav button:hover:not(:disabled) { border-color:var(--gold); background:#2b3548; }
+    .nav button:disabled { opacity:.38; cursor:default; }
+    .dots { display:flex; justify-content:center; gap:9px; }
+    .dot { width:12px; height:12px; padding:0; border:0; border-radius:50%; background:#4a5871; cursor:pointer; }
+    .dot.active { background:var(--gold); box-shadow:0 0 0 4px #ffd47725; }
+    @media (max-width:850px) {
+      .tutorial-intro, .practice-grid { grid-template-columns:1fr; }
+      .app { width:min(100% - 22px,700px); padding-top:12px; }
+      .slide { min-height:calc(100vh - 132px); padding:22px 17px; border-radius:21px; }
+      .players { grid-template-columns:1fr; gap:11px; }
+      .player { padding:13px; }
+      .spell { grid-template-columns:58px 1fr; min-height:78px; gap:9px; padding:8px; }
+      .key { width:54px; height:54px; border-radius:14px; font-size:29px; }
+      .loop { grid-template-columns:1fr 1fr; }
+      .loop-card { min-height:0; }
+      .two-col { gap:10px; }
+      .info { padding:15px; }
+      .nav button { min-width:100px; }
+    }
+    @media (max-width:520px) {
+      .app { width:calc(100% - 16px); }
+      header { margin-bottom:10px; }
+      .slide { min-height:calc(100vh - 119px); padding:18px 12px; }
+      .two-col { grid-template-columns:1fr; }
+      .tactic { grid-template-columns:58px minmax(0,1fr); gap:10px; padding:11px; }
+      .tactic .key { width:54px; height:54px; font-size:29px; }
+      .tactic h3 { font-size:18px; }
+      .tactic p { font-size:13px; }
+      .range { grid-column:2; justify-self:start; padding:5px 8px; font-size:12px; }
+      .readouts { gap:8px; }
+      .readout { padding:11px; }
+      .readout strong { font-size:15px; }
+      .readout p { font-size:12px; }
+      .nav button { min-width:82px; padding:10px 11px; font-size:14px; }
+      .dot { width:10px; height:10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><div class="brand"><strong>MAGICDUEL</strong> · 六页上手介绍</div><a class="back" href="/">返回游戏首页 ↗</a></header>
+    <div class="progress" aria-label="介绍进度"><div class="progress-track"><i class="active"></i><i></i><i></i><i></i><i></i><i></i></div><span class="page-count" id="page-count">第 1 / 6 页</span></div>
+    <div class="slides">
+      <section class="slide active" data-slide="0">
+        <div class="page-title"><div class="kicker">01 · 先认手柄</div><h1>看键就会玩</h1><p class="lead">按一下对应按键，提交这张卡上的魔法。只看自己拿的那一侧。</p><div class="goal-banner">目标：把对手 HP 打到 0</div></div>
+        <div class="players" aria-label="Joy-Con 实体按键与技能对应表">
+          <article class="player p1"><div class="player-head"><h2>P1 · 哈利派<small>拿左柄 · 用方向键</small></h2><span class="side">左手</span></div><div class="spells">
+            <div class="spell"><span class="key">↑</span><span><strong class="spell-name">昏昏倒地</strong><span class="spell-use"><b>远距攻击</b> · 直接打伤害</span></span></div>
+            <div class="spell"><span class="key">→</span><span><strong class="spell-name">铁甲护身</strong><span class="spell-use"><b>防御</b> · 近远都能挡</span></span></div>
+            <div class="spell"><span class="key">↓</span><span><strong class="spell-name">除你武器</strong><span class="spell-use"><b>近距干扰</b> · 高干扰</span></span></div>
+            <div class="spell"><span class="key">←</span><span><strong class="spell-name">愈合如初</strong><span class="spell-use"><b>远距治疗</b> · 恢复自己</span></span></div>
+          </div></article>
+          <article class="player p2"><div class="player-head"><h2>P2 · 伏地魔派<small>拿右柄 · 用 ABXY</small></h2><span class="side">右手</span></div><div class="spells">
+            <div class="spell"><span class="key">X</span><span><strong class="spell-name">火焰熊熊</strong><span class="spell-use"><b>近距攻击</b> · 特别克制护盾</span></span></div>
+            <div class="spell"><span class="key">A</span><span><strong class="spell-name">黑雾笼罩</strong><span class="spell-use"><b>防御</b> · 减少受到的伤害</span></span></div>
+            <div class="spell"><span class="key">B</span><span><strong class="spell-name">钻心剜骨</strong><span class="spell-use"><b>近距持续攻击</b> · 多次伤害</span></span></div>
+            <div class="spell"><span class="key">Y</span><span><strong class="spell-name">阿瓦达索命</strong><span class="spell-use"><b>远距蓄力</b> · 高伤害</span></span></div>
+          </div></article>
+        </div>
+        <p class="reminder"><strong>按一下出一招；长按不会连发。</strong>按下会提交请求，能否释放由游戏检查。</p>
+      </section>
+
+      <section class="slide" data-slide="1">
+        <div class="page-title"><div class="kicker">02 · 对局怎么进行</div><h1>不是拼手速，是看状态选时机</h1><p class="lead">每个人有 100 点生命和 100 点魔力。用攻击压低对方生命，用防御和治疗争取下一次机会。</p></div>
+        <div class="resource-bars"><div class="resource"><strong class="hp">HP · 生命</strong><span>归零就输。受伤后留意治疗机会，也要防止被连续攻击。</span></div><div class="resource"><strong class="mp">MP · 魔力</strong><span>施法会消耗魔力。魔力不足时，大屏会提示，别重复猛按。</span></div></div>
+        <div class="loop">
+          <article class="loop-card"><em>01 · 看</em><h3>看距离和状态</h3><p>先看自己 HP、MP、技能冷却与当前距离。</p></article>
+          <article class="loop-card"><em>02 · 选</em><h3>挑当前合适的招</h3><p>近招要靠近，远招要拉开；防御看对方攻势。</p></article>
+          <article class="loop-card"><em>03 · 按</em><h3>按一下提交</h3><p>技能会排队或开始施法；按下不等于必定成功。</p></article>
+          <article class="loop-card"><em>04 · 再判断</em><h3>看结果再行动</h3><p>确认伤害、护盾或治疗，再决定下一次出手。</p></article>
+        </div>
+        <div class="final-sequence">看状态 → 选技能 → 按一下 → 看结果 → 调整距离和时机</div>
+      </section>
+
+      <section class="slide" data-slide="2">
+        <div class="page-title"><div class="kicker">03 · P1 哈利派 · 左柄</div><h1>防住、干扰，再找机会</h1><p class="lead">四个方向键对应四种工作。尤其记住：治疗只在远距离可用，除你武器必须近身。</p></div>
+        <div class="tactics">
+          <article class="tactic p1"><span class="key">↑</span><div><h3>昏昏倒地</h3><p>远距离直接攻击。拉开后用它压低对方 HP。</p></div><span class="range">远距</span></article>
+          <article class="tactic p1"><span class="key">→</span><div><h3>铁甲护身</h3><p>近远都能用。提前架起护盾，挡住伤害；前段时间还能反射攻击。</p></div><span class="range">近 / 远</span></article>
+          <article class="tactic p1"><span class="key">↓</span><div><h3>除你武器</h3><p>近距离高干扰。若在对方当前施法完成前结算，才有机会打断；不是按下就立刻打断。</p></div><span class="range">近距</span></article>
+          <article class="tactic p1"><span class="key">←</span><div><h3>愈合如初</h3><p>远距离恢复 HP 并清除负面状态。受伤后找安全时机使用。</p></div><span class="range">远距</span></article>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="3">
+        <div class="page-title"><div class="kicker">04 · P2 伏地魔派 · 右柄</div><h1>近身压制，拉远爆发</h1><p class="lead">右柄 ABXY 四招里，X 和 B 要靠近；A 用来减伤，Y 需要远距离读条。</p></div>
+        <div class="tactics">
+          <article class="tactic p2"><span class="key">X</span><div><h3>火焰熊熊</h3><p>近距离攻击，对耐久护盾消耗更快。对方架盾时可以考虑用它。</p></div><span class="range">近距</span></article>
+          <article class="tactic p2"><span class="key">A</span><div><h3>黑雾笼罩</h3><p>近远都能用，持续减伤。预判对方要进攻时先保护自己。</p></div><span class="range">近 / 远</span></article>
+          <article class="tactic p2"><span class="key">B</span><div><h3>钻心剜骨</h3><p>近距离命中后持续造成伤害，也会降低对方施法稳定性。</p></div><span class="range">近距</span></article>
+          <article class="tactic p2"><span class="key">Y</span><div><h3>阿瓦达索命</h3><p>远距离蓄力 3.5 秒，魔力消耗高。读条期间留意自己是否会被打断。</p></div><span class="range">远距</span></article>
+        </div>
+      </section>
+
+      <section class="slide" data-slide="4">
+        <div class="page-title"><div class="kicker">05 · 看懂大屏 · 开始决斗</div><h1>按键后，先看发生了什么</h1><p class="lead">大屏是裁定结果。读懂提示，再决定换招、等一等，还是调整站位。</p></div>
+        <div class="readouts">
+          <article class="readout"><strong>可用</strong><p>当前距离、魔力和冷却允许尝试施法。按一下对应键。</p></article>
+          <article class="readout"><strong>距离不符</strong><p>当前站位不适合这招。按屏幕提示靠近或拉远；无效距离不会扣魔力或进冷却。</p></article>
+          <article class="readout"><strong>缺蓝 / 冷却中</strong><p>这招暂时不能开始。等待状态恢复，先考虑其他可用招。</p></article>
+          <article class="readout"><strong>施法中 / 被打断</strong><p>读条还没结束；保护自己，或抓时机用高干扰招影响对手。</p></article>
+        </div>
+        <div class="two-col">
+          <article class="info"><h2>距离怎么选</h2><p><b>近距离：</b>火焰熊熊、钻心剜骨、除你武器。<br><b>远距离：</b>昏昏倒地、愈合如初、阿瓦达索命。<br>铁甲护身和黑雾笼罩近远都能用。</p></article>
+          <article class="info"><h2>新手先这样打</h2><p>看距离和 HP/MP → 选一招可用技能 → 按一下 → 看大屏结果 → 再决定靠近、拉远、防御或攻击。</p></article>
+        </div>
+        <div class="final-sequence">按键选技能 · 走位选距离 · 大屏告诉你结果</div>
+      </section>
+
+      <section class="slide" data-slide="5">
+        <div class="page-title"><div class="kicker">06 · 新手练习 · 两个人都要完成</div><h1>先把四个键都试一遍</h1><p class="lead">按下面的实体手柄键，或点击页面上的大键模拟。每按一次，页面会告诉你这招做什么、什么时候用。</p></div>
+        <div class="tutorial-intro">
+          <article class="tutorial-box"><h2>练习规则</h2><p>两位玩家各自完成四个键。按键只做教学演示，不会发送真实对局施法；真正开战时仍按同样的键操作。</p></article>
+          <article class="tutorial-box"><h2>怎么才算完成</h2><p>每个键都亮过一次，四个技能都显示“已练习”。两边都完成后，下面会出现“可以开始决斗”。</p></article>
+        </div>
+        <div class="practice-grid">
+          <article class="practice-player p1" data-practice-player="P1"><div class="practice-head"><h2>P1 · 左柄</h2><span class="practice-progress">0 / 4 已练习</span></div><div class="practice-keys">
+            <button class="practice-key" type="button" data-practice-key="ArrowUp" data-practice-id="p1-stupify"><span class="key-symbol">↑</span><span class="key-name">昏昏倒地</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="ArrowRight" data-practice-id="p1-protego"><span class="key-symbol">→</span><span class="key-name">铁甲护身</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="ArrowDown" data-practice-id="p1-expelliarmus"><span class="key-symbol">↓</span><span class="key-name">除你武器</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="ArrowLeft" data-practice-id="p1-episkey"><span class="key-symbol">←</span><span class="key-name">愈合如初</span><span class="key-state">按一下试试</span></button>
+          </div><div class="practice-detail">先按上面的一个键，查看这招的用法。</div></article>
+          <article class="practice-player p2" data-practice-player="P2"><div class="practice-head"><h2>P2 · 右柄</h2><span class="practice-progress">0 / 4 已练习</span></div><div class="practice-keys">
+            <button class="practice-key" type="button" data-practice-key="KeyX" data-practice-id="p2-incendio"><span class="key-symbol">X</span><span class="key-name">火焰熊熊</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="KeyA" data-practice-id="p2-darkmist"><span class="key-symbol">A</span><span class="key-name">黑雾笼罩</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="KeyB" data-practice-id="p2-crucio"><span class="key-symbol">B</span><span class="key-name">钻心剜骨</span><span class="key-state">按一下试试</span></button>
+            <button class="practice-key" type="button" data-practice-key="KeyY" data-practice-id="p2-avada"><span class="key-symbol">Y</span><span class="key-name">阿瓦达索命</span><span class="key-state">按一下试试</span></button>
+          </div><div class="practice-detail">先按上面的一个键，查看这招的用法。</div></article>
+        </div>
+        <div class="practice-complete" id="practice-complete" hidden>两位玩家都完成了四个按键练习，可以开始决斗。</div>
+      </section>
+    </div>
+    <nav class="nav" aria-label="翻页控制">
+      <button id="prev" type="button" disabled>← 上一页</button>
+      <div class="dots"><button class="dot active" type="button" data-go="0" aria-label="第 1 页"></button><button class="dot" type="button" data-go="1" aria-label="第 2 页"></button><button class="dot" type="button" data-go="2" aria-label="第 3 页"></button><button class="dot" type="button" data-go="3" aria-label="第 4 页"></button><button class="dot" type="button" data-go="4" aria-label="第 5 页"></button><button class="dot" type="button" data-go="5" aria-label="第 6 页"></button></div>
+      <button id="next" type="button">下一页 →</button>
+    </nav>
+  </main>
+  <script>
+    const slides = [...document.querySelectorAll('[data-slide]')];
+    const dots = [...document.querySelectorAll('[data-go]')];
+    const count = document.querySelector('#page-count');
+    const prev = document.querySelector('#prev');
+    const next = document.querySelector('#next');
+    let current = 0;
+    function show(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+      dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+      count.textContent = `第 ${current + 1} / ${slides.length} 页`;
+      prev.disabled = current === 0;
+      next.disabled = current === slides.length - 1;
+      next.textContent = current === slides.length - 1 ? '介绍结束' : '下一页 →';
+    }
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+    const practiceInfo = {
+      'p1-stupify': { player:'P1', name:'昏昏倒地', text:'远距离直接攻击。和对手拉开后，用 ↑ 压低对方 HP。' },
+      'p1-protego': { player:'P1', name:'铁甲护身', text:'近远都能用的防御。看到对方要进攻时，用 → 提前架盾。' },
+      'p1-expelliarmus': { player:'P1', name:'除你武器', text:'必须近距离。用 ↓ 施加高干扰，抓住时机影响对方施法。' },
+      'p1-episkey': { player:'P1', name:'愈合如初', text:'只在远距离可用。受伤后拉开，用 ← 恢复 HP 并清除负面状态。' },
+      'p2-incendio': { player:'P2', name:'火焰熊熊', text:'近距离攻击。对方架起耐久护盾时，用 X 消耗它更快。' },
+      'p2-darkmist': { player:'P2', name:'黑雾笼罩', text:'近远都能用的减伤。预判对方要进攻时，用 A 保护自己。' },
+      'p2-crucio': { player:'P2', name:'钻心剜骨', text:'必须近距离。用 B 命中后持续造成伤害，并压低对方稳定性。' },
+      'p2-avada': { player:'P2', name:'阿瓦达索命', text:'只在远距离可用，需要蓄力 3.5 秒。用 Y 前先看对手是否会打断你。' },
+    };
+    const practiceKeys = [...document.querySelectorAll('[data-practice-id]')];
+    const practiced = new Set();
+    function practice(id) {
+      const info = practiceInfo[id];
+      const button = document.querySelector(`[data-practice-id="${id}"]`);
+      const player = button.closest('[data-practice-player]');
+      if (!info || !button || !player) return;
+      practiced.add(id);
+      practiceKeys.filter(item => item.closest('[data-practice-player]') === player).forEach(item => item.classList.remove('current'));
+      button.classList.add('current', 'done');
+      button.querySelector('.key-state').textContent = '已练习 ✓';
+      player.querySelector('.practice-progress').textContent = `${player.querySelectorAll('.practice-key.done').length} / 4 已练习`;
+      player.querySelector('.practice-detail').innerHTML = `<strong>${info.name}</strong>：${info.text}`;
+      if (practiced.size === practiceKeys.length) document.querySelector('#practice-complete').hidden = false;
+    }
+    practiceKeys.forEach(button => button.addEventListener('click', () => practice(button.dataset.practiceId)));
+    window.addEventListener('keydown', event => {
+      if (current === 5) {
+        const button = practiceKeys.find(item => item.dataset.practiceKey === event.code);
+        if (button) { event.preventDefault(); practice(button.dataset.practiceId); return; }
+      }
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight' || event.key === ' ') { event.preventDefault(); show(current + 1); }
+    });
+    show(0);
+  </script>
+</body>
+</html>

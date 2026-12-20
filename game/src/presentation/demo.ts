@@ -13,7 +13,7 @@ export function createDemoScenario(name: string): DemoScenario {
   const engine = new MatchEngine({ matchId: `demo-${name}`, mode: 'duel', seed: 20261218, config, registry: MVP_REGISTRY });
   engine.start({ red: MVP_LOADOUT.red, blue: MVP_LOADOUT.blue });
   const inputs: Input[] = name === 'protego' ? [
-    { at: 0, player: 'red', spellId: 'protego' }, { at: 450, player: 'blue', spellId: 'incendio' }, { at: 1000, player: 'blue', spellId: 'crucio' },
+    { at: 0, player: 'red', spellId: 'protego' }, { at: 450, player: 'blue', spellId: 'incendio' }, { at: 1300, player: 'blue', spellId: 'crucio' },
   ] : name === 'avada-interrupt' ? [
     { at: 0, player: 'blue', spellId: 'avada' }, { at: 2500, player: 'red', spellId: 'expelliarmus' },
   ] : name === 'avada-success' ? [
@@ -25,7 +25,7 @@ export function createDemoScenario(name: string): DemoScenario {
   ];
   engine.setDistance({ zone: name === 'storm' || name === 'avada-success' || name === 'avada-interrupt' ? 'FAR' : 'CLOSE', ratio: name === 'protego' ? 0.25 : 0.7, source: 'simulation' });
   const frames: DemoFrame[] = []; let cursor = 0; let inputIndex = 0; let commandSeq = 0;
-  const duration = name === 'storm' ? 121000 : name === 'avada-success' || name === 'avada-interrupt' ? 4600 : name === 'protego' ? 3400 : 13500;
+  const duration = name === 'storm' ? 121000 : name === 'avada-success' || name === 'avada-interrupt' ? 4600 : name === 'protego' ? 4200 : 13500;
   const submit = (input: Input) => { const command: CastCommand = { commandId: `demo-${++commandSeq}`, matchId: engine.matchId, playerId: input.player, spellId: input.spellId, sourceId: 'demo', sourceSeq: commandSeq, mode: 'duel' }; return engine.submit(command); };
   for (let time = 0; time <= duration; time += 20) {
     if (name === 'all') { const zone = time < 1600 ? 'CLOSE' : time < 2800 ? 'FAR' : time < 5600 ? 'CLOSE' : time < 9300 ? 'FAR' : time < 11000 ? 'CLOSE' : 'FAR'; engine.setDistance({ zone, ratio: { CLOSE: 0.25, FAR: 0.7 }[zone], source: 'simulation' }); }

@@ -31,10 +31,12 @@ test('V11 fixed loadouts and cross-faction authorization', () => {
   assert.equal(ack.reason, 'WRONG_FACTION');
 });
 
-test('V11 wrong distance skips without MP/CD and later legal spell continues', () => {
+test('V11 wrong distance skips without MP/CD; a later click can start another spell', () => {
   const engine = make();
-  cast(engine, 'red', 'episkey'); cast(engine, 'red', 'protego');
+  cast(engine, 'red', 'episkey');
   engine.advanceTo(20);
+  cast(engine, 'red', 'protego');
+  engine.advanceTo(40);
   assert.equal(engine.snapshot().players.red.mp, 85);
   assert.deepEqual(engine.snapshot().players.red.cooldowns, []);
   assert.equal(events(engine, 'INVALID_DIST').length, 1);
@@ -53,30 +55,26 @@ test('V11 latest distance used at start; changing distance during cast does not 
   assert.equal(events(engine, 'SPELL_RESOLVED').filter((event) => event.playerId === 'red').length, 1);
 });
 
-test('V11 P1 passive gives exact 2975/3400ms cooldown and +20 stability', () => {
+test('V11 P1 passive scales 6000/7000ms cooldowns and adds +20 stability', () => {
   const engine = make();
-  cast(engine, 'red', 'protego'); cast(engine, 'red', 'expelliarmus');
-  engine.advanceTo(0); engine.advanceTo(1000);
-  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'protego')?.remainingMs, 2375);
+  cast(engine, 'red', 'protego');
+  engine.advanceTo(420);
+  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'protego')?.remainingMs, 5100);
+  cast(engine, 'red', 'expelliarmus');
+  engine.advanceTo(1040);
   assert.equal(engine.snapshot().players.blue.hp, 90);
-  engine.advanceTo(1000);
-  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'expelliarmus')?.remainingMs, 3400);
-  engine.advanceTo(4600);
+  assert.equal(engine.snapshot().players.red.cooldowns.find((entry) => entry.spellId === 'expelliarmus')?.remainingMs, 5950);
   assert.equal(events(engine, 'CAST_STARTED').find((event) => event.payload.spellId === 'expelliarmus')?.payload.stability, 80);
 });
 
-test('V11 protego reflects multiple hits for 1.2s, shield lasts 3s, no recursion', () => {
+test('V11 protego reflects an incoming hit for 1.2s, shield lasts 3s, no recursion', () => {
   const engine = make();
-  engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
-  cast(engine, 'blue', 'avada'); engine.advanceTo(400); engine.advanceTo(2600);
-  engine.setDistance({ zone: 'CLOSE', ratio: 0.25, source: 'simulation' });
-  cast(engine, 'red', 'protego'); cast(engine, 'blue', 'incendio'); engine.advanceTo(4000);
-  assert.equal(engine.snapshot().players.red.hp, 73);
-  assert.equal(engine.snapshot().players.blue.hp, 73);
-  cast(engine, 'blue', 'incendio'); engine.advanceTo(6000); engine.advanceTo(6700);
-  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 2);
-  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 2);
-  engine.advanceTo(10000);
+  cast(engine, 'red', 'protego'); engine.advanceTo(420);
+  cast(engine, 'blue', 'incendio'); engine.advanceTo(1140);
+  assert.equal(engine.snapshot().players.red.hp, 100);
+  assert.equal(engine.snapshot().players.blue.hp, 89);
+  assert.equal(events(engine, 'REFLECT_TRIGGERED').length, 1);
+  engine.advanceTo(3420);
   assert.equal(engine.snapshot().players.red.statuses.filter((status) => status.kind === 'shield').length, 0);
 });
 
@@ -100,7 +98,7 @@ test('V11 avada bypasses shield but respects reduction and can be interrupted', 
   cast(engine, 'red', 'expelliarmus'); engine.advanceTo(1500);
   assert.equal(events(engine, 'SPELL_INTERRUPTED').length, 1);
   assert.equal(engine.snapshot().players.blue.currentCast, null);
-  assert.equal(engine.snapshot().players.blue.cooldowns.find((entry) => entry.spellId === 'avada')?.remainingMs, 9920);
+  assert.equal(engine.snapshot().players.blue.cooldowns.find((entry) => entry.spellId === 'avada')?.remainingMs, 14920);
 });
 
 test('V11 crucio four ticks including final tick; episkey cleanses and heals', () => {
@@ -143,7 +141,7 @@ test('V11 expelliarmus failure adds 15; reset clears retreat', () => {
   const engine = make();
   cast(engine, 'red', 'expelliarmus'); engine.advanceTo(2200);
   assert.equal(engine.snapshot().players.blue.hp, 75);
-  cast(engine, 'red', 'expelliarmus'); engine.advanceTo(2800);
+  engine.advanceTo(7620); cast(engine, 'red', 'expelliarmus'); engine.advanceTo(8220);
   const restarted = make();
   assert.equal(restarted.snapshot().retreatWarning, null);
 });
@@ -151,13 +149,11 @@ test('V11 expelliarmus failure adds 15; reset clears retreat', () => {
 test('V11 blood contract converts 1 MP to 1.5 HP atomically and leaves at least 1 HP', () => {
   const engine = make();
   engine.setDistance({ zone: 'CLOSE', ratio: 0.2, source: 'simulation' });
-  cast(engine, 'blue', 'incendio'); engine.advanceTo(20);
-  engine.advanceTo(2200); cast(engine, 'blue', 'incendio'); engine.advanceTo(2900);
-  engine.advanceTo(3200); cast(engine, 'blue', 'crucio'); engine.advanceTo(4220);
-  engine.advanceTo(4400); cast(engine, 'blue', 'dark_mist'); engine.advanceTo(4920);
-  engine.advanceTo(5000);
+  cast(engine, 'blue', 'incendio'); engine.advanceTo(20); engine.advanceTo(720);
+  cast(engine, 'blue', 'crucio'); engine.advanceTo(740); engine.advanceTo(1740);
+  cast(engine, 'blue', 'dark_mist'); engine.advanceTo(1760); engine.advanceTo(2260);
   engine.setDistance({ zone: 'FAR', ratio: 0.7, source: 'simulation' });
-  cast(engine, 'blue', 'avada'); engine.advanceTo(5020);
+  cast(engine, 'blue', 'avada'); engine.advanceTo(2280);
   assert.ok(engine.snapshot().players.blue.hp < 100);
   assert.ok(engine.snapshot().players.blue.hp >= 1);
   assert.ok(engine.snapshot().players.blue.mp <= 8);

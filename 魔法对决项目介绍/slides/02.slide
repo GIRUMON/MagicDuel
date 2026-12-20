@@ -1,0 +1,17 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>01 / 项目定位</Text><Text style={{ fontSize: 15, color: '#718096' }}>MAGICDUEL · TECHNICAL OVERVIEW</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>项目的核心，是把多源输入接入一套可验证的实时系统</Text>
+  <Box style={{ flexDirection: 'row', gap: 36, marginTop: 46, alignItems: 'center' }}>
+    <Box style={{ width: 480, height: 355, justifyContent: 'center', gap: 22, padding: 34, background: '#F1F5FB', borderRadius: 16 }}>
+      <Text style={{ fontSize: 19, color: '#175EEC' }}>系统目标</Text>
+      <Text style={{ fontSize: 29, fontWeight: 'bold', lineHeight: 1.3 }}>感知侧负责“观察并提交”<br />引擎负责“校验并裁定”<br />展示侧负责“解释并反馈”</Text>
+      <Text style={{ fontSize: 19, color: '#536176', lineHeight: 1.5 }}>设备、识别与演出可以替换；对局规则和权威状态不依赖它们。</Text>
+    </Box>
+    <Box style={{ width: 520, gap: 24 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold' }}>项目范围</Text>
+      <Text style={{ fontSize: 19, lineHeight: 1.55 }}>• 视觉、动作、语音与手柄等输入的实验接入<br />• 统一事件边界与实时状态同步<br />• 独立运行的确定性游戏引擎<br />• 面向大屏的状态可视化与演出层<br />• 模拟、自动化与现场设备逐层验证</Text>
+      <Text style={{ fontSize: 17, color: '#69778C' }}>定位：可独立开发、可模拟回放、可逐步联调的现场互动系统</Text>
+    </Box>
+  </Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>MagicDuel 项目总结 · 基于截至 2026-12-20 的仓库进度</Text>
+</Slide>

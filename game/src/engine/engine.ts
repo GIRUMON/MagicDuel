@@ -284,6 +284,10 @@ export class MatchEngine {
     if (command.transcript !== undefined && command.transcript.trim() !== spell.incantation && !(spell.aliases ?? []).includes(command.transcript.trim())) {
       return reject('INVALID_MESSAGE');
     }
+    if (player.currentCast || player.queueIndex < player.queue.length || this.pending.some((item) => item.command.playerId === player.id)) {
+      return reject('CAST_CONFLICT');
+    }
+    if ((player.cooldowns.get(spell.id) ?? 0) > this.timeMs + EPSILON) return reject('COOLDOWN_ACTIVE');
 
     const inputAtMs = Number.isFinite(command.inputAtMs) ? Math.max(this.timeMs, Math.min(this.timeMs + this.config.tickMs, command.inputAtMs!)) : this.timeMs;
     const entry: QueueEntry = {

@@ -123,7 +123,7 @@ export interface CastCommand {
 export type RejectReason =
   | 'INVALID_MESSAGE' | 'WRONG_MATCH' | 'MATCH_NOT_RUNNING' | 'UNKNOWN_PLAYER'
   | 'UNKNOWN_SPELL' | 'NOT_EQUIPPED' | 'MODE_MISMATCH' | 'LOW_CONFIDENCE'
-  | 'STALE_SEQUENCE' | 'WRONG_FACTION';
+  | 'STALE_SEQUENCE' | 'WRONG_FACTION' | 'CAST_CONFLICT' | 'COOLDOWN_ACTIVE';
 
 export interface CastAck {
   commandId: string;

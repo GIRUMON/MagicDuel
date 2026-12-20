@@ -1,0 +1,12 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>08 / 验证与工程证据</Text><Text style={{ fontSize: 15, color: '#718096' }}>AUTOMATION · BUILD · BROWSER SIMULATION</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>自动化验证覆盖纯引擎、集成桥与浏览器运行路径</Text>
+  <Box style={{ flexDirection: 'row', gap: 30, marginTop: 50, alignItems: 'flex-start' }}>
+    <Box style={{ width: 255, gap: 12 }}><Text style={{ fontSize: 31, fontWeight: 'bold', color: '#175EEC' }}>76 / 76</Text><Text style={{ fontSize: 18, fontWeight: 'bold' }}>游戏自动测试</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>记录包含引擎、V1.1/V1.4、演出及 TokenDance 模拟等测试；范围随提交阶段变化。</Text></Box>
+    <Box style={{ width: 255, gap: 12, paddingLeft: 23, borderLeft: '1px solid #D8E0EB' }}><Text style={{ fontSize: 31, fontWeight: 'bold', color: '#175EEC' }}>41 项</Text><Text style={{ fontSize: 18, fontWeight: 'bold' }}>本地演出素材</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>集成进度记录：31,161,298 bytes；资源路径、哈希与许可检查通过。</Text></Box>
+    <Box style={{ width: 255, gap: 12, paddingLeft: 23, borderLeft: '1px solid #D8E0EB' }}><Text style={{ fontSize: 31, fontWeight: 'bold', color: '#175EEC' }}>多视口</Text><Text style={{ fontSize: 18, fontWeight: 'bold' }}>浏览器模拟检查</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>Edge 无头检查首页、规则页、重开、键盘输入、大屏视口与候选桥。</Text></Box>
+    <Box style={{ width: 255, gap: 12, paddingLeft: 23, borderLeft: '1px solid #D8E0EB' }}><Text style={{ fontSize: 31, fontWeight: 'bold', color: '#175EEC' }}>构建通过</Text><Text style={{ fontSize: 18, fontWeight: 'bold' }}>类型 / 生产构建</Text><Text style={{ fontSize: 16, color: '#536176', lineHeight: 1.45 }}>集成版本的类型检查、生产构建与资产检查均有通过记录。</Text></Box>
+  </Box>
+  <Box style={{ marginTop: 34, padding: 17, background: '#FFF5E7', borderRadius: 10 }}><Text style={{ fontSize: 17, color: '#634A22' }}>口径：这些结果属于自动化、无头浏览器或模拟验证；不代表真实双人硬件对战、现场投影或真实支付已验收。</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>来源：docs/PROGRESS.md 集成构建与 2026-12-20 TokenDance 模拟验证记录</Text>
+</Slide>

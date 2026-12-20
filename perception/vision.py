@@ -84,6 +84,7 @@ class PineACamera:
 
         self.ssh = paramiko.SSHClient()
         self.ssh.load_system_host_keys()
+        self.ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         self.channel = None
         try:
             self.ssh.connect(
@@ -91,13 +92,15 @@ class PineACamera:
                 username="root",
                 password=password,
                 timeout=6,
+                banner_timeout=6,
+                auth_timeout=6,
                 allow_agent=False,
                 look_for_keys=False,
             )
             source = Path(__file__).with_name("pinea_board.py").read_bytes()
             code = base64.b64encode(source).decode("ascii")
             self.channel = self.ssh.get_transport().open_session(window_size=65536)
-            self.channel.settimeout(6)
+            self.channel.settimeout(12)
             self.channel.exec_command(
                 f"""python3 -u -c "import base64;exec(base64.b64decode('{code}'))" """
             )

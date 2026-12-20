@@ -1,7 +1,5 @@
-import QRCode from 'qrcode';
 import { ReplayAccessController } from '../replay/access.js';
-import { TokenDanceReplayGateway } from './tokendance.js';
-import { buildReviewMessages, tokenDanceAssistant as assistant, tokenDanceClient, type AiReviewResult } from './ai-review.js';
+import { buildReviewMessages, tokenDanceAssistant as assistant, type AiReviewResult } from './ai-review.js';
 import './tokenpay-ui.css';
 
 interface MatchSnapshot {
@@ -13,37 +11,23 @@ interface MatchSnapshot {
   stormStage: number;
   players: Record<string, { hp: number; maxHp: number; mp: number; stats: Record<string, number> }>;
 }
-const eventLog: string[] = [];
-let activeMatchId = '';
-let rechargePollTimer = 0;
-let connected = false;
 
 interface MatchReplayApi {
   getMatchReplay?: () => unknown;
   playMatchReplay?: () => boolean | Promise<boolean>;
   authorizeMatchReplay?: (matchId: string) => boolean;
 }
+
+const TOKENDANCE_BALANCE_URL = 'https://tokendance.space/balance';
+const SIMULATE_INSUFFICIENT_BALANCE = new URLSearchParams(window.location.search).get('tokenpay-demo') === 'insufficient';
+const eventLog: string[] = [];
+const replayAccess = new ReplayAccessController();
+let activeMatchId = '';
+let connected = false;
+
 function replayApi(): MatchReplayApi {
   return (window as Window & { __MAGICDUEL__?: MatchReplayApi }).__MAGICDUEL__ ?? {};
 }
-
-const replayAccess = new ReplayAccessController(new TokenDanceReplayGateway(tokenDanceClient, {
-  amount: 1,
-  onPaymentSession: (session, replayId) => {
-    if (replayId !== activeMatchId) return;
-    const panel = document.querySelector<HTMLElement>('.td-panel');
-    const qr = panel?.querySelector<HTMLImageElement>('.td-replay-qr');
-    const payment = panel?.querySelector<HTMLElement>('.td-replay-payment');
-    const link = panel?.querySelector<HTMLAnchorElement>('.td-replay-alipay');
-    const status = panel?.querySelector<HTMLElement>('.td-replay-status');
-    if (qr && payment && status) {
-      void QRCode.toDataURL(session.payment_url, { width: 180, margin: 2, errorCorrectionLevel: 'M' }).then((data) => { qr.src = data; });
-      payment.hidden = false;
-      if (link && session.alipay_url) { link.href = session.alipay_url; link.hidden = false; }
-      status.textContent = `回放费用 ¥1 · 请扫码支付，支付成功后自动解锁`;
-    }
-  },
-}));
 
 function popupForAuthorization(): Window | null {
   return window.open('about:blank', 'magicduel-tokendance-auth', 'popup,width=560,height=760');
@@ -59,6 +43,7 @@ function ensureMatchBoundary(): MatchSnapshot | null {
   if (snapshot && snapshot.matchId !== activeMatchId) {
     activeMatchId = snapshot.matchId;
     eventLog.length = 0;
+    replayAccess.clear();
   }
   return snapshot;
 }
@@ -86,6 +71,51 @@ function statusNode(card: HTMLElement): HTMLElement {
   return status;
 }
 
+function updateSetupConnection(status: HTMLElement, button: HTMLButtonElement): void {
+  status.textContent = connected ? 'TokenDance 已连接' : '尚未连接';
+  button.textContent = connected ? '重新授权 TokenDance' : '连接 TokenDance';
+}
+
+function ensureSetupConnectionPanel(): void {
+  const startBar = document.querySelector<HTMLElement>('.start-bar');
+  if (!startBar || document.querySelector('.td-setup')) return;
+
+  const panel = document.createElement('section');
+  panel.className = 'td-setup';
+  panel.setAttribute('aria-label', 'TokenDance 连接');
+  panel.innerHTML = `<div><b>TokenDance 账户</b><p>开局前连接一次，赛后复盘会从账户余额扣除模型费用。</p></div>
+    <div class="td-setup-actions"><span class="td-setup-status" aria-live="polite">正在检查连接</span><button type="button" class="td-setup-connect">连接 TokenDance</button></div>`;
+  startBar.insertAdjacentElement('beforebegin', panel);
+
+  const status = panel.querySelector<HTMLElement>('.td-setup-status')!;
+  const button = panel.querySelector<HTMLButtonElement>('.td-setup-connect')!;
+  if (SIMULATE_INSUFFICIENT_BALANCE) {
+    status.textContent = '余额不足流程演示，不会连接或扣款';
+    button.hidden = true;
+    return;
+  }
+  button.addEventListener('click', () => {
+    const forceAuthorization = connected;
+    const popup = popupForAuthorization();
+    button.disabled = true;
+    status.textContent = forceAuthorization ? '正在重新授权 TokenDance…' : '正在连接 TokenDance…';
+    void assistant.connect(popup, forceAuthorization).then(() => {
+      connected = true;
+      status.textContent = 'TokenDance 已连接，可开始决斗';
+      button.textContent = '重新授权 TokenDance';
+    }).catch((error: unknown) => {
+      status.textContent = error instanceof Error ? error.message : 'TokenDance 连接失败。';
+    }).finally(() => { button.disabled = false; });
+  });
+
+  void assistant.checkConnection().then((isConnected) => {
+    connected = isConnected;
+    updateSetupConnection(status, button);
+  }).catch((error: unknown) => {
+    status.textContent = error instanceof Error ? error.message : '无法检查 TokenDance 连接。';
+  });
+}
+
 function ensurePanel(): void {
   const result = document.querySelector<HTMLElement>('#result');
   const card = result?.querySelector<HTMLElement>('.result-card');
@@ -94,43 +124,57 @@ function ensurePanel(): void {
   const panel = document.createElement('section');
   panel.className = 'td-panel';
   panel.innerHTML = `<header><div><small>TOKENDANCE AI</small><h3>AI 对局复盘</h3></div><span class="td-connection">检查连接中</span></header>
-    <div class="td-actions"><button type="button" class="td-connect">连接 TokenDance</button><button type="button" class="td-generate primary">生成 AI 复盘</button></div>
+    <p class="td-pricing-note">本次使用 MoonshotAI Kimi K3.1 Pro，按 TokenDance 平台价格从账户余额扣费。复盘成功后开放本场比赛回放。</p>
+    <p class="td-demo-note" hidden>余额不足演示模式。不会连接 TokenDance、发起模型请求或扣款。</p>
+    <div class="td-actions"><button type="button" class="td-generate primary">生成 AI 复盘并解锁回放</button></div>
     <div class="td-content" hidden></div>
-    <div class="td-recharge" hidden><p class="td-recharge-message">余额不足。充值到账后可以继续原请求。</p>
-      <label>充值金额 <select class="td-amount"><option value="1">1 元</option><option value="5">5 元</option><option value="10" selected>10 元</option><option value="20">20 元</option></select></label>
-      <button type="button" class="td-create-recharge primary">创建充值会话</button>
-      <div class="td-payment" hidden><img class="td-qr" alt="TokenDance 充值二维码"><a class="td-alipay" target="_blank" rel="noopener" hidden>打开支付宝支付</a><small class="td-payment-state">等待扫码支付</small><button type="button" class="td-continue">已充值，继续</button></div>
-    </div>
-    <section class="td-replay"><div class="td-replay-heading"><b>本场比赛回放</b><small>¥1 / 场</small></div><p>支付后解锁本场完整回放，回放期间同步播放魔咒音效与解说。</p><button type="button" class="td-replay-unlock primary">支付并解锁回放</button><button type="button" class="td-replay-play" disabled>播放本场回放</button><div class="td-replay-payment" hidden><img class="td-replay-qr" alt="TokenDance 回放支付二维码"><a class="td-replay-alipay" target="_blank" rel="noopener" hidden>打开支付宝支付</a></div><p class="td-replay-status" aria-live="polite"></p></section>`;
+    <section class="td-recharge" hidden><p class="td-recharge-message">TokenDance 余额不足。请充值后继续。</p>
+      <div class="td-recharge-actions"><a class="td-balance-link" href="${TOKENDANCE_BALANCE_URL}" target="_blank" rel="noopener">打开 TokenDance 余额页</a><button type="button" class="td-continue">已充值，继续</button></div>
+    </section>
+    <section class="td-replay"><div class="td-replay-heading"><b>本场比赛回放</b><small>生成复盘后开放</small></div>
+      <p>播放本场已记录的比赛过程，并同步播放魔咒音效与解说。</p>
+      <button type="button" class="td-replay-play" disabled>播放本场回放</button>
+      <p class="td-replay-status" aria-live="polite">生成复盘成功后即可播放。</p>
+    </section>
+    <div class="td-auth-help" hidden><p>TokenDance Key 需要重新授权。请返回配置页连接或更换 Key。</p><button type="button" class="td-return-setup">返回配置页</button></div>`;
   const actions = card.querySelector('.result-actions');
   if (actions) card.insertBefore(panel, actions);
   else card.append(panel);
 
   const status = statusNode(card);
   const connectionLabel = panel.querySelector<HTMLElement>('.td-connection')!;
-  const connectButton = panel.querySelector<HTMLButtonElement>('.td-connect')!;
   const generateButton = panel.querySelector<HTMLButtonElement>('.td-generate')!;
+  const demoNote = panel.querySelector<HTMLElement>('.td-demo-note')!;
+  const balanceLink = panel.querySelector<HTMLAnchorElement>('.td-balance-link')!;
   const content = panel.querySelector<HTMLElement>('.td-content')!;
   const recharge = panel.querySelector<HTMLElement>('.td-recharge')!;
   const rechargeMessage = panel.querySelector<HTMLElement>('.td-recharge-message')!;
-  const payment = panel.querySelector<HTMLElement>('.td-payment')!;
-  const paymentState = panel.querySelector<HTMLElement>('.td-payment-state')!;
-  const qr = panel.querySelector<HTMLImageElement>('.td-qr')!;
-  const alipay = panel.querySelector<HTMLAnchorElement>('.td-alipay')!;
-  const replayUnlock = panel.querySelector<HTMLButtonElement>('.td-replay-unlock')!;
+  const continueButton = panel.querySelector<HTMLButtonElement>('.td-continue')!;
   const replayPlay = panel.querySelector<HTMLButtonElement>('.td-replay-play')!;
   const replayStatus = panel.querySelector<HTMLElement>('.td-replay-status')!;
+  const authHelp = panel.querySelector<HTMLElement>('.td-auth-help')!;
+
+  if (SIMULATE_INSUFFICIENT_BALANCE) {
+    panel.classList.add('td-demo-mode');
+    demoNote.hidden = false;
+    connectionLabel.textContent = '本地演示';
+    generateButton.textContent = '模拟余额不足，查看充值提示';
+    continueButton.textContent = '模拟充值到账，继续';
+    balanceLink.hidden = true;
+  }
 
   const syncReplayState = () => {
     const snapshot = ensureMatchBoundary();
     if (!snapshot) return;
-    const result = replayAccess.inspect(snapshot.matchId);
-    replayPlay.disabled = result.state !== 'unlocked' || typeof replayApi().playMatchReplay !== 'function';
-    if (result.state === 'unlocked') {
+    const hasReplay = typeof replayApi().getMatchReplay === 'function' && typeof replayApi().playMatchReplay === 'function';
+    const unlocked = replayAccess.hasAccess(snapshot.matchId);
+    replayPlay.disabled = !unlocked || !hasReplay;
+    if (unlocked) {
       replayApi().authorizeMatchReplay?.(snapshot.matchId);
-      replayStatus.textContent = replayPlay.disabled ? '已解锁，当前回放播放接口尚未就绪。' : '回放已解锁，可以播放。';
+      replayStatus.textContent = hasReplay ? '回放已解锁，可以播放。' : '已解锁，当前回放播放接口尚未就绪。';
     }
   };
+
   replayPlay.addEventListener('click', async () => {
     const play = replayApi().playMatchReplay;
     if (!play || !replayAccess.hasAccess(activeMatchId)) return;
@@ -140,140 +184,99 @@ function ensurePanel(): void {
       replayStatus.textContent = started ? '正在播放本场回放。按空格可暂停。' : '回放当前不可用，请重开结算页面后再试。';
     } catch (error) {
       replayStatus.textContent = error instanceof Error ? error.message : '无法开始回放。';
-    } finally { syncReplayState(); }
-  });
-  replayUnlock.addEventListener('click', async () => {
-    const snapshot = ensureMatchBoundary();
-    if (!snapshot) { replayStatus.textContent = '读取不到本场比赛，请返回结算页面。'; return; }
-    if (typeof replayApi().getMatchReplay !== 'function' || typeof replayApi().playMatchReplay !== 'function') {
-      replayStatus.textContent = '本场回放尚未准备好。'; return;
+    } finally {
+      replayPlay.disabled = !replayAccess.hasAccess(activeMatchId) || typeof replayApi().playMatchReplay !== 'function';
     }
-    const popup = popupForAuthorization();
-    replayUnlock.disabled = true;
-    try {
-      if (!tokenDanceClient.hasApiKey) {
-        replayStatus.textContent = '请在弹出的窗口授权 TokenDance。';
-        await assistant.connect(popup);
-      } else popup?.close();
-      replayStatus.textContent = '正在创建支付订单并等待支付……';
-      const result = await replayAccess.unlock(snapshot.matchId);
-      if (result.state === 'unlocked') {
-        replayApi().authorizeMatchReplay?.(snapshot.matchId);
-        replayStatus.textContent = '支付成功，回放已解锁。';
-        replayPlay.disabled = false;
-      } else {
-        replayStatus.textContent = result.message ?? result.recoveryAction ?? '支付未完成。';
-      }
-    } catch (error) {
-      replayStatus.textContent = error instanceof Error ? error.message : 'TokenDance 支付失败。';
-    } finally { replayUnlock.disabled = false; syncReplayState(); }
   });
 
   const refreshConnection = async () => {
+    if (SIMULATE_INSUFFICIENT_BALANCE) {
+      connectionLabel.textContent = '本地演示';
+      return;
+    }
     connectionLabel.textContent = '检查连接中';
     try {
       connected = await assistant.checkConnection();
-      connectionLabel.textContent = connected ? 'TokenDance 已连接' : '尚未连接';
+      connectionLabel.textContent = connected ? 'TokenDance 已连接' : '未连接';
     } catch (error) {
       connectionLabel.textContent = '连接检查失败';
       status.textContent = error instanceof Error ? error.message : '无法检查 TokenDance 连接。';
     }
   };
-  syncReplayState();
 
-  const showResult = (result: AiReviewResult) => {
-    if (result.status === 'success') {
+  const showResult = (reviewResult: AiReviewResult) => {
+    if (reviewResult.status === 'success') {
       content.hidden = false;
-      content.textContent = result.text;
+      content.textContent = reviewResult.text;
       recharge.hidden = true;
-      status.textContent = '复盘已生成。';
-      window.clearInterval(rechargePollTimer);
-      void refreshConnection();
+      authHelp.hidden = true;
+      generateButton.hidden = true;
+      if (activeMatchId) replayAccess.grant(activeMatchId);
+      syncReplayState();
+      status.textContent = SIMULATE_INSUFFICIENT_BALANCE
+        ? '模拟充值到账，已续跑复盘并解锁本场回放。'
+        : '复盘成功，TokenDance 已按平台模型价格计费，本场回放已解锁。';
       return;
     }
-    status.textContent = result.message;
-    if (result.status === 'recharge_required') {
+
+    status.textContent = reviewResult.message;
+    if (reviewResult.status === 'recharge_required') {
       recharge.hidden = false;
-      rechargeMessage.textContent = `${result.message} 请选择充值金额，到账后可继续刚才的复盘请求。`;
+      generateButton.hidden = true;
+      rechargeMessage.textContent = SIMULATE_INSUFFICIENT_BALANCE
+        ? '模拟 TokenDance 返回余额不足。点击“模拟充值到账，继续”可查看续跑后的解锁状态。'
+        : `${reviewResult.message} 充值到账后点击“已充值，继续”，系统会先核实余额再重试刚才的请求。`;
     }
-    if (result.status === 'pending_payment') status.textContent = `${result.message} 页面会定时检查到账状态。`;
-    if (result.status === 'authorization_required') connectionLabel.textContent = '需要重新授权';
+    if (reviewResult.status === 'authorization_required') {
+      connected = false;
+      connectionLabel.textContent = '需要重新授权';
+      authHelp.hidden = false;
+    }
+    if (reviewResult.status === 'quota_required') authHelp.hidden = false;
+    syncReplayState();
   };
 
-  connectButton.addEventListener('click', () => {
-    const hadPendingRequest = assistant.hasPendingRequest();
-    const popup = popupForAuthorization();
-    status.textContent = '正在检查 TokenDance 连接…';
-    void assistant.connect(popup).then(() => {
-      connected = true;
-      connectionLabel.textContent = 'TokenDance 已连接';
-      if (hadPendingRequest && assistant.hasPendingRequest()) {
-        status.textContent = '连接成功，正在继续刚才的复盘请求…';
-        return assistant.retryPendingRequest().then(showResult);
-      }
-      status.textContent = '连接成功。';
-    }).catch((error: unknown) => {
-      connectionLabel.textContent = '尚未连接';
-      status.textContent = error instanceof Error ? error.message : '连接失败。';
-    });
+  panel.querySelector<HTMLButtonElement>('.td-return-setup')!.addEventListener('click', () => {
+    document.querySelector<HTMLButtonElement>('#result-setup')?.click();
   });
 
   generateButton.addEventListener('click', () => {
     const snapshot = ensureMatchBoundary();
     if (!snapshot) { status.textContent = '读取不到本场比赛结果，请重新打开结算页。'; return; }
-    const popup = popupForAuthorization();
-    const messages = buildReviewMessages(snapshot, eventLog);
+    if (SIMULATE_INSUFFICIENT_BALANCE) {
+      showResult({ status: 'recharge_required', message: '模拟余额不足，请充值后继续。' });
+      return;
+    }
     generateButton.disabled = true;
-    status.textContent = '正在检查连接并生成 AI 复盘…';
-    void assistant.generate(messages, popup).then(showResult).finally(() => { generateButton.disabled = false; });
+    status.textContent = '正在使用 TokenDance 账户余额生成复盘…';
+    void assistant.generate(buildReviewMessages(snapshot, eventLog)).then(showResult).finally(() => { generateButton.disabled = false; });
   });
 
-  panel.querySelector<HTMLButtonElement>('.td-create-recharge')!.addEventListener('click', async (event) => {
-    const button = event.currentTarget as HTMLButtonElement;
-    button.disabled = true;
+  continueButton.addEventListener('click', async () => {
+    if (SIMULATE_INSUFFICIENT_BALANCE) {
+      showResult({ status: 'success', text: '【演示】模拟充值到账，原复盘请求已续跑。' });
+      return;
+    }
+    continueButton.disabled = true;
+    status.textContent = '正在查询 TokenDance 账户余额…';
     try {
-      const amount = Number(panel.querySelector<HTMLSelectElement>('.td-amount')!.value);
-      const session = await assistant.createRechargeSession(amount);
-      qr.src = await QRCode.toDataURL(session.payment_url, { width: 220, margin: 2, errorCorrectionLevel: 'M' });
-      qr.alt = `TokenDance ${amount} 元充值二维码`;
-      payment.hidden = false;
-      if (session.alipay_url) {
-        alipay.href = session.alipay_url;
-        alipay.hidden = false;
-      }
-      paymentState.textContent = `充值会话 ${session.id} · 请扫码支付 ${amount} 元`;
-      status.textContent = '充值会话已创建。支付成功后点击“已充值，继续”。';
-      window.clearInterval(rechargePollTimer);
-      rechargePollTimer = window.setInterval(() => {
-        void assistant.checkRechargeStatus().then((latest) => {
-          paymentState.textContent = latest.status === 'paid' ? '充值已到账，可以继续原请求。' : `充值状态：${latest.status} · 支付完成后点击继续`;
-        }).catch((error: unknown) => { paymentState.textContent = error instanceof Error ? error.message : '检查充值状态失败'; });
-      }, 3_000);
-    } catch (error) {
-      status.textContent = error instanceof Error ? error.message : '无法创建充值会话。';
-    } finally { button.disabled = false; }
+      showResult(await assistant.continueAfterBalanceTopUp());
+    } finally { continueButton.disabled = false; }
   });
 
-  panel.querySelector<HTMLButtonElement>('.td-continue')!.addEventListener('click', async (event) => {
-    const button = event.currentTarget as HTMLButtonElement;
-    button.disabled = true;
-    paymentState.textContent = '正在核实到账状态…';
-    try {
-      const result = await assistant.continueAfterRecharge();
-      showResult(result);
-      if (result.status === 'pending_payment') {
-        const latest = assistant.currentRechargeSession;
-        paymentState.textContent = latest ? `充值状态：${latest.status} · 到账后再试` : result.message;
-      }
-    } finally { button.disabled = false; }
-  });
-
+  syncReplayState();
   void refreshConnection();
 }
 
 const root = document.querySelector<HTMLElement>('#app');
 if (root) {
-  const observer = new MutationObserver((records) => { captureAddedEventRows(records); ensureMatchBoundary(); ensurePanel(); });
+  const observer = new MutationObserver((records) => {
+    captureAddedEventRows(records);
+    ensureMatchBoundary();
+    ensureSetupConnectionPanel();
+    ensurePanel();
+  });
   observer.observe(root, { childList: true, subtree: true });
+  ensureSetupConnectionPanel();
   ensurePanel();
 }

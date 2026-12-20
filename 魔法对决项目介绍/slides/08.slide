@@ -1,0 +1,16 @@
+<Slide style={{ width: '1280px', height: '720px', padding: '64px', background: '#FFFFFF', color: '#1B2638', fontFamily: 'Microsoft YaHei' }}>
+  <Box style={{ height: 54, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #D8E0EB' }}><Text style={{ fontSize: 16, color: '#175EEC' }}>07 / 容错与故障降级</Text><Text style={{ fontSize: 15, color: '#718096' }}>RESILIENCE · SAFE DEGRADATION</Text></Box>
+  <Text style={{ fontSize: 37, fontWeight: 'bold', marginTop: 22 }}>实时输入发生故障时，系统优先避免错误结算</Text>
+  <Box style={{ flexDirection: 'row', gap: 40, marginTop: 50 }}>
+    <Box style={{ width: 520, gap: 24 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold' }}>输入异常的处理</Text>
+      <Text style={{ fontSize: 18, lineHeight: 1.6 }}>• 真实距离过期或无效 → 硬件模式暂停<br />• 短暂缺帧 → 不用旧距离补新值<br />• 未知协议版本 / 事件类型 → 记录错误，不进入结算<br />• 重复事件 ID → 按幂等规则拒绝重复生效<br />• 设备离线 → 标记状态并转入手动/模拟入口</Text>
+    </Box>
+    <Box style={{ width: 470, padding: 24, gap: 18, background: '#F1F5FB', borderRadius: 16 }}>
+      <Text style={{ fontSize: 21, fontWeight: 'bold' }}>演示降级路径</Text>
+      <Text style={{ fontSize: 18, lineHeight: 1.55 }}>真实感知模式<br />↓ 设备或距离异常<br />暂停并提示原因<br />↓<br />键盘双人 / 人机练习<br />↓<br />继续验证引擎与大屏</Text>
+    </Box>
+  </Box>
+  <Box style={{ marginTop: 34, padding: 18, background: '#EEF3FB' }}><Text style={{ fontSize: 18, fontWeight: 'bold', color: '#175EEC' }}>关键原则：视觉和音频故障不能改变 HP、胜负或引擎时间。</Text></Box>
+  <Text style={{ position: 'absolute', left: 64, top: 675, fontSize: 14, color: '#7E8999' }}>依据：game/README.md 现场应急；协议异常语义见 docs/PROTOCOL.md</Text>
+</Slide>

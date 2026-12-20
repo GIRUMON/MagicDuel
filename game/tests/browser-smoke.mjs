@@ -50,6 +50,7 @@ try {
   if (await page.locator('#clock').textContent() !== paused) throw new Error('Pause did not freeze authority time');
   await page.keyboard.press('Space'); await page.keyboard.press('F2'); await page.waitForTimeout(100);
   if (await page.locator('#clock').textContent() !== '00:00') throw new Error('Restart did not reset');
+  await page.keyboard.press('h');
   await page.getByRole('button', { name: '返回', exact: true }).click();
   await page.getByRole('button', { name: /人机练习/ }).click(); await page.getByRole('button', { name: /开始决斗/ }).click();
   await page.locator('.arena-page').waitFor(); await page.keyboard.press('Digit2');

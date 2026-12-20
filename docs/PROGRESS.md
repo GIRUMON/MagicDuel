@@ -1,5 +1,32 @@
 # MagicDuel 项目进度
 
+## 2026-12-20 · 最终版发布验收
+
+- 完成即时施法与冲突提示、真人手柄键位大字显示、TokenDance 余额计费复盘流程及介绍材料归档。新增六页现场上手页和项目介绍 PPTX/PDF 与逐页源文件。
+- 验证：TypeScript 类型检查通过，自动化测试 76/76 通过，Vite 生产构建通过，`git diff --check` 通过。
+- 本轮验收为本地自动化和构建结果。未重新验证摄像头真机画面、投影效果或 TokenDance 真实扣费。
+
+## 2026-12-20 · 取消施法序列
+
+- 咒语冷却就绪后，按键立即提交。玩家仍在施法时再次按咒语，引擎返回 `CAST_CONFLICT`，不扣 MP、不启动新冷却；该咒语自身仍在冷却时返回 `COOLDOWN_ACTIVE`。键盘和真人模式共用此引擎入口，真人界面显示中文冲突提示。
+- 移除大屏 HUD 的排队与“下一招”显示，并将开始页、根 README 和游戏 README 改为即时施法说明。内部施法记录仍保留引擎现有条目结构，用于完成施法及回放事件。
+- 真人模式使用左手柄方向键和右手柄 ABXY 标注，投影大字卡片布局保留。键位依据游戏端映射静态核对，未在本轮连接真机验收。
+- 验证：`npm.cmd run build` 和 `npm.cmd run typecheck` 通过，`npm.cmd test` 76/76 通过，覆盖无队列快速连点、冲突无 MP/CD 消耗、施法完成后再次提交及对波。`git diff --check` 通过。`npm.cmd run test:arena` 完成构建后因本机缺少 `C:\Program Files\Google\Chrome\Application\chrome.exe` 未能启动浏览器。真机按键识别延迟与现场提示可读性仍需实机确认。
+
+## 2026-12-20 · 六页现场上手与双人新手练习
+
+- 按用户反馈将 `游玩介绍/tutorial.html` 扩展为六页：第 1 页大字 Joy-Con 键位总览，第 2 页对局循环，第 3/4 页分别解释 P1/P2 四招战术，第 5 页大屏提示和距离选择，第 6 页双人新手练习。
+- 第 6 页要求 P1 左柄四个方向键与 P2 右柄 X/A/B/Y 各自完成一次；支持点击模拟和教程页键盘模拟，每次按键显示对应技能用法、近远距离和进度，两边八键全部完成后显示可开始决斗。
+- `游玩介绍/README.md` 同步为六页介绍说明。静态检查确认六页、六个页码点、八个练习键和内嵌脚本语法正确；本次仅改教学介绍，练习页不会发送真实对局施法，尚未做投影/显示器现场可读性验收。
+
+
+## 2026-12-20 · 重做现场一分钟游玩介绍
+
+- 重写 `游玩介绍/tutorial.html` 的现场导览文案，按胜利目标、Joy-Con 实体键位、两边魔法用途、近远距离与出手流程讲解。P1 左柄映射 ↑昏昏倒地、→铁甲护身、↓除你武器、←愈合如初；P2 右柄映射 X火焰熊熊、A黑雾笼罩、B钻心剜骨、Y阿瓦达索命。明确按下提交一次、长按不连发，并提醒大屏结果与引擎裁定。
+- 清理旧版键盘键位、按数字切近中远、PTT 念咒及未启用对波等误导内容；修正五段时间轴与跳转圆点一致。同步更新 `游玩介绍/README.md` 现场键位表。
+- 校验：五个场景对应五个圆点，八个键位标签齐全，旧说法扫描无命中，内嵌 JavaScript `node --check` 通过。未做浏览器真机视觉验收。
+
+
 ## 2026-12-19 · A · 松果落脚点与手柄大字提示
 
 - 两段现场录像复盘发现，脚踝在鞋底上方，窄场地远线附近容易误判出界。仅在松果双人及其回放中，根据可见膝踝高度的 20% 估算偏移，限制在图高的 4% 以内，向近边线递减。保持双踝可见、出界和身份检查，青色短线标记补偿位置。未改录像及标定。
@@ -435,6 +462,12 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - 浏览器自动化使用模拟 TokenDance 响应，未验证真实账户授权、余额扣款或充值到账；刷新页面后需重新连接。
 - 回放授权状态只在当前浏览器页面生效，前端 gate 可被开发者工具绕过。需要服务端验证或受保护的回放交付，才能作为防篡改的生产付费墙。
 
+## 2026-12-20 · TokenDance 复盘模型切换为 Kimi
+
+- 按用户指定将复盘模型改为 MoonshotAI Kimi K3.1 Pro，API model ID 为 `kimi-k3.1-pro`。
+- TokenDance 集成文件单独编译通过，相关 11 项单元测试通过；`npm run test:tokenpay-browser` 通过，确认请求使用新模型 ID。
+- 全量 `npm test` 为 73/76。3 项失败位于 V11 冷却、阿瓦达打断和血契断言，TokenDance 相关测试通过。
+
 ## 2026-12-20 - Hardware screen matches keyboard HUD
 
 - Hardware mode keeps the existing WebSocket, perception events, and game state flow. The legacy Joy-Con readout is hidden so the arena uses the same HUD as keyboard and bot modes.
@@ -447,6 +480,25 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Increased the eight V1.1 active spell cooldowns to 5 to 15 seconds. Existing cast durations, engine events, and interruption rules remain unchanged.
 - Validation is limited to the production build and `git diff --check`. Balance values are a first playtest pass and still need an onsite match.
 
+## 2026-12-20 · TokenDance 余额不足提示验证
+
+- 查询 TokenDance 公开模型详情，确认 `kimi-k3.1-pro-highspeed` 支持当前使用的 `openai:chat-completions` 协议。输入和输出费率为 ¥26/百万 tokens 与 ¥136/百万 tokens，均为 `kimi-k3.1-pro` 的两倍。高价视频模型 `seedance-2.5` 使用 `seedance:generations` 协议，不能用于当前聊天请求。
+- 保留用户指定的 `kimi-k3.1-pro`。切换到 Highspeed 只会在相同 token 数下提高约两倍费用，无法保证触发余额不足。
+- 运行 `npm run test:tokenpay-browser` 通过。浏览器模拟 402 与 `top_up_balance`，验证余额不足提示、零余额不重试、正余额后重试原请求及成功解锁回放。
+- 以上价格来自公开模型元数据读取，没有发起付费请求。真实 TokenDance 账户的余额不足响应和充值到账仍未真机验证。
+
+## 2026-12-20 · TokenPay 手动余额不足演示
+
+- 增加 `?tokenpay-demo=insufficient` 本地演示入口。结算页可模拟余额不足提示，再模拟充值到账、续跑成功和回放解锁。
+- 演示模式跳过 TokenDance 连接检查、余额页链接和模型请求，不会产生真实扣费。移除 URL 参数后恢复原有授权和模型调用流程。
+- `npm run test:tokenpay-browser` 通过。新增浏览器断言确认演示流程没有模型请求且能解锁回放。真实 TokenDance 余额不足与充值到账仍未真机验证。
+
+## 2026-12-20 · WB · 项目介绍 PPT 与 PDF 总结
+
+- 新增 `魔法对决项目介绍/魔法对决项目介绍.pptx`：11 页技术总结型项目介绍，覆盖总体架构、感知与设备接入、事件协议、纯引擎、视听呈现、故障降级、自动化验证及真机验收缺口；玩法仅作为技术上下文。
+- 同目录提供逐页源文件 `slides/01.slide` 至 `slides/11.slide`。11 页均完成页面检查，无布局或留白错误。
+- 内容依据 `docs/DESIGN.md`、`docs/PROTOCOL.md`、`game/README.md` 与截至 2026-12-20 的项目记录；明确区分模拟/自动化结果与未完成的真机验收。
+- PDF 未生成：当前环境无可用 PowerPoint、LibreOffice 或本地 PDF 生成库；不以页面截图代替 PDF。可在具备办公软件导出能力的环境中从 PPTX 导出。
 
 ## 2026-12-20 - Clear Joy-Con bindings and cast order
 

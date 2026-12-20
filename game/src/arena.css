@@ -324,7 +324,7 @@ body.pad-mode .pause-overlay span {
 
 .cast-line {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(54px, 17%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(54px, 28%);
   align-items: center;
   gap: 7px;
   color: #554a3b;
@@ -399,55 +399,6 @@ body.pad-mode .pause-overlay span {
   font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.queue-box {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin-top: 4px;
-  color: #605342;
-  font-size: 9px;
-}
-
-.queue-box > span {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
-.queue-list {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 4px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.queue-list > div {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 3px;
-  max-width: 115px;
-  padding: 1px 5px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(111, 90, 61, 0.1);
-  font-size: 9px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.queue-list > div span,
-.queue-list > div small {
-  display: none;
-}
-
-.queue-list > div b {
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
 }
 
 .hud-player.blue .hud-resource {
@@ -790,19 +741,6 @@ body.pad-mode .pause-overlay span {
 
 .spell-button.on-cooldown .cooldown {
   display: flex;
-}
-
-.queue-hint {
-  align-self: flex-start;
-  padding: 0 7px;
-  color: #f8f3e6;
-  font-size: 10px;
-  font-weight: 800;
-  text-shadow: 0 1px 3px rgba(20, 17, 13, 0.9);
-}
-
-.spell-dock.blue .queue-hint {
-  align-self: flex-end;
 }
 
 .debug-key-hint {
@@ -1280,9 +1218,6 @@ body.pad-mode .pause-overlay span {
     height: 36px;
   }
 
-  .queue-hint {
-    font-size: 9px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1341,14 +1276,13 @@ body.pad-mode .pause-overlay span {
   }
 
   .cast-line {
-    grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(34px, 28%);
     gap: 3px;
     font-size: 8px;
   }
 
   .cast-summary > small,
-  .status-chips,
-  .queue-box {
+  .status-chips {
     display: none;
   }
 
@@ -1536,7 +1470,7 @@ body.pad-mode .pause-overlay span {
 @media(max-height:700px){.duel-character{height:46vh;bottom:clamp(86px,12.5vh,110px);width:clamp(220px,28vw,380px)}}
 @media(max-width:760px){.duel-character{width:clamp(185px,38vw,310px);height:39vh;bottom:118px}.duel-character.red{left:25%}.duel-character.blue{left:75%}}
 
-/* Hardware players need large, physical button labels and a visible FIFO order. */
+/* Hardware players need large, physical button labels. */
 .hardware-arena .spell-dock{width:clamp(330px,32vw,610px);bottom:clamp(12px,1.8vh,22px);gap:8px}
 .hardware-arena .dock-title{min-height:38px;padding:5px 14px}
 .hardware-arena .dock-title b{font-size:clamp(16px,1.25vw,23px)}
@@ -1551,16 +1485,4 @@ body.pad-mode .pause-overlay span {
 .hardware-arena .spell-state{right:8px;bottom:4px;font-size:10px}
 .hardware-arena .spell-dock.blue .spell-state{right:auto;left:8px}
 .hardware-arena .spell-button .cooldown{font-size:clamp(30px,3vw,48px)}
-.hardware-arena .queue-hint{padding:2px 10px;font-size:clamp(11px,.85vw,15px)}
-.pad-queue{display:flex;min-height:46px;flex-direction:column;justify-content:center;gap:4px;padding:6px 10px;border:1px solid rgba(112,81,38,.55);border-radius:8px;background:rgba(248,243,230,.94);color:#33291e}
-.spell-dock.blue .pad-queue{border-color:rgba(31,108,82,.65)}
-.pad-queue>b{font-size:clamp(10px,.75vw,13px);font-weight:900}
-.pad-queue>div{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
-.pad-queue>div>span{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 6px;border:1px solid rgba(106,79,44,.4);border-radius:6px;background:#eee3ca;color:#30271c;font-size:clamp(10px,.72vw,13px);white-space:nowrap}
-.pad-queue>div>span>i{display:grid;width:19px;height:19px;flex:0 0 auto;place-items:center;border-radius:50%;background:#8f6426;color:#fff;font-size:11px;font-style:normal;font-weight:900}
-.pad-queue>div>span>b{overflow:hidden;text-overflow:ellipsis}
-.pad-queue>div>span>small{color:#66543a;font-size:9px}
-.pad-queue>div>em{flex:0 0 auto;color:#554733;font-size:12px;font-style:normal;font-weight:900}
-.pad-queue .pad-queue-empty{border:0;background:transparent;color:#6b604f}
-.spell-dock.blue .pad-queue>div{flex-direction:row-reverse}
-@media(max-width:760px){.hardware-arena .spell-dock{width:min(46vw,380px)}.hardware-arena .spell-button{height:clamp(62px,8vh,78px);grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;padding:5px}.hardware-arena .spell-icon{width:36px;height:36px}.hardware-arena .spell-copy b{font-size:13px}.hardware-arena .spell-copy small{font-size:9px}.hardware-arena .spell-copy em{font-size:8px}.hardware-arena .spell-button kbd{width:32px;height:32px;font-size:17px}.pad-queue{min-height:40px}}
+@media(max-width:760px){.hardware-arena .spell-dock{width:min(46vw,380px)}.hardware-arena .spell-button{height:clamp(62px,8vh,78px);grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;padding:5px}.hardware-arena .spell-icon{width:36px;height:36px}.hardware-arena .spell-copy b{font-size:13px}.hardware-arena .spell-copy small{font-size:9px}.hardware-arena .spell-copy em{font-size:8px}.hardware-arena .spell-button kbd{width:32px;height:32px;font-size:17px}}
