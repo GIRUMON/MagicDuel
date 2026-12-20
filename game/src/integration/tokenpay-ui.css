@@ -1,0 +1,42 @@
+.td-panel {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px solid #52668c;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #19223b, #101729);
+  text-align: left;
+}
+.result-card:has(.td-panel) { max-height: 90vh; overflow: auto; }
+.td-panel header,
+.td-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.td-panel header small { color: #9fb7ff; font-size: 10px; letter-spacing: .14em; }
+.td-panel h3 { margin: 3px 0 0; font-size: 20px; }
+.td-connection { color: #96a6c8; font-size: 12px; }
+.td-actions { justify-content: flex-start; margin-top: 14px; }
+.td-panel button { font-size: 13px; }
+.td-panel .td-content,
+.td-panel .td-recharge { margin-top: 14px; padding: 14px; border-radius: 10px; background: #080d19; }
+.td-content { max-height: 32vh; overflow: auto; color: #e7ecfa; font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
+.td-status { margin: 10px 0 0; color: #bdc9e4; font-size: 12px; line-height: 1.6; }
+.td-recharge label { display: flex; align-items: center; gap: 10px; margin: 12px 0; font-size: 13px; }
+.td-recharge select { padding: 7px 10px; border: 1px solid #455779; border-radius: 7px; background: #121a2b; color: inherit; }
+.td-payment { display: grid; justify-items: center; gap: 10px; margin-top: 14px; text-align: center; }
+.td-qr { width: min(220px, 60vw); height: auto; padding: 8px; border-radius: 10px; background: white; }
+.td-alipay { color: #83c8ff; font-size: 13px; }
+.td-payment-state { color: #c6d0e9; font-size: 12px; }
+.td-continue { border-color: #63c59c !important; background: #164438 !important; }
+.td-replay { margin-top: 14px; padding: 14px; border: 1px solid #6a704e; border-radius: 10px; background: linear-gradient(145deg, #202719, #121a18); }
+.td-replay-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.td-replay-heading small { color: #e5d69c; font-size: 12px; }
+.td-replay > p { color: #bdc9e4; font-size: 12px; line-height: 1.6; }
+.td-replay-play { margin-left: 8px; border-color: #6bbd91 !important; background: #183a2c !important; }
+.td-replay-play:disabled { opacity: .55; cursor: not-allowed; }
+.td-replay-payment { display: grid; justify-items: center; gap: 8px; padding-top: 10px; }
+.td-replay-qr { width: 180px; height: 180px; padding: 7px; border-radius: 8px; background: white; }
+.td-replay-alipay { color: #83c8ff; font-size: 13px; }
+.td-replay-status { min-height: 18px; margin-bottom: 0; }
+@media (max-width: 560px) {
+  .td-panel { padding: 13px; }
+  .td-panel header { align-items: flex-start; flex-direction: column; }
+  .td-actions { align-items: stretch; flex-direction: column; }
+}
