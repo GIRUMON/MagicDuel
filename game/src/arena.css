@@ -1535,3 +1535,32 @@ body.pad-mode .pause-overlay span {
 @keyframes shield-glow{to{opacity:.68;transform:scale(1.04)}}
 @media(max-height:700px){.duel-character{height:46vh;bottom:clamp(86px,12.5vh,110px);width:clamp(220px,28vw,380px)}}
 @media(max-width:760px){.duel-character{width:clamp(185px,38vw,310px);height:39vh;bottom:118px}.duel-character.red{left:25%}.duel-character.blue{left:75%}}
+
+/* Hardware players need large, physical button labels and a visible FIFO order. */
+.hardware-arena .spell-dock{width:clamp(330px,32vw,610px);bottom:clamp(12px,1.8vh,22px);gap:8px}
+.hardware-arena .dock-title{min-height:38px;padding:5px 14px}
+.hardware-arena .dock-title b{font-size:clamp(16px,1.25vw,23px)}
+.hardware-arena .dock-title small{font-size:clamp(12px,.9vw,16px)}
+.hardware-arena .spell-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.hardware-arena .spell-button{height:clamp(70px,8.5vh,96px);grid-template-columns:clamp(48px,4.2vw,68px) minmax(0,1fr) clamp(42px,3.5vw,54px);gap:10px;padding:8px 11px;border-width:3px;border-radius:12px}
+.hardware-arena .spell-icon{width:clamp(46px,4vw,64px);height:clamp(46px,4vw,64px);border-radius:8px}
+.hardware-arena .spell-copy b{font-size:clamp(15px,1.25vw,22px)}
+.hardware-arena .spell-copy small{font-size:clamp(10px,.8vw,14px)}
+.hardware-arena .spell-copy em{font-size:clamp(9px,.7vw,12px)}
+.hardware-arena .spell-button kbd{width:clamp(36px,3vw,48px);height:clamp(36px,3vw,48px);border-radius:10px;font-size:clamp(18px,1.55vw,27px)}
+.hardware-arena .spell-state{right:8px;bottom:4px;font-size:10px}
+.hardware-arena .spell-dock.blue .spell-state{right:auto;left:8px}
+.hardware-arena .spell-button .cooldown{font-size:clamp(30px,3vw,48px)}
+.hardware-arena .queue-hint{padding:2px 10px;font-size:clamp(11px,.85vw,15px)}
+.pad-queue{display:flex;min-height:46px;flex-direction:column;justify-content:center;gap:4px;padding:6px 10px;border:1px solid rgba(112,81,38,.55);border-radius:8px;background:rgba(248,243,230,.94);color:#33291e}
+.spell-dock.blue .pad-queue{border-color:rgba(31,108,82,.65)}
+.pad-queue>b{font-size:clamp(10px,.75vw,13px);font-weight:900}
+.pad-queue>div{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.pad-queue>div>span{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 6px;border:1px solid rgba(106,79,44,.4);border-radius:6px;background:#eee3ca;color:#30271c;font-size:clamp(10px,.72vw,13px);white-space:nowrap}
+.pad-queue>div>span>i{display:grid;width:19px;height:19px;flex:0 0 auto;place-items:center;border-radius:50%;background:#8f6426;color:#fff;font-size:11px;font-style:normal;font-weight:900}
+.pad-queue>div>span>b{overflow:hidden;text-overflow:ellipsis}
+.pad-queue>div>span>small{color:#66543a;font-size:9px}
+.pad-queue>div>em{flex:0 0 auto;color:#554733;font-size:12px;font-style:normal;font-weight:900}
+.pad-queue .pad-queue-empty{border:0;background:transparent;color:#6b604f}
+.spell-dock.blue .pad-queue>div{flex-direction:row-reverse}
+@media(max-width:760px){.hardware-arena .spell-dock{width:min(46vw,380px)}.hardware-arena .spell-button{height:clamp(62px,8vh,78px);grid-template-columns:38px minmax(0,1fr) 38px;gap:6px;padding:5px}.hardware-arena .spell-icon{width:36px;height:36px}.hardware-arena .spell-copy b{font-size:13px}.hardware-arena .spell-copy small{font-size:9px}.hardware-arena .spell-copy em{font-size:8px}.hardware-arena .spell-button kbd{width:32px;height:32px;font-size:17px}.pad-queue{min-height:40px}}

@@ -446,3 +446,10 @@ NVM 仍留有受文件权限保护的旧代理入口。Orca 更新界面的自�
 - Removed the large arena banners for retreat warnings, spell action cues, and the Avada release warning. Characters now show a compact cast name and progress bar above their heads while charging.
 - Increased the eight V1.1 active spell cooldowns to 5 to 15 seconds. Existing cast durations, engine events, and interruption rules remain unchanged.
 - Validation is limited to the production build and `git diff --check`. Balance values are a first playtest pass and still need an onsite match.
+
+
+## 2026-12-20 - Clear Joy-Con bindings and cast order
+
+- Hardware spell cards now match the direct Joy-Con layout. P1 uses the left pad arrows with L to clear, and P2 uses the right pad X/A/B/Y with R to clear. P2's cards are ordered to match the physical bindings.
+- Enlarged hardware controls for projection and added a numbered live queue showing the exact FIFO cast order after rapid inputs.
+- Validation for this change is limited to a production build and `git diff --check`. Physical controller and projector visibility still need an onsite check.

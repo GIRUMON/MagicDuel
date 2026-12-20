@@ -23,6 +23,11 @@ const BLUE_KEYS = ['KeyU', 'KeyI', 'KeyO', 'KeyP'];
 const KEY_LABELS = ['Q', 'W', 'E', 'R'];
 const NAMES = { red: '哈利派 · P1', blue: '伏地魔派 · P2' };
 const SPELLS = { red: MVP_LOADOUT.red.activeLoadout, blue: MVP_LOADOUT.blue.activeLoadout };
+const HARDWARE_SPELLS: Record<PlayerId, string[]> = {
+  red: [...SPELLS.red],
+  blue: ['incendio', 'dark_mist', 'crucio', 'avada'],
+};
+const HARDWARE_KEYS: Record<PlayerId, string[]> = { red: ['↑', '→', '↓', '←'], blue: ['X', 'A', 'B', 'Y'] };
 const SPELL_ENGLISH: Record<string, string> = {
   stupify: 'Stupefy', protego: 'Protego', expelliarmus: 'Expelliarmus', episkey: 'Episkey',
   incendio: 'Incendio', crucio: 'Crucio', dark_mist: 'Dark Mist', avada: 'Avada Kedavra',
@@ -116,6 +121,20 @@ function renderSetup(): void {
   app.querySelectorAll<HTMLButtonElement>('[data-demo]').forEach((button) => button.addEventListener('click', () => { void startDemo(button.dataset.demo!); }));
 }
 function startSelected(): void { demo = null; demoLoop = false; void audio.unlock(); if (mode === 'hardware') { startBridge(); connectSocket(); } else startLocal(); }
+function spellDockMarkup(id: PlayerId): string {
+  const isHarry = id === 'red';
+  const spells = mode === 'hardware' ? HARDWARE_SPELLS[id] : SPELLS[id];
+  const hotkeys = mode === 'hardware' ? HARDWARE_KEYS[id] : isHarry ? KEY_LABELS : ['U', 'I', 'O', 'P'];
+  const hand = isHarry ? '左手柄' : '右手柄';
+  const controllerHint = isHarry ? '方向键' : 'ABXY';
+  const clearKey = isHarry ? 'L 肩键' : 'R 肩键';
+  return `<section class="spell-dock ${id}${mode === 'hardware' ? ' hardware' : ''}" aria-label="${NAMES[id]}魔咒栏">
+    <header class="dock-title"><b>${mode === 'hardware' ? `${isHarry ? 'P1' : 'P2'} · ${hand}` : isHarry ? '魔咒库 · P1' : '魔咒库 · P2'}</b><small>${mode === 'hardware' ? controllerHint : mode === 'bot' && !isHarry ? 'Bot' : hotkeys.join(' · ')}</small></header>
+    ${mode === 'hardware' ? `<div class="pad-queue"><b>施法顺序 · 按下后依次执行</b><div id="pad-queue-${id}"><span class="pad-queue-empty">等待按键</span></div></div>` : ''}
+    <div class="spell-buttons">${spells.map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}" aria-label="${spell.name} ${SPELL_ENGLISH[spellId] ?? spellId} ${hotkeys[index]}"><img class="spell-icon" src="/assets/icons/${spellId}.png" alt=""><span class="spell-copy"><b>${spell.name}</b><small>${SPELL_ENGLISH[spellId] ?? spellId}</small><em>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</em></span><kbd>${hotkeys[index]}</kbd><span class="spell-state"></span><em class="cooldown"></em></button>`; }).join('')}</div>
+    <small class="queue-hint">${mode === 'hardware' ? `[${clearKey}] 清空施法队列` : '[B键] 清空队列'}</small>
+  </section>`;
+}
 async function startDemo(name: string): Promise<void> {
   matchReplayPlaying = false;
   await audio.unlock(); demo = null; demoLoop = params.get('loop') === '1'; demoName = name; engine = null; bridge = null; bot = null; demoScenario = createDemoScenario(name); eventCursor = 0; showArena(); await rendererReady;
@@ -127,7 +146,7 @@ function showArena(): void {
   screen = 'arena'; resultShown = false; debugDrawerOpen = false; audio.clearSession(); renderer?.dispose(); renderer = null;
   window.clearTimeout(actionCueTimer); window.clearTimeout(actionCueHideTimer); window.clearTimeout(waveBannerTimer); waveEndAtMs = null;
   for (const id of ['red', 'blue'] as const) window.clearTimeout(hpDamageTimers[id]);
-  app.innerHTML = `<div class="arena-page">
+  app.innerHTML = `<div class="arena-page${mode === 'hardware' ? ' hardware-arena' : ''}">
     <section class="battle-stage" id="arena-video-layer" aria-label="决斗现场画面">
       <img class="venue-fallback" src="/assets/ui/bg_courtyard.jpg" alt="">
       <img id="camera-frame-stream" class="camera-frame hidden" alt="">
@@ -139,7 +158,7 @@ function showArena(): void {
         ${(['red', 'blue'] as const).map((id) => { const isHarry = id === 'red'; return `<section class="hud-player ${id}" id="panel-${id}"><header class="player-heading"><img class="faction-emblem" src="/assets/ui/${isHarry ? 'emblem_harry' : 'emblem_voldemort'}.png" alt=""><div class="faction-name"><small>${isHarry ? 'P1' : 'P2'}</small><h2>${isHarry ? '哈利派' : '伏地魔派'}</h2></div><strong class="perfect-badge" id="perfect-${id}">PERFECT</strong><span class="player-state" id="state-${id}">空闲</span></header><div class="hud-resource"><label>生命</label><div class="bar hp"><i class="hp-buffer" id="hpbuffer-${id}"></i><i class="hp-fill" id="hpbar-${id}"></i></div><b id="hp-${id}">100 / 100</b></div><div class="hud-resource"><label>魔力</label><div class="bar mp"><i id="mpbar-${id}"></i></div><b id="mp-${id}">100 / 100</b></div><div class="cast-summary"><div class="cast-line"><span>当前施法 <b id="cast-${id}">待施法</b></span><div class="cast-progress"><i id="castbar-${id}"></i></div><span>下一招 <b id="next-${id}">空</b></span></div><small id="castdetail-${id}">队列为空</small><div id="statuses-${id}" class="status-chips"></div><div class="queue-box"><span>公开队列 <b id="qcount-${id}">0</b></span><div id="queue-${id}" class="queue-list">空</div></div></div></section>`; }).join('')}
         <div class="hud-center"><div class="timer-frame" id="timer-frame"><div class="timer-face"><span id="clock">00:00</span><small id="storm" class="storm-badge">平静</small></div></div><div class="distance-ruler" aria-label="当前距离"><span data-current-zone="CLOSE">近</span><i>⇄</i><span data-current-zone="FAR">远</span></div><small class="match-id" id="match-id">战斗时间</small></div>
       </header>
-      ${(['red', 'blue'] as const).map((id) => { const isHarry = id === 'red'; const hotkeys = isHarry ? KEY_LABELS : ['U', 'I', 'O', 'P']; return `<section class="spell-dock ${id}" aria-label="${NAMES[id]}魔咒栏"><header class="dock-title"><b>${isHarry ? '魔咒库 · P1' : '魔咒库 · P2'}</b><small>${mode === 'bot' && id === 'blue' ? 'Bot' : hotkeys.join(' · ')}</small></header><div class="spell-buttons">${SPELLS[id].map((spellId, index) => { const spell = MVP_REGISTRY.spells.get(spellId)!; return `<button class="spell-button" style="--spell-color:${spell.presentation!.color}" data-cast="${spellId}" data-player="${id}" aria-label="${spell.name} ${SPELL_ENGLISH[spellId] ?? spellId} ${hotkeys[index]}"><img class="spell-icon" src="/assets/icons/${spellId}.png" alt=""><span class="spell-copy"><b>${spell.name}</b><small>${SPELL_ENGLISH[spellId] ?? spellId}</small><em>${spell.manaCost} MP · ${(spell.cooldownMs! / 1000).toFixed(1)}s</em></span><kbd>${hotkeys[index]}</kbd><span class="spell-state"></span><em class="cooldown"></em></button>`; }).join('')}</div><small class="queue-hint">[B键] 清空队列</small></section>`; }).join('')}
+      ${(['red', 'blue'] as const).map(spellDockMarkup).join('')}
       <div class="debug-key-hint" aria-hidden="true">H · 调试</div>
       <div id="warning" class="warning hidden">后退！<b></b></div><div id="green-warning" class="green-warning hidden">阿瓦达索命 · 绿色蓄力</div>
       <div id="action-cue" class="action-cue hidden" aria-live="polite"><small id="action-cue-player"></small><b id="action-cue-spell"></b><span id="action-cue-glyph"></span><strong id="action-cue-motion"></strong></div>
@@ -357,6 +376,12 @@ function updatePlayer(id: PlayerId, player: PlayerSnapshot): void {
   document.querySelector(`#next-${id}`)!.textContent = nextCast ? MVP_REGISTRY.spells.get(nextCast.spellId)!.name : '空';
   document.querySelector(`#statuses-${id}`)!.innerHTML = player.statuses.length ? player.statuses.map((status) => `<span>${escapeHtml(status.label)}${status.kind === 'shield' ? ` ${Math.ceil(status.value)}` : status.expiresAtMs ? ` ${Math.max(0, Math.ceil((status.expiresAtMs - now) / 1000))}s` : ''}</span>`).join('') : '<small>无状态</small>';
   document.querySelector(`#queue-${id}`)!.innerHTML = player.queue.length ? player.queue.map((entry, index) => `<div><span>${index + 1}</span><b>${MVP_REGISTRY.spells.get(entry.spellId)!.name}</b><small>${{ QUEUED: '等待', CASTING: '施法中', WAIT_COOLDOWN: '等CD', WAIT_MANA: '等MP', WAIT_WAVE: '对波中' }[entry.state]}</small></div>`).join('') : '空';
+  const padQueue = document.querySelector<HTMLElement>(`#pad-queue-${id}`);
+  if (padQueue) {
+    padQueue.innerHTML = player.queue.length
+      ? `${player.queue.slice(0, 5).map((entry, index) => `<span><i>${index + 1}</i><b>${escapeHtml(MVP_REGISTRY.spells.get(entry.spellId)!.name)}</b>${entry.state === 'CASTING' ? '<small>施法中</small>' : entry.state === 'WAIT_COOLDOWN' ? '<small>等冷却</small>' : entry.state === 'WAIT_WAVE' ? '<small>对波</small>' : ''}</span>`).join('')}${player.queue.length > 5 ? `<em>+${player.queue.length - 5}</em>` : ''}`
+      : '<span class="pad-queue-empty">等待按键</span>';
+  }
   document.querySelector(`#qcount-${id}`)!.textContent = String(player.queue.length);
   document.querySelectorAll<HTMLElement>(`#leds-${id} i`).forEach((led, index) => led.classList.toggle('on', index < (player.hp === 0 ? 0 : Math.ceil(4 * player.hp / player.maxHp))));
 }
